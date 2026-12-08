@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from PIL import Image, ImageStat
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from deployed_play_qa import game_url, on_screen
 
@@ -60,6 +60,7 @@ def run(browser, url, engine):
     page.locator(f'[data-review-choice="{idx}"]').tap()
     if page.locator('#pr-review[open]').count():
         page.locator('#pr-review').get_by_role("button",name="닫기",exact=True).tap()
+    expect(page.locator('#pr-review')).to_have_count(0)
     page.locator('#pr-status-done').tap()
     assert page.locator('.pr-notecard').count()==1
     assert page.locator('#pr-total').inner_text()=='2문제' and page.locator('#pr-first').inner_text()=='50%'

@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, urlunsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser()
@@ -41,7 +41,7 @@ def game_save(page):
     return page.evaluate('localStorage.getItem(HOME_STORE)')
 
 def assert_stat(page,selector,value):
-    assert page.locator(selector).inner_text()==value,(selector,value,page.locator(selector).inner_text())
+    expect(page.locator(selector)).to_have_text(value)
 
 def photo(page,name):
     if not args.shots:return
@@ -86,8 +86,10 @@ def play(browser,site):
     page.locator('.pr-review-start').click();num=korean['choices'].index(korean['answer'])
     page.locator(f'[data-review-choice="{(num+1)%len(korean["choices"])}"]').click()
     page.locator(f'[data-review-choice="{num}"]').click();page.locator('#pr-review .pr-control').click()
+    expect(page.locator('#pr-review')).to_have_count(0)
     assert_stat(page,'#pr-open-count','1개')
     page.locator('.pr-review-start').click();page.locator(f'[data-review-choice="{num}"]').click();page.locator('#pr-review .pr-control').click()
+    expect(page.locator('#pr-review')).to_have_count(0)
     assert_stat(page,'#pr-open-count','0개');assert page.locator('.pr-note-status').inner_text()=='복습 완료'
     page.locator('#pr-status-done').click();assert page.locator('.pr-notecard').count()==1
     page.locator('#pr-subject').select_option('1');assert page.locator('.pr-notecard').count()==0
