@@ -1,0 +1,15 @@
+#craft-panel{display:flex;align-items:center;gap:9px;min-width:0;margin:0 0 7px;padding:4px 6px 4px 8px;color:#294b39;background:#f0f3dc;border:1px solid #acbd90;border-radius:11px}
+#craft-panel .craft-icon{width:42px;height:42px;flex:0 0 42px;object-fit:contain}
+.craft-copy{display:grid;gap:1px;flex:1;min-width:0;word-break:keep-all}
+.craft-copy strong{font-size:15px;line-height:1.25}.craft-copy small{font-size:13px;font-weight:650;line-height:1.35}
+#craft-panel button{min-width:44px;min-height:44px;border:1px solid #4e785b;border-radius:9px;background:#315d46;color:white;padding:5px 10px;font-size:14px;font-weight:750}
+#craft-panel #craft-cancel{padding:4px;background:transparent;border-color:transparent;color:#4c624b;font-size:25px;line-height:1}
+.studying #craft-panel{margin:0 0 10px}
+.reward-choices .craft-needed{box-shadow:inset 0 0 0 2px #47734e;background:#edf5dc}
+.reward-choices .craft-needed small{color:#2b6539;font-size:12px}
+.subjects .craft-subject{box-shadow:inset 0 -3px 0 #c78b27}
+@media(max-width:520px){
+ #craft-panel{gap:4px}.craft-copy strong{font-size:14px}.craft-copy small{font-size:12px}
+ #craft-panel .craft-icon{width:34px;height:34px;flex-basis:34px}
+ #craft-panel button{max-width:89px;line-height:1.15;padding:4px 6px;word-break:keep-all}
+}

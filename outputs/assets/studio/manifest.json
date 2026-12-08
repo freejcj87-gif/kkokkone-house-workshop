@@ -1,0 +1,2424 @@
+{
+  "version": 1,
+  "tileSize": 1,
+  "camera": [
+    -1,
+    0.816496580927726,
+    1
+  ],
+  "projection": {
+    "x": [
+      0.7071067812,
+      -0.3535533906
+    ],
+    "z": [
+      0.7071067812,
+      0.3535533906
+    ],
+    "y": [
+      0,
+      -0.8660254038
+    ]
+  },
+  "groundPlane": "Y=0",
+  "floorTop": 0,
+  "roofEave": 0.7,
+  "assets": {
+    "floor-oak": {
+      "id": "floor-oak",
+      "label": "참나무 마루",
+      "category": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "floor-oak.glb",
+      "png": "floor-oak.png",
+      "pngView": {
+        "width": 546,
+        "height": 295,
+        "anchor": [
+          273.0,
+          135.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "floor-oak-r0.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "floor-oak-r90.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "floor-oak-r180.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "floor-oak-r270.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 492,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        -0.07,
+        -0.5
+      ],
+      "worldMax": [
+        0.5,
+        0.0002,
+        0.5
+      ]
+    },
+    "floor-stone": {
+      "id": "floor-stone",
+      "label": "돌판 바닥",
+      "category": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "floor-stone.glb",
+      "png": "floor-stone.png",
+      "pngView": {
+        "width": 546,
+        "height": 295,
+        "anchor": [
+          273.0,
+          135.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "floor-stone-r0.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "floor-stone-r90.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "floor-stone-r180.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "floor-stone-r270.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 264,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        -0.07,
+        -0.5
+      ],
+      "worldMax": [
+        0.5,
+        0.0,
+        0.5
+      ]
+    },
+    "floor-tile": {
+      "id": "floor-tile",
+      "label": "비취 타일",
+      "category": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "floor-tile.glb",
+      "png": "floor-tile.png",
+      "pngView": {
+        "width": 546,
+        "height": 295,
+        "anchor": [
+          273.0,
+          135.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "floor-tile-r0.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "floor-tile-r90.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "floor-tile-r180.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "floor-tile-r270.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 480,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        -0.07,
+        -0.5
+      ],
+      "worldMax": [
+        0.5,
+        0.0055,
+        0.5
+      ]
+    },
+    "floor-check": {
+      "id": "floor-check",
+      "label": "바둑판 바닥",
+      "category": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "floor-check.glb",
+      "png": "floor-check.png",
+      "pngView": {
+        "width": 546,
+        "height": 295,
+        "anchor": [
+          273.0,
+          135.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "floor-check-r0.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "floor-check-r90.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "floor-check-r180.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "floor-check-r270.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 460,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        -0.07,
+        -0.5
+      ],
+      "worldMax": [
+        0.5,
+        0.0,
+        0.5
+      ]
+    },
+    "wall-cream": {
+      "id": "wall-cream",
+      "label": "크림 회벽",
+      "category": "wall",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "wall-cream.glb",
+      "png": "wall-cream.png",
+      "pngView": {
+        "width": 304,
+        "height": 390,
+        "anchor": [
+          152.0,
+          314.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "wall-cream-r0.webp",
+          "width": 107,
+          "height": 137,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "wall-cream-r90.webp",
+          "width": 107,
+          "height": 137,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "wall-cream-r180.webp",
+          "width": 107,
+          "height": 137,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "wall-cream-r270.webp",
+          "width": 107,
+          "height": 137,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 236,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        0.0,
+        -0.0562
+      ],
+      "worldMax": [
+        0.5,
+        0.72,
+        0.0562
+      ]
+    },
+    "wall-brick": {
+      "id": "wall-brick",
+      "label": "붉은 벽돌벽",
+      "category": "wall",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "wall-brick.glb",
+      "png": "wall-brick.png",
+      "pngView": {
+        "width": 298,
+        "height": 389,
+        "anchor": [
+          149.0,
+          314.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "wall-brick-r0.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "wall-brick-r90.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "wall-brick-r180.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "wall-brick-r270.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 684,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        0.0,
+        -0.05
+      ],
+      "worldMax": [
+        0.5,
+        0.72,
+        0.05
+      ]
+    },
+    "wall-timber": {
+      "id": "wall-timber",
+      "label": "나무 들보 벽",
+      "category": "wall",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "wall-timber.glb",
+      "png": "wall-timber.png",
+      "pngView": {
+        "width": 304,
+        "height": 389,
+        "anchor": [
+          152.0,
+          314.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "wall-timber-r0.webp",
+          "width": 107,
+          "height": 136,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "wall-timber-r90.webp",
+          "width": 107,
+          "height": 136,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "wall-timber-r180.webp",
+          "width": 107,
+          "height": 136,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "wall-timber-r270.webp",
+          "width": 107,
+          "height": 136,
+          "anchor": [
+            53.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 212,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        0.0,
+        -0.072
+      ],
+      "worldMax": [
+        0.5,
+        0.72,
+        0.072
+      ]
+    },
+    "wall-window": {
+      "id": "wall-window",
+      "label": "유리창 벽",
+      "category": "wall",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "wall-window.glb",
+      "png": "wall-window.png",
+      "pngView": {
+        "width": 298,
+        "height": 389,
+        "anchor": [
+          149.0,
+          314.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "wall-window-r0.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "wall-window-r90.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "wall-window-r180.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "wall-window-r270.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 240,
+      "nodes": 2,
+      "worldMin": [
+        -0.5,
+        0.0,
+        -0.0765
+      ],
+      "worldMax": [
+        0.5,
+        0.72,
+        0.0765
+      ]
+    },
+    "wall-door": {
+      "id": "wall-door",
+      "label": "반달빛 청록문",
+      "category": "wall",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "wall-door.glb",
+      "png": "wall-door.png",
+      "pngView": {
+        "width": 298,
+        "height": 389,
+        "anchor": [
+          149.0,
+          314.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "wall-door-r0.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "wall-door-r90.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "wall-door-r180.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "wall-door-r270.webp",
+          "width": 105,
+          "height": 136,
+          "anchor": [
+            52.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 552,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        0.0,
+        -0.0807
+      ],
+      "worldMax": [
+        0.5,
+        0.72,
+        0.0807
+      ]
+    },
+    "roof-tile": {
+      "id": "roof-tile",
+      "label": "살구 기와",
+      "category": "roof",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "roof-tile.glb",
+      "png": "roof-tile.png",
+      "pngView": {
+        "width": 544,
+        "height": 294,
+        "anchor": [
+          272.0,
+          387.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "roof-tile-r0.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "roof-tile-r90.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "roof-tile-r180.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "roof-tile-r270.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 718,
+      "nodes": 1,
+      "worldMin": [
+        -0.5047,
+        0.6825,
+        -0.5046
+      ],
+      "worldMax": [
+        0.5046,
+        1.151,
+        0.5046
+      ]
+    },
+    "roof-slate": {
+      "id": "roof-slate",
+      "label": "푸른 돌기와",
+      "category": "roof",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "roof-slate.glb",
+      "png": "roof-slate.png",
+      "pngView": {
+        "width": 544,
+        "height": 347,
+        "anchor": [
+          272.0,
+          440.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "roof-slate-r0.webp",
+          "width": 188,
+          "height": 122,
+          "anchor": [
+            94.0,
+            150.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "roof-slate-r90.webp",
+          "width": 188,
+          "height": 112,
+          "anchor": [
+            94.0,
+            140.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "roof-slate-r180.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "roof-slate-r270.webp",
+          "width": 188,
+          "height": 107,
+          "anchor": [
+            94.0,
+            135.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 612,
+      "nodes": 1,
+      "worldMin": [
+        -0.5,
+        0.6825,
+        -0.5
+      ],
+      "worldMax": [
+        0.5,
+        1.16,
+        0.5
+      ]
+    },
+    "roof-green": {
+      "id": "roof-green",
+      "label": "이끼 지붕",
+      "category": "roof",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "roof-green.glb",
+      "png": "roof-green.png",
+      "pngView": {
+        "width": 544,
+        "height": 294,
+        "anchor": [
+          272.0,
+          387.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "roof-green-r0.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "roof-green-r90.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "roof-green-r180.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "roof-green-r270.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 716,
+      "nodes": 2,
+      "worldMin": [
+        -0.5,
+        0.6825,
+        -0.5
+      ],
+      "worldMax": [
+        0.5,
+        1.1092,
+        0.5
+      ]
+    },
+    "roof-floral": {
+      "id": "roof-floral",
+      "label": "장미꽃 지붕",
+      "category": "roof",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "roof-floral.glb",
+      "png": "roof-floral.png",
+      "pngView": {
+        "width": 544,
+        "height": 294,
+        "anchor": [
+          272.0,
+          387.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "roof-floral-r0.webp",
+          "width": 188,
+          "height": 104,
+          "anchor": [
+            94.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "roof-floral-r90.webp",
+          "width": 188,
+          "height": 108,
+          "anchor": [
+            94.0,
+            136.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "roof-floral-r180.webp",
+          "width": 188,
+          "height": 107,
+          "anchor": [
+            94.0,
+            135.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "roof-floral-r270.webp",
+          "width": 188,
+          "height": 112,
+          "anchor": [
+            94.0,
+            140.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 2556,
+      "nodes": 2,
+      "worldMin": [
+        -0.5,
+        0.6825,
+        -0.5
+      ],
+      "worldMax": [
+        0.5,
+        1.1092,
+        0.5
+      ]
+    },
+    "bed-quilt": {
+      "id": "bed-quilt",
+      "label": "조각이불 침대",
+      "category": "interior",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "bed-quilt.glb",
+      "png": "bed-quilt.png",
+      "pngView": {
+        "width": 409,
+        "height": 424,
+        "anchor": [
+          206.0,
+          326.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "bed-quilt-r0.webp",
+          "width": 142,
+          "height": 148,
+          "anchor": [
+            71.0,
+            112.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "bed-quilt-r90.webp",
+          "width": 143,
+          "height": 112,
+          "anchor": [
+            72.0,
+            76.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "bed-quilt-r180.webp",
+          "width": 143,
+          "height": 112,
+          "anchor": [
+            71.0,
+            76.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "bed-quilt-r270.webp",
+          "width": 143,
+          "height": 147,
+          "anchor": [
+            71.0,
+            111.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 772,
+      "nodes": 1,
+      "worldMin": [
+        -0.3419,
+        -0.0005,
+        -0.4407
+      ],
+      "worldMax": [
+        0.347,
+        0.693,
+        0.4455
+      ]
+    },
+    "table-round": {
+      "id": "table-round",
+      "label": "둥근 찻상",
+      "category": "interior",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "table-round.glb",
+      "png": "table-round.png",
+      "pngView": {
+        "width": 282,
+        "height": 259,
+        "anchor": [
+          141.0,
+          223.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "table-round-r0.webp",
+          "width": 100,
+          "height": 92,
+          "anchor": [
+            50.0,
+            77.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "table-round-r90.webp",
+          "width": 100,
+          "height": 86,
+          "anchor": [
+            50.0,
+            71.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "table-round-r180.webp",
+          "width": 100,
+          "height": 97,
+          "anchor": [
+            50.0,
+            78.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "table-round-r270.webp",
+          "width": 100,
+          "height": 104,
+          "anchor": [
+            50.0,
+            85.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 480,
+      "nodes": 1,
+      "worldMin": [
+        -0.366,
+        -0.0117,
+        -0.366
+      ],
+      "worldMax": [
+        0.366,
+        0.6669,
+        0.366
+      ]
+    },
+    "bookshelf": {
+      "id": "bookshelf",
+      "label": "그림책 책장",
+      "category": "interior",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "bookshelf.glb",
+      "png": "bookshelf.png",
+      "pngView": {
+        "width": 266,
+        "height": 404,
+        "anchor": [
+          133.0,
+          337.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "bookshelf-r0.webp",
+          "width": 95,
+          "height": 141,
+          "anchor": [
+            47.0,
+            115.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "bookshelf-r90.webp",
+          "width": 95,
+          "height": 141,
+          "anchor": [
+            47.0,
+            115.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "bookshelf-r180.webp",
+          "width": 95,
+          "height": 141,
+          "anchor": [
+            47.0,
+            115.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "bookshelf-r270.webp",
+          "width": 95,
+          "height": 141,
+          "anchor": [
+            47.0,
+            115.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 904,
+      "nodes": 1,
+      "worldMin": [
+        -0.362,
+        0.0005,
+        -0.1425
+      ],
+      "worldMax": [
+        0.362,
+        0.8135,
+        0.1425
+      ]
+    },
+    "rug-woven": {
+      "id": "rug-woven",
+      "label": "직조 깔개",
+      "category": "interior",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "rug-woven.glb",
+      "png": "rug-woven.png",
+      "pngView": {
+        "width": 442,
+        "height": 228,
+        "anchor": [
+          221.0,
+          117.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "rug-woven-r0.webp",
+          "width": 154,
+          "height": 82,
+          "anchor": [
+            77.0,
+            42.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "rug-woven-r90.webp",
+          "width": 154,
+          "height": 82,
+          "anchor": [
+            77.0,
+            42.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "rug-woven-r180.webp",
+          "width": 154,
+          "height": 82,
+          "anchor": [
+            77.0,
+            42.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "rug-woven-r270.webp",
+          "width": 154,
+          "height": 82,
+          "anchor": [
+            77.0,
+            42.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 516,
+      "nodes": 1,
+      "worldMin": [
+        -0.365,
+        0.0,
+        -0.4895
+      ],
+      "worldMax": [
+        0.365,
+        0.043,
+        0.4895
+      ]
+    },
+    "sofa-mint": {
+      "id": "sofa-mint",
+      "label": "민트 소파",
+      "category": "interior",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "sofa-mint.glb",
+      "png": "sofa-mint.png",
+      "pngView": {
+        "width": 336,
+        "height": 327,
+        "anchor": [
+          168.0,
+          251.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "sofa-mint-r0.webp",
+          "width": 118,
+          "height": 115,
+          "anchor": [
+            59.0,
+            86.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "sofa-mint-r90.webp",
+          "width": 118,
+          "height": 106,
+          "anchor": [
+            59.0,
+            77.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "sofa-mint-r180.webp",
+          "width": 118,
+          "height": 106,
+          "anchor": [
+            59.0,
+            77.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "sofa-mint-r270.webp",
+          "width": 118,
+          "height": 115,
+          "anchor": [
+            59.0,
+            86.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 336,
+      "nodes": 1,
+      "worldMin": [
+        -0.4125,
+        -0.0005,
+        -0.238
+      ],
+      "worldMax": [
+        0.4125,
+        0.502,
+        0.238
+      ]
+    },
+    "lamp-shade": {
+      "id": "lamp-shade",
+      "label": "주름 갓등",
+      "category": "interior",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "lamp-shade.glb",
+      "png": "lamp-shade.png",
+      "pngView": {
+        "width": 166,
+        "height": 335,
+        "anchor": [
+          83.0,
+          303.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "lamp-shade-r0.webp",
+          "width": 62,
+          "height": 118,
+          "anchor": [
+            31.0,
+            104.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "lamp-shade-r90.webp",
+          "width": 62,
+          "height": 118,
+          "anchor": [
+            31.0,
+            104.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "lamp-shade-r180.webp",
+          "width": 62,
+          "height": 118,
+          "anchor": [
+            31.0,
+            104.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "lamp-shade-r270.webp",
+          "width": 62,
+          "height": 118,
+          "anchor": [
+            31.0,
+            104.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 466,
+      "nodes": 1,
+      "worldMin": [
+        -0.222,
+        0.0,
+        -0.222
+      ],
+      "worldMax": [
+        0.222,
+        0.878,
+        0.222
+      ]
+    },
+    "fence-picket": {
+      "id": "fence-picket",
+      "label": "뾰족 울타리",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "fence-picket.glb",
+      "png": "fence-picket.png",
+      "pngView": {
+        "width": 283,
+        "height": 279,
+        "anchor": [
+          147.0,
+          219.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "fence-picket-r0.webp",
+          "width": 101,
+          "height": 99,
+          "anchor": [
+            52.0,
+            76.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "fence-picket-r90.webp",
+          "width": 101,
+          "height": 99,
+          "anchor": [
+            52.0,
+            76.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "fence-picket-r180.webp",
+          "width": 100,
+          "height": 99,
+          "anchor": [
+            48.0,
+            76.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "fence-picket-r270.webp",
+          "width": 100,
+          "height": 99,
+          "anchor": [
+            48.0,
+            76.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 490,
+      "nodes": 1,
+      "worldMin": [
+        -0.4885,
+        0.025,
+        -0.0545
+      ],
+      "worldMax": [
+        0.4885,
+        0.473,
+        0.0347
+      ]
+    },
+    "gate-wood": {
+      "id": "gate-wood",
+      "label": "나무 뜰문",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "gate-wood.glb",
+      "png": "gate-wood.png",
+      "pngView": {
+        "width": 314,
+        "height": 389,
+        "anchor": [
+          157.0,
+          314.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "gate-wood-r0.webp",
+          "width": 111,
+          "height": 136,
+          "anchor": [
+            55.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "gate-wood-r90.webp",
+          "width": 111,
+          "height": 136,
+          "anchor": [
+            55.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "gate-wood-r180.webp",
+          "width": 111,
+          "height": 136,
+          "anchor": [
+            55.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "gate-wood-r270.webp",
+          "width": 111,
+          "height": 136,
+          "anchor": [
+            55.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 396,
+      "nodes": 1,
+      "worldMin": [
+        -0.5055,
+        0.0,
+        -0.082
+      ],
+      "worldMax": [
+        0.509,
+        0.758,
+        0.082
+      ]
+    },
+    "pond-lily": {
+      "id": "pond-lily",
+      "label": "수련 연못",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "pond-lily.glb",
+      "png": "pond-lily.png",
+      "pngView": {
+        "width": 399,
+        "height": 206,
+        "anchor": [
+          209.0,
+          124.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "pond-lily-r0.webp",
+          "width": 139,
+          "height": 74,
+          "anchor": [
+            72.0,
+            44.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "pond-lily-r90.webp",
+          "width": 135,
+          "height": 77,
+          "anchor": [
+            67.0,
+            44.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "pond-lily-r180.webp",
+          "width": 139,
+          "height": 74,
+          "anchor": [
+            66.0,
+            44.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "pond-lily-r270.webp",
+          "width": 136,
+          "height": 84,
+          "anchor": [
+            68.0,
+            54.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 948,
+      "nodes": 1,
+      "worldMin": [
+        -0.55,
+        0.0,
+        -0.4653
+      ],
+      "worldMax": [
+        0.53,
+        0.2983,
+        0.4283
+      ]
+    },
+    "tree-apple": {
+      "id": "tree-apple",
+      "label": "사과나무",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "tree-apple.glb",
+      "png": "tree-apple.png",
+      "pngView": {
+        "width": 299,
+        "height": 429,
+        "anchor": [
+          149.0,
+          408.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "tree-apple-r0.webp",
+          "width": 106,
+          "height": 149,
+          "anchor": [
+            53.0,
+            139.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "tree-apple-r90.webp",
+          "width": 111,
+          "height": 144,
+          "anchor": [
+            55.0,
+            134.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "tree-apple-r180.webp",
+          "width": 106,
+          "height": 142,
+          "anchor": [
+            53.0,
+            132.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "tree-apple-r270.webp",
+          "width": 112,
+          "height": 148,
+          "anchor": [
+            56.0,
+            138.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 1488,
+      "nodes": 1,
+      "worldMin": [
+        -0.44,
+        -0.0024,
+        -0.3208
+      ],
+      "worldMax": [
+        0.433,
+        1.1688,
+        0.3835
+      ]
+    },
+    "hedge-flower": {
+      "id": "hedge-flower",
+      "label": "꽃울타리",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "edge",
+      "model": "hedge-flower.glb",
+      "png": "hedge-flower.png",
+      "pngView": {
+        "width": 352,
+        "height": 275,
+        "anchor": [
+          176.0,
+          193.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "hedge-flower-r0.webp",
+          "width": 124,
+          "height": 98,
+          "anchor": [
+            62.0,
+            67.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "hedge-flower-r90.webp",
+          "width": 124,
+          "height": 100,
+          "anchor": [
+            62.0,
+            69.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "hedge-flower-r180.webp",
+          "width": 124,
+          "height": 98,
+          "anchor": [
+            62.0,
+            67.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "hedge-flower-r270.webp",
+          "width": 124,
+          "height": 98,
+          "anchor": [
+            62.0,
+            67.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 1488,
+      "nodes": 1,
+      "worldMin": [
+        -0.46,
+        0.0,
+        -0.2005
+      ],
+      "worldMax": [
+        0.46,
+        0.495,
+        0.2005
+      ]
+    },
+    "swing": {
+      "id": "swing",
+      "label": "나무 그네",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "swing.glb",
+      "png": "swing.png",
+      "pngView": {
+        "width": 370,
+        "height": 440,
+        "anchor": [
+          185.0,
+          353.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "swing-r0.webp",
+          "width": 129,
+          "height": 153,
+          "anchor": [
+            64.0,
+            121.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "swing-r90.webp",
+          "width": 129,
+          "height": 153,
+          "anchor": [
+            64.0,
+            121.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "swing-r180.webp",
+          "width": 129,
+          "height": 153,
+          "anchor": [
+            64.0,
+            121.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "swing-r270.webp",
+          "width": 129,
+          "height": 153,
+          "anchor": [
+            64.0,
+            121.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 256,
+      "nodes": 1,
+      "worldMin": [
+        -0.432,
+        0.002,
+        -0.2798
+      ],
+      "worldMax": [
+        0.432,
+        0.8773,
+        0.2798
+      ]
+    },
+    "path-stones": {
+      "id": "path-stones",
+      "label": "징검돌 길",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "path-stones.glb",
+      "png": "path-stones.png",
+      "pngView": {
+        "width": 380,
+        "height": 93,
+        "anchor": [
+          198.0,
+          62.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "path-stones-r0.webp",
+          "width": 133,
+          "height": 36,
+          "anchor": [
+            69.0,
+            23.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "path-stones-r90.webp",
+          "width": 53,
+          "height": 76,
+          "anchor": [
+            30.0,
+            40.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "path-stones-r180.webp",
+          "width": 133,
+          "height": 36,
+          "anchor": [
+            64.0,
+            19.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "path-stones-r270.webp",
+          "width": 53,
+          "height": 76,
+          "anchor": [
+            23.0,
+            42.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 168,
+      "nodes": 1,
+      "worldMin": [
+        -0.4096,
+        0.0,
+        -0.3767
+      ],
+      "worldMax": [
+        0.3961,
+        0.063,
+        0.3361
+      ]
+    },
+    "fountain": {
+      "id": "fountain",
+      "label": "정원 분수",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "fountain.glb",
+      "png": "fountain.png",
+      "pngView": {
+        "width": 306,
+        "height": 307,
+        "anchor": [
+          153.0,
+          237.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "fountain-r0.webp",
+          "width": 108,
+          "height": 109,
+          "anchor": [
+            54.0,
+            82.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "fountain-r90.webp",
+          "width": 108,
+          "height": 109,
+          "anchor": [
+            54.0,
+            82.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "fountain-r180.webp",
+          "width": 108,
+          "height": 109,
+          "anchor": [
+            54.0,
+            82.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "fountain-r270.webp",
+          "width": 108,
+          "height": 109,
+          "anchor": [
+            54.0,
+            82.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 684,
+      "nodes": 1,
+      "worldMin": [
+        -0.41,
+        0.0,
+        -0.41
+      ],
+      "worldMax": [
+        0.41,
+        0.6699,
+        0.41
+      ]
+    },
+    "greenhouse": {
+      "id": "greenhouse",
+      "label": "유리 온실",
+      "category": "garden",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "cell",
+      "model": "greenhouse.glb",
+      "png": "greenhouse.png",
+      "pngView": {
+        "width": 404,
+        "height": 421,
+        "anchor": [
+          202.0,
+          320.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "greenhouse-r0.webp",
+          "width": 141,
+          "height": 147,
+          "anchor": [
+            70.0,
+            110.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 90,
+          "file": "greenhouse-r90.webp",
+          "width": 141,
+          "height": 147,
+          "anchor": [
+            70.0,
+            110.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "greenhouse-r180.webp",
+          "width": 141,
+          "height": 147,
+          "anchor": [
+            70.0,
+            110.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "greenhouse-r270.webp",
+          "width": 141,
+          "height": 147,
+          "anchor": [
+            70.0,
+            110.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 758,
+      "nodes": 2,
+      "worldMin": [
+        -0.4005,
+        0.0,
+        -0.352
+      ],
+      "worldMax": [
+        0.4005,
+        0.808,
+        0.3867
+      ]
+    },
+    "material-glass": {
+      "id": "material-glass",
+      "label": "유리",
+      "category": "material",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "inventory",
+      "model": "material-glass.glb",
+      "png": "material-glass.png",
+      "pngView": {
+        "width": 222,
+        "height": 193,
+        "anchor": [
+          106.0,
+          164.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "material-glass-r0.webp",
+          "width": 80,
+          "height": 70,
+          "anchor": [
+            38.0,
+            57.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 332,
+      "nodes": 2,
+      "worldMin": [
+        -0.2614,
+        -0.0007,
+        -0.2223
+      ],
+      "worldMax": [
+        0.2951,
+        0.464,
+        0.2191
+      ]
+    },
+    "material-metal": {
+      "id": "material-metal",
+      "label": "금속",
+      "category": "material",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "inventory",
+      "model": "material-metal.glb",
+      "png": "material-metal.png",
+      "pngView": {
+        "width": 276,
+        "height": 204,
+        "anchor": [
+          116.0,
+          128.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "material-metal-r0.webp",
+          "width": 97,
+          "height": 75,
+          "anchor": [
+            41.0,
+            46.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 120,
+      "nodes": 1,
+      "worldMin": [
+        -0.268,
+        0.0,
+        -0.24
+      ],
+      "worldMax": [
+        0.298,
+        0.2515,
+        0.287
+      ]
+    },
+    "material-cloth": {
+      "id": "material-cloth",
+      "label": "천",
+      "category": "material",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "inventory",
+      "model": "material-cloth.glb",
+      "png": "material-cloth.png",
+      "pngView": {
+        "width": 238,
+        "height": 193,
+        "anchor": [
+          118.0,
+          134.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "material-cloth-r0.webp",
+          "width": 85,
+          "height": 71,
+          "anchor": [
+            42.0,
+            48.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 220,
+      "nodes": 1,
+      "worldMin": [
+        -0.273,
+        0.0045,
+        -0.208
+      ],
+      "worldMax": [
+        0.26,
+        0.235,
+        0.205
+      ]
+    },
+    "material-leaf": {
+      "id": "material-leaf",
+      "label": "잎",
+      "category": "material",
+      "footprint": [
+        1,
+        1
+      ],
+      "placement": "inventory",
+      "model": "material-leaf.glb",
+      "png": "material-leaf.png",
+      "pngView": {
+        "width": 164,
+        "height": 222,
+        "anchor": [
+          65.0,
+          198.0
+        ],
+        "pixelsPerUnit": 384
+      },
+      "views": [
+        {
+          "yaw": 0,
+          "file": "material-leaf-r0.webp",
+          "width": 61,
+          "height": 80,
+          "anchor": [
+            25.0,
+            69.0
+          ],
+          "pixelsPerUnit": 128
+        }
+      ],
+      "triangles": 180,
+      "nodes": 1,
+      "worldMin": [
+        -0.24,
+        -0.0102,
+        -0.0554
+      ],
+      "worldMax": [
+        0.2219,
+        0.56,
+        0.2026
+      ]
+    }
+  }
+}

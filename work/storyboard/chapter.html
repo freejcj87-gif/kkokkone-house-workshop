@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173e36">
+<title>꼬꼬네 집공방</title>
+<style>
+:root {
+  color-scheme:light;
+  --pine:#193f34;--pine-dark:#112e27;--green:#2c6043;--cream:#fff6df;--paper:#fbf3df;
+  --ink:#283d2f;--muted:#615b49;--edge:#c8b58a;--ochre:#af793c;--gold:#e6bd74;
+  --sans:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --display:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+  font-family:var(--sans);-webkit-text-size-adjust:100%
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--pine);color:var(--ink);letter-spacing:-.035em;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+button,input,summary{font:inherit;letter-spacing:inherit;color:inherit;touch-action:manipulation}
+button,summary{cursor:pointer;-webkit-tap-highlight-color:transparent}button{background:transparent;border:0;font-weight:750}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #1674a5;outline-offset:3px}
+[hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.22;letter-spacing:-.065em}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+/* Workshop chrome stays at the edge of the field. */
+#app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;height:100vh;height:100dvh;min-height:570px;margin:0}
+.mast{position:relative;z-index:5;display:flex;align-items:center;gap:12px;padding:7px clamp(13px,3vw,42px);min-height:64px;color:var(--cream);background:var(--pine);border-bottom:2px solid #c6a368}
+.mark{display:flex;align-items:center;gap:9px;min-width:0;margin-right:auto}
+.mark img{width:42px;height:43px;object-fit:contain}.mark h1{font-family:var(--display);font-size:clamp(21px,2.3vw,31px);white-space:nowrap}
+.top-tabs{display:flex;align-items:center;gap:7px}
+.top-tabs button,.mast-button,.play-chick,.studio-tool,.quiet-button,.overview-link,.hint-btn,.text-button,.reset-setting{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;line-height:1.25;border-radius:10px;padding:7px 13px}
+.top-tabs #to-build{color:#efe6cc;font-size:15px}
+.top-tabs #to-gather{background:#f4d496;color:#3e341f;border:1px solid #f7e4aa;box-shadow:0 2px 0 #88633b;font-size:16px}
+.mast-button{border:1px solid #78917b;color:var(--cream);font-size:15px}.mast-button:hover{background:#345843}
+.gear,.arrow{font-family:system-ui,sans-serif}.gear{font-size:19px}.arrow{font-size:18px}
+.layout{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.book{position:relative;min-height:0}
+.scene,#studio-board{position:relative;width:100%;height:100%;min-height:0}
+.scene{isolation:isolate;overflow:hidden;background:#aab77c}
+.lot-backdrop{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#studio-board{position:absolute;inset:0}
+#lot-canvas{display:block;width:100%;height:100%;touch-action:none;outline-offset:-3px}
+.scene-toolbar,.book-caption{position:absolute;top:13px;z-index:3}
+.scene-toolbar{right:clamp(10px,2vw,26px)}.book-caption{left:clamp(10px,2vw,26px);max-width:min(320px,calc(100% - 20px));pointer-events:none}
+.stock-drawer,.play-chick{pointer-events:auto}
+.play-chick,.stock-drawer summary{display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.2;font-weight:800;border:1px solid #8c7854;border-radius:12px;background:#fffae9f5;box-shadow:0 2px 0 #8671498c}
+.play-chick img{width:27px;height:28px;object-fit:contain}
+.stock-drawer{width:max-content;max-width:100%}
+.stock-drawer summary{width:max-content;min-height:48px;padding:7px 11px;list-style:none;font-size:15px;white-space:nowrap}.stock-drawer summary::-webkit-details-marker{display:none}
+.summary-caret{width:8px;height:8px;border:solid var(--pine);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);margin:0 3px}
+.stock-drawer[open] .summary-caret{transform:rotate(225deg) translateY(-1px)}
+.bag-glyph{display:inline-block;position:relative;width:18px;height:14px;border-radius:3px 3px 5px 5px;border:2px solid #765930;background:#d6ae6c}
+.bag-glyph::before{position:absolute;content:"";width:7px;height:5px;left:2px;top:-7px;border:2px solid #765930;border-bottom:0;border-radius:5px 5px 0 0}
+.bag-interior{width:286px;max-width:calc(100vw - 25px);margin-top:5px;padding:14px;border:1px solid #b7986b;border-radius:5px 14px 14px 14px;background:#fff6e4;box-shadow:0 5px 12px #24332438}
+.bag-interior h2,.ticket-line h3,.satchel-head h3{font-size:17px}.bag-interior>.chips{margin-top:8px}
+.chips{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.material{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:8px;font-size:14px;font-weight:700;white-space:nowrap;color:#443c2c;background:#eee5cd}
+.material img{width:24px;height:24px;object-fit:contain}.material b{font-size:16px;font-variant-numeric:tabular-nums}.material i{font:normal 20px/1 system-ui}
+.ticket-line{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.bag-interior .ticket-line{padding-top:10px;border-top:1px solid var(--edge);margin:9px 0 5px}
+.ticket-count{display:inline-flex;align-items:center;border:1px dashed #af8c46;border-radius:5px;padding:1px 5px;background:#f6e4ac;color:#684313;font-size:13px;font-weight:800;white-space:nowrap}
+.stamp-row{display:flex;flex-wrap:wrap;gap:4px}.stamp{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:27px;padding:2px 6px;border:1px dashed #8c9c7f;border-radius:8px;color:#42503a;font-size:14px;font-weight:700;background:#fffdf3}
+.stamp.complete{border-style:solid;background:#dbe9c7;color:#244a2c}.stamp.complete::before{content:"✓";font-family:system-ui}
+.stamp-note{display:block;margin-top:4px;color:#4b5f40;font-size:14px;line-height:1.4}
+#board-tools{position:absolute;z-index:2;right:clamp(10px,2vw,26px);bottom:9px;display:flex;gap:3px;align-items:center;max-width:calc(100% - 24px);padding:3px;background:#17392df0;border:1px solid #789575;border-radius:12px;box-shadow:0 2px 5px #293b2140;color:var(--cream)}
+#board-tools:empty{display:none}
+.studio-tool{padding:6px 10px;color:#fff2d4;font-size:14px;white-space:nowrap}.studio-tool:enabled:hover,.studio-tool[aria-pressed=true]{background:#426546;color:#fff8dd}
+.studio-tool:disabled{color:#b5c2a8}
+#zoom-in,#zoom-out{font:750 22px/1 system-ui,sans-serif}
+/* An edge-to-edge toolshelf holds only the current building family. */
+.lesson{position:relative;z-index:1;min-width:0;padding:11px clamp(14px,3vw,42px) 13px;background:linear-gradient(#faeed2,#f5e7c6);border-top:4px solid #967547;box-shadow:0 -2px 0 #eed7a5}
+.studio-toolbar,.studio-tabs,.studio-controls,.studio-action-row,.studio-mode,.studio-selection,.studio-materials{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.studio-toolbar{justify-content:space-between;margin-bottom:7px}
+.layout .lesson #content:has(>.studio-mode){display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:5px 12px}
+.studio-mode{grid-column:1;grid-row:1;gap:2px;padding-right:10px;border-right:1px solid #c8b88e}
+.studio-tabs{grid-column:2;grid-row:1}.studio-catalog{grid-column:1/-1;grid-row:2}
+.studio-controls{grid-column:3;grid-row:1}.studio-selection{grid-column:2/-1;grid-row:1/3}
+.studio-tabs{gap:4px;min-width:0}
+.studio-tabs button,.studio-mode button,.studio-controls button,.studio-selection button,.studio-action-row button,.studio-rot,.studio-toolbar>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:6px 12px;border:1px solid #b9a375;border-radius:10px;background:#fff9e6;color:#52452f;font-size:15px;line-height:1.22}
+.studio-tabs button[aria-pressed=true],.studio-mode button[aria-pressed=true],.studio-toolbar button[aria-pressed=true]{color:#fff6df;border-color:var(--pine);background:var(--green)}
+.studio-catalog{display:flex;align-items:stretch;gap:7px;padding:3px 2px 5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#b1a780 transparent;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.studio-item{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;align-content:center;column-gap:5px;flex:0 0 auto;min-width:139px;max-width:192px;min-height:75px;padding:5px 9px 6px 5px;border:1.5px solid #b8a57b;border-radius:11px;background:#fff8e4;box-shadow:0 2px 0 #bcab87;scroll-snap-align:start;text-align:left}
+.studio-item img{grid-column:1;grid-row:1/3;width:58px;height:62px;object-fit:contain}.studio-item strong,.studio-item b{font-size:16px;line-height:1.28}
+.studio-item small{display:block;font-size:12px;font-weight:650;line-height:1.3;color:#64583e}
+.studio-item.selected,.studio-item[aria-pressed=true]{background:#e1ebca;border:2px solid var(--green);box-shadow:0 2px 0 #66805a}
+.studio-item.limited{border-style:dashed;background:#f4ead5}.studio-item.limited img{opacity:.85}
+.studio-plans {grid-row:2;grid-column:1;min-width:0;align-self:stretch;border-right:1px solid #c5ae81;padding:2px 10px 0 0}
+.studio-plans h3,.studio-plans h2,.plan-preview h3,.plan-preview h2{font-size:16px;line-height:1.25;margin-bottom:4px}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.plan-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:0 4px 4px;background:#edf1de;border:1px solid #8fa177;border-radius:9px;font-size:14px;line-height:1.2;color:#294735}
+.plan-card canvas{width:100%;height:64px;object-fit:contain;display:block}.plan-card:enabled:hover{border-color:var(--forest);background:#e1eacb}
+#content:has(>.studio-plans)>.studio-catalog {grid-column:2/-1}
+.plan-preview{grid-column:2/-1;grid-row:1/4;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.plan-preview canvas{display:block;object-fit:contain;width:min(200px,45%);height:139px;border-radius:10px;background:#e7ebd3}
+.plan-preview button{min-height:48px;padding:6px 12px;border-radius:10px;border:1px solid #a79061;background:#fcf5df}
+.plan-preview #apply-plan{background:var(--green);color:var(--cream)}
+.studio-selection,.studio-controls,.studio-action-row{margin:5px 0}.studio-selection img,.studio-materials img{width:27px;height:27px;object-fit:contain}
+.studio-selection .work-title{font-size:21px}.studio-selection .studio-hint{margin:0}.studio-layers{display:flex;flex-wrap:wrap;gap:5px}.studio-layers button{min-height:44px;padding:5px 8px;border:1px dashed var(--edge);border-radius:8px}.studio-layers button[aria-pressed=true]{background:#e2edcd;border-color:var(--green)}
+.studio-hint,.feedback{font-size:15px;font-weight:650;line-height:1.42;color:#665036;margin-top:4px}
+.feedback:empty,.action-slot:empty{display:none}#storage-notice:not([hidden]){position:fixed;z-index:6;bottom:0;left:0;right:0;background:#fff2cc;padding:8px}
+.study-head,.bag{display:none}
+.touring .lesson,.touring .book-caption,.touring .top-tabs{display:none}
+.touring .layout{grid-template-rows:minmax(0,1fr)}
+#bird-speech{position:absolute;z-index:4;transform:translate(-50%,-100%);width:max-content;max-width:min(235px,65vw);padding:7px 10px;border:1px solid #ad996b;border-radius:12px;background:#fff8e5;color:#304730;font-size:15px;font-weight:750;line-height:1.4;text-align:center;pointer-events:none;box-shadow:0 2px 4px #2636272b;white-space:normal}
+#bird-speech:empty{display:none}
+/* The schoolroom uses one reading surface and one parcel tray. */
+body.studying{background:#efe8d8}
+.studying #app-shell{height:auto;min-height:100svh;display:block}
+.studying .layout{display:block;width:min(1020px,100%);padding:clamp(12px,2.6vw,30px);margin:auto}
+.studying .book,.studying .top-tabs{display:none}
+.studying .lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(222px,.51fr);gap:0 clamp(18px,2.7vw,32px);padding:0 clamp(17px,2.8vw,32px) clamp(19px,2.8vw,32px);border:1px solid #c4aa7a;border-radius:19px;background:#fffaf0;box-shadow:0 3px 0 #c5af83;overflow:hidden}
+.studying .study-head{position:relative;isolation:isolate;display:flex;align-items:center;grid-column:1/-1;height:clamp(74px,11vh,112px);margin:0 calc(-1 * clamp(17px,2.8vw,32px)) 18px;padding:0 clamp(17px,2.8vw,32px);background:#526847;color:var(--cream)}
+.study-head img,.study-head::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;z-index:-1}
+.study-head::after{content:"";background:linear-gradient(90deg,#163f32da,transparent 65%)}
+.study-head h2{font-size:clamp(27px,2.9vw,40px);text-shadow:0 2px 5px #122d26}
+.studying #content{grid-column:1;grid-row:2;min-width:0}.studying #feedback{grid-column:1;grid-row:3}.studying #action-slot{grid-column:1}
+.studying .bag{display:flex;flex-direction:column;gap:11px;grid-column:2;grid-row:2/5;align-self:start;padding:14px;background:#f2eacc;border:1px solid #d0bf8d;border-radius:13px}
+.bag .chips{gap:5px}.bag .material{background:#fffae8}.study-wallet{border-top:1px solid #ccbe92;padding-top:9px}.study-wallet .ticket-line{margin-bottom:6px}
+.subjects{display:flex;align-items:center;gap:5px;margin-bottom:13px}.subjects button{flex:1;min-height:48px;border:1px solid #b4ba9e;border-radius:11px;background:#faf8e9;font-size:16px}
+.subjects button[aria-pressed=true]{background:#dbe6c5;border:2px solid #3f6947;color:#274a32}
+.prompt{font-size:clamp(36px,4.3vw,65px);line-height:1.15;font-weight:850;margin:0 0 8px}
+.prompt.word-en{font-family:"Trebuchet MS",Arial,sans-serif;letter-spacing:-.035em}.prompt.math,.prompt.reading{font-size:clamp(23px,2.45vw,34px);line-height:1.35}
+.reading-passage{margin:9px 0;padding:11px 13px;border-left:3px solid #a3b483;background:#eff0df;font-size:clamp(17px,1.65vw,21px);line-height:1.6;white-space:pre-line}
+.picture-cue{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:44px}.picture-cue img{width:62px;height:62px;object-fit:contain}
+.directions,.instr{margin:4px 0 10px;font-size:16px;line-height:1.5;color:#4b594a}.audio-row{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 9px}
+.quiet-button,.hint-btn,.overview-link{background:#fffbed;border:1px solid #b8bd9f;font-size:15px}
+.hint-btn,.overview-link{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;color:#355a3f}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.choices.two-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices:not(.text-choices):has(>.choice:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.choice{display:grid;place-items:center;min-width:0;min-height:74px;aspect-ratio:1.45;padding:7px;border:2px solid #bac6aa;border-radius:14px;background:#f2f3df;box-shadow:0 2px 0 #c4d0b6}
+.choice .pict{font:normal clamp(32px,4.3vw,58px)/1 "Segoe UI Emoji","Apple Color Emoji",system-ui,sans-serif}.choice .pict.several-trees{font-size:clamp(21px,2.3vw,28px);letter-spacing:-.12em}
+.choice .num{font:800 clamp(27px,3vw,39px)/1 system-ui,sans-serif}.choice canvas,.choice .pict-art{width:86%;height:86%;object-fit:contain;min-width:0;min-height:0}.choice.miss{border-style:dashed;opacity:.52;box-shadow:none}
+.text-choices{grid-template-columns:1fr}.text-choices .choice{display:flex;justify-content:flex-start;aspect-ratio:auto;min-height:50px;text-align:left;padding:9px 13px}.choice-text{font-size:clamp(17px,1.6vw,21px);line-height:1.4;overflow-wrap:anywhere}
+.math-objects{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:31px;margin:5px 0 11px}.math-objects .faded{opacity:.5;text-decoration:line-through}
+.reward-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.reward-choices button{display:grid;place-items:center;gap:3px;min-width:0;min-height:69px;padding:5px 1px;background:#f7efd7;border:1px solid #bca77a;border-radius:11px;font-size:15px}.reward-choices img{width:60px;height:47px;max-width:90%;object-fit:contain}.reward-choices i{font:normal 29px/1 system-ui}
+.work-title{font-size:clamp(24px,2.5vw,35px);line-height:1.35}.subject{color:#486247;font-size:15px;font-weight:750}
+.action{display:flex;align-items:center;justify-content:center;width:100%;min-height:49px;padding:8px 13px;border-radius:11px;background:var(--green);color:#fff8df;border:1px solid var(--pine);box-shadow:0 2px 0 #183b2a;font-size:16px;font-weight:800}.next-q{margin-top:12px}
+/* Title screen is an illustrated spread with a single age-picking action. */
+dialog{border:1px solid #b59d6c;border-radius:18px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:0;background:#fff6df;color:var(--ink);box-shadow:0 12px 50px #122b204d}
+dialog::backdrop{background:#0d2a20a1}
+#age-dialog{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:auto;background:#284234;overscroll-behavior:contain}
+#age-dialog::backdrop{background:#203a2c}.age-layout{position:relative;isolation:isolate;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,.63fr);gap:20px;align-items:center;padding:clamp(28px,6vh,76px) clamp(38px,7vw,145px) clamp(30px,6vh,76px) clamp(30px,5.8vw,110px);color:var(--pine)}
+.age-art,.age-art::after{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.age-art{background:linear-gradient(130deg,#c5ceb0,#66835a 59%,#32583e);overflow:hidden}
+.age-art img{width:100%;height:100%;object-fit:cover;object-position:40% center}
+.age-art .title-tall{display:none}.age-art::after{content:"";z-index:0;background:linear-gradient(90deg,transparent 43%,#182d2029),linear-gradient(0deg,#18351d3d,transparent 38%)}
+.game-wordmark{position:relative;align-self:start;justify-self:start;display:flex;align-items:flex-start;flex-direction:column;gap:1px;transform:rotate(-4deg);margin-top:0;font-family:var(--display);font-weight:900;letter-spacing:-.105em;line-height:.99}
+.game-wordmark span,.game-wordmark strong{position:relative;display:block;color:#fff3c9;paint-order:stroke fill;filter:drop-shadow(1px 4px 0 #173d31)}
+.game-wordmark span{font-size:clamp(24px,3.4vw,55px);font-weight:900;letter-spacing:-.085em;-webkit-text-stroke:clamp(3px,.4vw,6px) #244a35}
+.game-wordmark strong{font-size:clamp(68px,8.6vw,145px);font-weight:950;-webkit-text-stroke:clamp(6px,.68vw,12px) #244a35;line-height:1.03}
+.age-panel{position:relative;justify-self:end;width:100%;max-width:420px;padding:clamp(24px,3vw,42px);background:linear-gradient(125deg,#fff9e9 0%,#fbefce 100%);border:2px solid #a58150;border-radius:7px 23px 9px 19px;box-shadow:2px 4px 0 #c9a775,3px 9px 0 #785d3bd6,0 17px 45px #2034255e}
+.age-panel::before{position:absolute;content:"";inset:7px;pointer-events:none;border:1px solid #cfb887;border-radius:3px 16px 4px 12px}
+.age-panel h2{font-family:var(--display);font-size:clamp(31px,3.5vw,51px);font-weight:900;line-height:1.13;margin-bottom:9px}.age-panel h2:focus{outline:0}
+.age-panel>p{margin:0 0 19px;color:#574c37;font-size:clamp(15px,1.5vw,19px);line-height:1.45}
+.age-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.age-grid button{display:flex;align-items:baseline;justify-content:center;gap:3px;min-height:57px;padding:9px 2px;border:1.5px solid #a78d56;border-radius:13px;background:#f5e7c2;box-shadow:0 2px 0 #baa06d;color:#433e26;font-size:16px}
+.age-grid strong{font:850 clamp(23px,2.5vw,31px)/1.2 system-ui,sans-serif;letter-spacing:-.07em}
+.age-grid button:hover,.age-grid button[aria-pressed=true]{color:var(--cream);background:#375d3e;border-color:#254c31;box-shadow:0 2px 0 #1b3a26}
+.age-links{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.age-panel.resume-panel{max-width:325px;padding:21px 24px}.resume-panel #resume-age{margin:0 0 9px;font-size:16px;font-weight:750}
+.resume-panel #resume-game{min-height:56px;justify-content:space-between;padding:10px 17px;font-size:21px}
+.text-button,.reset-setting{color:#39543b;text-decoration:underline;text-underline-offset:3px;background:transparent;padding:4px 0;font-size:15px}
+#age-custom-wrap{border-top:1px solid var(--edge);padding-top:8px}#age-custom-wrap label{display:block;font-size:14px;font-weight:750;margin-bottom:4px}
+.custom-controls{display:flex;align-items:center;gap:7px}.custom-controls input{width:70px;height:48px;border:1px solid #ac986d;background:#fffaf0;border-radius:9px;text-align:center;font-size:21px}.custom-controls .action{flex:1}
+#age-error{font-size:14px;margin:5px 0 0;color:#863f31;font-weight:750}#age-error:empty{display:none}
+.small-dialog{width:410px;padding:22px}.small-dialog h2{font-size:28px}.small-dialog p{font-size:15px;color:var(--muted);margin:10px 0 15px}
+.settings-head,.settings-age-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.settings-head{margin-bottom:18px}
+.settings-age-block{background:#f1e8cd;border:1px solid var(--edge);padding:15px;border-radius:12px}.settings-age-label{font-size:15px;font-weight:700}.settings-age-block p{margin:7px 0 0}#settings-age-value{font-size:28px;font-weight:850}
+.reset-setting{color:#854c37;margin-top:13px}#restart-dialog form{display:flex;gap:8px}#restart-dialog form button{flex:1}
+@media(max-aspect-ratio:4/5) {
+ .age-layout{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:24px;padding:clamp(19px,4vh,55px) clamp(13px,4.5vw,48px) max(15px,3vh,env(safe-area-inset-bottom))}
+ .age-art .title-wide{display:none}.age-art .title-tall{display:block;object-position:50% 40%}.age-art::after{background:linear-gradient(0deg,#102d206e,transparent 48%)}
+ .game-wordmark{margin-left:4px}.game-wordmark span{font-size:clamp(24px,6vw,48px)}.game-wordmark strong{font-size:clamp(65px,14vw,125px)}
+ .age-panel{width:min(100%,470px);align-self:center;padding:22px 23px 12px}.age-panel h2{font-size:clamp(29px,6vw,42px);margin-bottom:5px}
+ .age-panel>p{margin-bottom:12px;font-size:16px}.age-grid button{min-height:51px;padding:7px 2px}.age-links{margin-top:3px}
+}
+@media(max-width:760px) {
+ #app-shell{min-height:525px}.mast{min-height:57px;padding:4px 9px;gap:6px}.mark{gap:5px}.mark img{width:30px;height:36px}.mark h1{font-size:21px}.mast-button{padding:5px 8px;font-size:14px}.gear{font-size:17px}
+ .top-tabs{gap:1px}.top-tabs #to-build{display:none}.top-tabs #to-gather{font-size:14px;padding:5px 9px}
+ .scene-toolbar,.book-caption{top:7px}.play-chick,.stock-drawer summary{font-size:13px;min-height:45px}.play-chick{padding:5px 8px}.play-chick img{width:21px;height:22px}
+ #board-tools{right:7px;bottom:6px;padding:2px;gap:0}.studio-tool{min-width:42px;min-height:44px;padding:4px 7px;font-size:14px}
+ .lot-backdrop{object-position:9% center}
+ .lesson{padding:8px 9px max(8px,env(safe-area-inset-bottom));border-top-width:3px}.studio-toolbar{gap:4px;margin-bottom:4px}
+ .layout .lesson #content:has(>.studio-mode){grid-template-columns:minmax(0,1fr) auto;gap:4px}
+ .studio-mode{grid-column:1;grid-row:1;border:0;padding:0}.studio-controls{grid-column:2;grid-row:1;margin:0}.studio-controls strong{font-size:14px}.studio-tabs{grid-column:1/-1;grid-row:2}.studio-catalog{grid-column:1/-1;grid-row:3}.studio-selection{grid-column:1/-1;grid-row:2/4}
+ .studio-plans{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:6px;border:0;padding:0}
+ .studio-plans h3,.studio-plans h2{font-size:14px;max-width:44px;margin:0}.plan-grid{flex:1}
+ .plan-card{display:grid;grid-template-columns:minmax(45px,.8fr) 1fr;align-items:center;padding:1px 4px;gap:2px;min-height:59px}
+ .plan-card canvas{height:58px}.plan-card strong{font-size:14px}
+ #content:has(>.studio-plans)>.studio-catalog{grid-row:4;grid-column:1/-1}
+ .plan-preview{grid-column:1/-1;grid-row:2/4;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:4px 6px}
+ .plan-preview canvas{grid-column:1;grid-row:1/5;height:132px;width:100%}.plan-preview p,.plan-preview h2,.plan-preview h3{grid-column:2}
+ .studio-tabs{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.studio-tabs::-webkit-scrollbar{display:none}
+ .studio-tabs button,.studio-mode button,.studio-controls button,.studio-selection button,.studio-action-row button,.studio-toolbar>button{min-height:44px;padding:5px 8px;font-size:14px;flex:none}
+ .studio-item{min-width:110px;max-width:149px;min-height:63px;padding:4px 6px 4px 3px}.studio-item img{width:41px;height:47px}.studio-item strong,.studio-item b{font-size:15px}.studio-hint,.feedback{font-size:14px}
+ .studying .layout{padding:10px 8px 20px}.studying .lesson{display:flex;flex-direction:column;padding:0 13px 15px;gap:0;border-radius:12px}
+ .studying .study-head{order:0;margin:0 -13px 11px;padding:0 15px;height:62px}.study-head h2{font-size:27px}
+ .studying #content{order:1}.studying #feedback{order:2}.studying #action-slot{order:3}.studying .bag{order:4;margin-top:13px;align-self:stretch;gap:7px;padding:11px}
+ .subjects{margin-bottom:9px}.prompt{font-size:44px}.prompt.reading,.prompt.math{font-size:23px}.choice{min-height:69px}
+ .choices:not(.text-choices):has(>.choice:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.choices:not(.text-choices):has(>.choice:nth-child(4))>.choice{aspect-ratio:auto;min-height:60px}
+ .text-choices .choice{min-height:49px}.reward-choices button{min-height:62px}.reward-choices img{height:37px}
+}
+@media(max-height:520px) and (min-aspect-ratio:6/5) {
+ #app-shell{min-height:370px}.mast{min-height:45px;padding:2px 12px}.mast button{min-height:39px}
+ .age-layout{padding:12px 5vw;gap:12px}.age-panel{padding:17px 21px 9px}.age-panel h2{font-size:29px;margin-bottom:4px}.age-panel>p{margin-bottom:9px;font-size:14px}
+ .age-grid{gap:5px}.age-grid button{min-height:45px;padding:4px 2px}.age-links{margin-top:0}
+ body:not(.studying) .layout{grid-template-columns:minmax(0,1fr) minmax(226px,31vw);grid-template-rows:minmax(0,1fr)}
+ body:not(.studying) .book{grid-column:1;grid-row:1}
+ body:not(.studying) .lesson{grid-column:2;grid-row:1;align-self:stretch;padding:6px 7px;overflow-y:auto;border:0;border-left:3px solid #967547}
+ body:not(.studying) .lesson #content:has(>.studio-mode){display:flex;align-items:stretch;flex-direction:column;gap:5px}
+ .studio-mode{padding:0;border:0}.studio-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.studio-tabs button,.studio-mode button,.studio-controls button{flex:none;padding:4px 8px;font-size:14px}
+ .studio-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:4px}
+ .studio-item{min-height:52px;min-width:0;max-width:none;grid-template-columns:32px minmax(0,1fr);padding:3px;font-size:13px}.studio-item img{width:32px;height:37px}.studio-item strong{font-size:14px}.studio-item small{font-size:11px}
+ .studio-plans{border:0;padding:0}.studio-plans h2,.studio-plans h3{max-width:none}.plan-card{font-size:13px}
+ .studio-selection,.plan-preview{display:flex;flex-wrap:wrap}.plan-preview canvas{width:100%;height:100px}
+ .touring .layout{grid-template-columns:1fr!important}
+}
+@media(max-width:349px){.mark h1{font-size:18px}.mast-button .gear{display:none}.mark img{width:26px}.age-panel{padding-inline:18px}}
+@media(max-aspect-ratio:4/5) and (max-height:700px) {
+ .age-layout{padding-bottom:max(13px,env(safe-area-inset-bottom))}.age-art{background:linear-gradient(155deg,#a6aa83 44%,#3e5840 83%)}
+ .age-art .title-tall{height:85%;object-position:50% center;mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)}
+ .age-panel{padding:17px 18px 10px}.age-panel h2{font-size:28px}.age-panel>p{margin-bottom:10px}.age-grid button{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="app-shell" hidden inert>
+  <header class="mast">
+    <div class="mark"><img id="brand-chick" data-art="chick-guide" alt=""><h1>꼬꼬네 집공방</h1></div>
+    <nav class="top-tabs" aria-label="놀이 공간"><button type="button" id="to-build">집 짓기</button><button type="button" id="to-gather">공부방 가기 <span class="arrow" aria-hidden="true">→</span></button></nav>
+    <button id="settings-open" type="button" class="mast-button"><span class="gear" aria-hidden="true">⚙</span> 설정</button>
+  </header>
+  <div class="layout">
+    <figure class="book">
+      <div class="scene" role="group" aria-label="자유롭게 짓는 내 집터" id="scene">
+        <img class="lot-backdrop" data-art="studio-land" alt="">
+        <div id="studio-board"><canvas id="lot-canvas" tabindex="0" role="application" aria-label="자유 건축 집터"></canvas></div>
+        <div class="scene-toolbar"><button id="visit" type="button" class="play-chick"><img data-art="chick-guide" alt="">마당에서 놀기</button></div>
+        <div id="board-tools" aria-label="집터 보기 도구"></div>
+      </div>
+      <figcaption class="book-caption">
+        <details class="stock-drawer">
+          <summary><span class="bag-glyph" aria-hidden="true"></span>재료 가방<span class="summary-caret" aria-hidden="true"></span></summary>
+          <div class="bag-interior"><h2>모은 재료</h2><div class="chips" id="inventory" aria-label="공방에 보관한 재료"></div>
+            <div class="ticket-line"><h3>꾸미기 도장</h3><span class="ticket-count" id="home-tickets"></span></div>
+            <div id="home-stamps" aria-label="과목별 도장"></div>
+          </div>
+        </details><span class="visually-hidden" id="scene-state"></span>
+      </figcaption>
+    </figure>
+    <section class="lesson" id="lesson" aria-label="집 짓기 놀이">
+      <div class="study-head"><img data-art="studio-study" alt=""><h2>공부방</h2></div>
+      <div id="content"></div><p class="feedback" id="feedback" aria-live="polite"></p><div class="action-slot" id="action-slot"></div>
+      <aside class="bag" aria-label="모은 재료와 도장">
+        <div class="satchel-head"><h3>이번 꾸러미</h3></div><div class="chips" id="bag-count"></div>
+        <div class="study-wallet"><div class="ticket-line"><h3>꾸미기 도장</h3><span id="study-tickets" class="ticket-count"></span></div><div id="study-stamps" aria-label="과목별 도장"></div></div>
+        <button type="button" class="action" id="return-home">집으로 가져가기</button>
+      </aside>
+    </section>
+  </div>
+  <p class="feedback" id="storage-notice" aria-live="polite" hidden></p>
+</main>
+<dialog id="age-dialog" aria-labelledby="age-heading" aria-describedby="age-help">
+  <div class="age-layout">
+    <div class="age-art" aria-hidden="true"><img class="title-wide" data-art="studio-dawn" alt=""><img class="title-tall" data-art="studio-dawn-portrait" alt=""></div>
+    <h1 class="game-wordmark"><span>꼬꼬네</span><strong>집공방</strong></h1>
+    <div class="age-panel" id="age-picker"><h2 id="age-heading" tabindex="-1">몇 살이야?</h2>
+    <p id="age-help"><strong>한국나이(세는나이)</strong>를 골라 줘.</p>
+    <div class="age-grid" role="group" aria-label="한국나이 선택">
+      <button type="button" data-age="5"><strong>5</strong>살</button><button type="button" data-age="6"><strong>6</strong>살</button><button type="button" data-age="7"><strong>7</strong>살</button>
+      <button type="button" data-age="8"><strong>8</strong>살</button><button type="button" data-age="9"><strong>9</strong>살</button><button type="button" data-age="10"><strong>10</strong>살</button>
+    </div>
+    <div class="age-links"><button type="button" class="text-button" id="age-other" aria-controls="age-custom-wrap">다른 나이 입력</button><button type="button" id="age-cancel" class="text-button" hidden>취소</button></div>
+    <div id="age-custom-wrap" hidden><label for="age-custom">한국나이를 숫자로 적어 줘.</label><div class="custom-controls"><input type="number" id="age-custom" inputmode="numeric" min="1" max="99" step="1" aria-describedby="age-error"><span>살</span><button type="button" class="action" id="age-custom-ok">이 나이로 시작</button></div></div>
+    <p id="age-error" role="status" aria-live="polite"></p>
+  </div>
+  <div id="resume-panel" class="age-panel resume-panel" hidden><p id="resume-age"></p><button id="resume-game" type="button" class="action">이어서 놀기 <span aria-hidden="true">→</span></button></div>
+  </div>
+</dialog>
+<dialog id="settings-dialog" class="small-dialog" aria-labelledby="settings-heading">
+  <div class="settings-head"><h2 id="settings-heading">설정</h2><button type="button" id="settings-close" class="quiet-button">닫기</button></div>
+  <div class="settings-age-block"><div class="settings-age-label">한국나이(세는나이)</div><div class="settings-age-row"><strong id="settings-age-value"></strong><button type="button" id="settings-change-age" class="quiet-button">나이 바꾸기</button></div><p>바꾼 나이에 맞춰 문제를 골라 줄게.</p></div>
+  <button id="restart" class="reset-setting" type="button">새 집터에서 처음부터</button>
+</dialog>
+<dialog id="restart-dialog" class="small-dialog" aria-labelledby="reset-title"><h2 id="reset-title">새 집터에서 시작할까?</h2><p>지금까지 모은 재료와 도장, 꾸민 집을 지우고 다시 시작해.</p><form method="dialog"><button value="cancel" class="quiet-button" autofocus>계속 놀기</button><button value="reset" class="action">새로 짓기</button></form></dialog>
+<script>
+const ART=@@ASSETS@@;
+document.querySelectorAll('img[data-art]').forEach(img => {
+  const file=ART[img.dataset.art];
+  if(file) img.src=file;
+  else img.hidden=true;
+});
+/*__GAME__*/
+</script>
+</body></html>

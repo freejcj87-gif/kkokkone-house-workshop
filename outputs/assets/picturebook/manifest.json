@@ -1,0 +1,764 @@
+{
+  "assets": {
+    "print-starlight": {
+      "id": "print-starlight",
+      "label": "달고래의 밤",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-starlight.png",
+      "model": "print-starlight.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-starlight-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-starlight-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-starlight-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-starlight-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-starlight-art.webp"
+    },
+    "print-reef": {
+      "id": "print-reef",
+      "label": "산호초 음악회",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-reef.png",
+      "model": "print-reef.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-reef-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-reef-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-reef-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-reef-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-reef-art.webp"
+    },
+    "print-balloon": {
+      "id": "print-balloon",
+      "label": "무지개 열기구",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-balloon.png",
+      "model": "print-balloon.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-balloon-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-balloon-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-balloon-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-balloon-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-balloon-art.webp"
+    },
+    "print-wildflower": {
+      "id": "print-wildflower",
+      "label": "들꽃 표본",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-wildflower.png",
+      "model": "print-wildflower.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-wildflower-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-wildflower-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-wildflower-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-wildflower-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-wildflower-art.webp"
+    },
+    "print-railway": {
+      "id": "print-railway",
+      "label": "봄날의 기차",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-railway.png",
+      "model": "print-railway.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-railway-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-railway-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-railway-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-railway-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-railway-art.webp"
+    },
+    "print-puppy": {
+      "id": "print-puppy",
+      "label": "꽃밭의 친구들",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-puppy.png",
+      "model": "print-puppy.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-puppy-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-puppy-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-puppy-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-puppy-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-puppy-art.webp"
+    },
+    "print-castle": {
+      "id": "print-castle",
+      "label": "구름 위 성",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-castle.png",
+      "model": "print-castle.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-castle-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-castle-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-castle-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-castle-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-castle-art.webp"
+    },
+    "print-orchard": {
+      "id": "print-orchard",
+      "label": "작은 귤나무",
+      "category": "prints",
+      "placement": "cell",
+      "footprint": [
+        1,
+        1
+      ],
+      "png": "print-orchard.png",
+      "model": "print-orchard.glb",
+      "views": [
+        {
+          "yaw": 0,
+          "file": "print-orchard-r0.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            46.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              14.684,
+              51.169
+            ],
+            [
+              85.1,
+              15.961
+            ],
+            [
+              85.1,
+              72.716
+            ],
+            [
+              14.684,
+              107.925
+            ]
+          ]
+        },
+        {
+          "yaw": 90,
+          "file": "print-orchard-r90.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            46.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 180,
+          "file": "print-orchard-r180.webp",
+          "width": 96,
+          "height": 132,
+          "anchor": [
+            50.0,
+            108.0
+          ],
+          "pixelsPerUnit": 128
+        },
+        {
+          "yaw": 270,
+          "file": "print-orchard-r270.webp",
+          "width": 96,
+          "height": 128,
+          "anchor": [
+            50.0,
+            106.0
+          ],
+          "pixelsPerUnit": 128,
+          "protectPoly": [
+            [
+              10.9,
+              15.961
+            ],
+            [
+              81.316,
+              51.169
+            ],
+            [
+              81.316,
+              107.925
+            ],
+            [
+              10.9,
+              72.716
+            ]
+          ]
+        }
+      ],
+      "art": "print-orchard-art.webp"
+    }
+  }
+}

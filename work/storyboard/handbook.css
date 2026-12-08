@@ -1,0 +1,19 @@
+.cab-chapters{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:1px 0 7px}
+.cab-chapter{position:relative;isolation:isolate;height:clamp(84px,13vh,124px);overflow:hidden;border:1px solid #b4a77c;border-radius:12px;background:#365740;color:white;display:flex;align-items:flex-end;justify-content:flex-start;padding:10px 12px}
+.cab-cover{position:absolute;inset:0;z-index:-2;background-repeat:no-repeat;background-size:300% auto;background-position-y:52%}
+.cab-chapter::after{content:"";position:absolute;inset:33% 0 0;z-index:-1;background:linear-gradient(transparent,#162d1ee8)}
+.cab-chapter strong{font-size:clamp(15px,1.7vw,22px);font-weight:800;letter-spacing:-.04em;text-shadow:0 1px 4px #152319;line-height:1.15;text-align:left}
+.cab-results-title{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-height:18px}
+.cab-crumb,.cab-pager button{padding:5px 12px;background:#f1ebd9;border:1px solid #c9c0a6;border-radius:9px;color:#324e3c;font-size:14px;font-weight:750}
+.cab-crumb{min-height:44px}.cab-all-family{margin-left:auto}
+.cab-pager{display:flex;align-items:center;justify-content:center;gap:14px;flex:none;padding:5px 4px max(5px,env(safe-area-inset-bottom));background:#fffaef;border-top:1px solid #e0d8c5;color:#455e49}
+.cab-pager[hidden]{display:none}.cab-pager span{font-size:13px;font-weight:750;min-width:58px;text-align:center}
+.cab-pager button{min-height:44px;min-width:78px}.cab-pager button:disabled{opacity:.44}
+.cab-items{flex:1;min-height:0}.cab-results{min-height:0}.family-card{background:#f4f3e3}.cab-groups button,.cab-searchbar button,.cab-close,.cab-back,.cab-star,.cab-spin,.cabinet #cab-close{min-height:44px}
+.cabinet .cab-exhibit{min-height:44px}
+@media(max-width:720px){
+ .cab-chapters{gap:5px;margin:0 0 4px}.cab-chapter{height:83px;border-radius:10px;padding:7px}.cab-results-title{margin:4px 0}
+ .cab-results-title .cab-crumb{padding:3px 7px}.cab-pager{padding-block:3px}.cab-header{min-height:100px}
+ .cabinet .cab-exhibit{right:8px;top:auto;bottom:3px}.cab-detail .cab-back{min-height:44px}
+}
+@media(max-height:550px){.cab-chapter{height:64px}.cab-pager{padding-block:1px}}

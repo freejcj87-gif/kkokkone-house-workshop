@@ -1,0 +1,36 @@
+.scene-toolbar{display:flex;gap:6px;align-items:center}
+.garden-open{white-space:nowrap}
+#garden-life-dialog{width:min(475px,calc(100vw - 22px));margin:auto;border:2px solid #d1bb90;border-radius:20px;background:#fff8e7;color:#214638;overflow:auto;overscroll-behavior:contain}
+#garden-life-dialog::backdrop{background:#102b24a8}
+.garden-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:12px 17px 7px}
+.garden-dialog-head h2{font-size:clamp(20px,4vw,28px);margin:0}
+.garden-tabs{display:flex;gap:4px;padding:0 15px 9px}
+#garden-life-dialog .garden-btn{color:#254b3a;text-align:center;border:1px solid #b4ac8a;background:#fffdf1;padding:7px 13px;min-height:44px;line-height:1.23;font-size:15px;font-weight:750;border-radius:10px;cursor:pointer}
+#garden-life-dialog .garden-btn:focus-visible,#garden-life-dialog input:focus-visible,#garden-life-dialog select:focus-visible{outline:3px solid #be672b;outline-offset:2px}
+#garden-life-dialog .garden-btn.primary{background:#2e654b;color:white;border-color:#224e39;min-height:47px;width:100%;font-size:17px}
+#garden-life-dialog .garden-btn.tab{flex:1;border-radius:8px}
+#garden-life-dialog .garden-btn[aria-pressed=true]{background:#d9e9c7;color:#234934;border:2px solid #4e7857}
+.garden-scene-art{display:block;object-fit:cover;object-position:center 51%;width:100%;height:clamp(90px,17vh,165px)}
+.garden-dialog-body{padding:12px 17px 14px;display:grid;gap:9px}
+.garden-dialog-body h3{font-size:22px;margin:0;line-height:1.35}
+.garden-help,.garden-cost,.garden-note{font-size:15px;line-height:1.52;word-break:keep-all;margin:0}
+.garden-cost{color:#5d563e;font-size:14px}
+.garden-note:empty{display:none}
+.garden-note{padding:8px 11px;background:#f7e9be;border-radius:7px;color:#59401f}
+.garden-pair,.garden-care{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.garden-breeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#garden-life-dialog .garden-breeds .garden-btn{padding:5px 2px;min-width:0;font-size:13px;display:flex;align-items:center;justify-content:flex-end;gap:3px;flex-direction:column}
+.garden-breeds img{width:100%;height:51px;object-fit:contain}
+.garden-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.garden-line input,.garden-line select{padding:8px 10px;background:#fffff8;color:#244939;font:inherit;font-weight:600;border:1px solid #a59a76;border-radius:8px;min-height:42px;max-width:100%;min-width:0;flex:1}
+.garden-care small{font-size:12px;display:block;margin-top:2px;font-weight:600;color:#61715a}
+.garden-paints{border-top:1px solid #d6c9a9}.garden-paints summary{padding:10px 3px 4px;min-height:40px;cursor:pointer;font-weight:700;font-size:14px}
+.garden-paint-inner{display:grid;grid-template-columns:78px 1fr;gap:6px 8px;align-items:center}
+.garden-paint-preview{width:78px;height:auto;grid-row:1/3}.garden-paint-buttons{display:flex;gap:4px;flex-wrap:wrap}
+#garden-life-dialog .garden-paint-buttons button{padding:3px 5px;font-size:12px;min-height:40px;border-width:1px}
+.garden-paint-buttons button::before{content:"";display:block;background:var(--paint);border:1px solid #0002;border-radius:50%;width:14px;height:14px;margin:0 auto 2px}
+.garden-color-input{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}.garden-color-input input{width:42px;height:33px;border:1px solid #aa9e7a;border-radius:6px;background:#fffef4}
+.garden-speech{position:absolute;bottom:clamp(64px,12%,110px);left:50%;z-index:5;transform:translateX(-50%);border-radius:22px;padding:8px 15px;max-width:88%;width:max-content;background:#fff8e7f7;color:#264733;border:1px solid #ac9973;font-size:clamp(14px,2.1vw,18px);font-weight:750;box-shadow:0 3px 8px #253b242d;text-align:center;pointer-events:none;word-break:keep-all}
+.garden-speech[hidden]{display:none}
+@media(max-width:420px){.garden-dialog-head{padding:8px 11px 5px}.garden-tabs{padding:0 10px 7px}.garden-dialog-body{padding:10px 11px;gap:7px}.garden-scene-art{height:clamp(66px,14vh,110px)}.garden-breeds{gap:3px}.garden-breeds img{height:43px}.scene-toolbar{gap:4px}.scene-toolbar .garden-open{padding-inline:7px}}
+@media(max-height:520px){.garden-scene-art{display:none}}

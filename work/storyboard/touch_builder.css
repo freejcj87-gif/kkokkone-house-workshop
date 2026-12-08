@@ -1,0 +1,71 @@
+/* The same tray stays in reach after a tap or drag. Canvas coordinates never depend on the tray buttons. */
+.touch-entries{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.touch-entries .touch-entry,.studio-selection .touch-entry{min-height:48px;padding:7px 12px;border-radius:10px}
+#touch-house{color:#254937;background:#e3edcf;border:1px solid #88a47d}
+#touch-house:disabled{color:#625e52;background:#efe7d4;border-color:#c6b99a}
+.touch-editor{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;align-items:center;gap:14px 25px;width:min(1120px,100%);margin-inline:auto}
+.touch-intro{display:grid;grid-template-columns:minmax(0,auto) auto;align-items:center;justify-content:start;gap:4px 8px}
+.touch-intro h2{font-size:clamp(18px,2.2vw,25px);line-height:1.25;color:#284535}
+.touch-cell{padding:3px 7px;border-radius:7px;background:#dce9ca;color:#244c32;font-weight:800;font-size:13px;line-height:1.3;white-space:nowrap}
+.touch-intro #touch-status{grid-column:1/-1;margin:0;color:#455441;font-size:15px;font-weight:650;line-height:1.35}
+.touch-intro #touch-status.touch-error{color:#933825}
+.touch-pad,.touch-decisions{display:flex;align-items:center;gap:5px}
+.touch-pad small{font-size:13px;color:#555840;font-weight:750;white-space:nowrap}
+.touch-editor button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;border:1px solid #aa9e77;border-radius:11px;background:#fff9e6;color:#2d4838;font:inherit;font-weight:800;touch-action:manipulation}
+.touch-pad button{width:49px;height:49px;background:#f4f6df;font:750 24px/1 system-ui}
+.touch-pad #touch-turn{background:#fff1cd;color:#664c26}
+.touch-decisions button{padding:5px 14px;white-space:nowrap}
+#touch-place{background:#275d43;border:1px solid #224e37;color:#fff8de}
+#touch-place:disabled{background:#d4dcca;color:#4c5d4f;border-color:#9ea99b}
+.touch-editor button:focus-visible,.touch-entry:focus-visible{outline:3px solid #23684f;outline-offset:2px}
+.touch-editor button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 3px #4c60332b}
+.touch-loupe{position:absolute;z-index:4;transform:translateX(-50%);width:70px;overflow:hidden;border:3px solid #fffcde;border-radius:17px;background:#315d45;box-shadow:0 2px 6px #233d2da8;pointer-events:none;color:white;text-align:center}
+.touch-loupe canvas{width:64px;height:48px;display:block;object-fit:cover}
+.touch-loupe span{display:block;color:#fff9db;font-size:13px;font-weight:800;line-height:18px}
+.touch-loupe[hidden]{display:none}
+body[data-touch-tool] #feedback,body[data-touch-tool] .scene-toolbar,body[data-touch-tool] .book-caption,body[data-touch-tool] #tower-overview,body[data-touch-tool] #board-tools #undo-edit,body[data-touch-tool] #board-tools #roof-toggle,body[data-touch-tool] #board-tools #front-toggle{display:none}
+body[data-touch-tool] #floor-tools{top:8px;left:8px;padding:3px}
+body[data-touch-tool] #floor-select{min-height:46px}
+body[data-touch-tool=house] #floor-tools,body[data-touch-tool=pan] #floor-tools{display:none}
+body[data-touch-tool] #board-tools .studio-tool{min-width:48px;min-height:48px}
+body[data-touch-tool=pan] #lot-canvas{cursor:grab}
+body[data-touch-tool=house] #lot-canvas,body[data-touch-tool=item] #lot-canvas{cursor:move}
+@media(max-width:950px){
+ .touch-editor{grid-template-columns:1fr auto;gap:7px 12px}
+ .touch-intro{grid-row:1;grid-column:1/-1}
+ .touch-pad{grid-row:2;grid-column:1}
+ .touch-decisions{grid-row:2;grid-column:2}
+}
+@media(max-width:600px){
+ .touch-editor{max-width:420px;grid-template-columns:1fr;gap:7px}
+ .touch-intro,.touch-pad,.touch-decisions{grid-column:1}
+ .touch-pad{grid-row:2;gap:6px}
+ .touch-decisions{grid-row:auto;display:grid;grid-template-columns:1fr 1.7fr}
+ .touch-decisions:has(:only-child){grid-template-columns:1fr}
+ .touch-intro #touch-status{font-size:14px}
+ .touch-editor .touch-pad small{margin-right:auto}
+ .touch-editor .touch-pad button{flex:0 1 52px}
+}
+@media(max-height:520px) and (min-aspect-ratio:6/5){
+ .touch-editor{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ .touch-pad{display:grid;align-self:start;grid-template-columns:repeat(4,48px);gap:5px}
+ .touch-pad small{grid-column:1/-1}
+ .touch-decisions{display:grid;grid-template-columns:1fr}
+}
+@media(max-width:720px) and (max-aspect-ratio:6/5){
+ .layout .lesson #content:has(>.studio-mode){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:4px}
+ #content>.studio-mode{grid-column:1;grid-row:1;display:grid;grid-template-columns:1fr 1.18fr 1.22fr;gap:4px;width:100%;margin:0}
+ #content>.studio-mode button{min-height:46px;min-width:0;margin:0;padding:4px 2px;white-space:nowrap;font-size:14px}
+ #content>.studio-tabs{grid-column:1;grid-row:2;min-height:44px}
+ #content>.studio-plans{grid-column:1;grid-row:3;min-width:0;display:flex}
+ #content>.studio-plans h3{font-size:13px;min-width:35px;max-width:35px}
+ #content>.studio-plans .plan-grid{display:flex;min-width:0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:5px}
+ #content>.studio-plans .plan-card{flex:0 0 100px;min-height:48px;grid-template-columns:40px minmax(0,1fr);padding:3px;line-height:1.2;scroll-snap-align:start}
+ #content>.studio-plans .plan-card canvas{height:42px}
+ #content>.studio-catalog,#content:has(>.studio-plans)>.studio-catalog{grid-column:1;grid-row:4}
+ #content>.studio-controls{grid-column:1;grid-row:5;justify-content:flex-end;min-width:0;margin:0}
+ #content>.studio-controls strong{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #content>.studio-selection{grid-column:1;grid-row:2;margin:0}
+ #floor-tools{flex-wrap:nowrap;width:max-content;max-width:calc(100% - 12px)}
+ #floor-tools select,#floor-tools button{min-height:44px}
+}
