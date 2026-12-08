@@ -28,14 +28,18 @@ PLAY_BANK = """band => {
   for(let j=0;j<3;j++){
     press('[data-subject="'+j+'"]');
     const bank=LEARNING[band][j], newPositions=Array(bank[0].choices.length).fill(0);
-    if(bank.length!==10)throw new Error('length: '+band+' '+j);
+    const first=s.next[j], played=new Set();
+    if(bank.length!==({6:10,7:16,8:36,9:16,10:10})[band])throw new Error('length: '+band+' '+j);
+    if(first!==lessonRoutes[band][j][0])throw new Error('initial question '+band+' '+j);
     for(let n=0;n<bank.length;n++){
-      const q=bank[n], options=[...document.querySelectorAll('[data-choice]')], pos=q.choices.indexOf(q.answer);
-      if(s.next[j]!==n || s.shownBand[j]!==band || document.querySelector('.prompt').textContent!==q.word) throw new Error('wrong question');
+      const q=bank[s.next[j]], options=[...document.querySelectorAll('[data-choice]')], pos=q.choices.indexOf(q.answer);
+      if(s.next[j]!==lessonRoutes[band][j][n] || s.shownBand[j]!==band || document.querySelector('.prompt').textContent!==q.word) throw new Error('wrong question');
+      if(played.has(q.id))throw new Error('early repeat '+q.id);
+      played.add(q.id);
       if(!q.hint || !q.help || !q.word || pos<0 || q.choices.length!==new Set(q.choices).size || options.length!==q.choices.length) throw new Error('malformed question');
       if(q.cue && !q.cueName || q.icons && !q.diagram) throw new Error('missing illustration name');
       if(q.passage && document.querySelector('.reading-passage').lang!==(q.passageLang||'ko')) throw new Error('passage language');
-      if(n>=3) newPositions[pos]++;
+      newPositions[pos]++;
       if(j===2 && !document.querySelector('.audio-row button')?.textContent.includes('문제 듣기'))throw new Error('math read aloud control');
       if(j===2 && n===5){
         const original=Object.getOwnPropertyDescriptor(window,'speechSynthesis');
@@ -59,7 +63,7 @@ PLAY_BANK = """band => {
       if(s.bag.wood!==before+2 || s.balance.stamps[j]!==count+1 || s.pending)throw new Error('reward');
       press('#next-question');
     }
-    if(s.next[j]!==0 || Math.max(...newPositions)-Math.min(...newPositions)>1)throw new Error('cycle or choice balance '+newPositions);
+    if(s.next[j]!==first || played.size!==bank.length || Math.max(...newPositions)-Math.min(...newPositions)>1)throw new Error('cycle or choice balance '+newPositions);
     sequences.push(newPositions);
   }
   return {count:unique.size,sequences};
@@ -78,8 +82,8 @@ def play_all(browser, file):
             result=page.evaluate(PLAY_BANK,band)
             total+=result["count"]
             assert not errors,errors
-            assert stored(page)["balance"]["stamps"]==[10,10,10]
-    assert total==150,total
+            assert stored(page)["balance"]["stamps"]==[{6:10,7:16,8:36,9:16,10:10}[band]]*3
+    assert total==264,total
     print(f"PASS {total} questions, all choices, hints, material + stamp, cycle and answer positions",flush=True)
 
 def upgrade(browser, file, old):
@@ -109,18 +113,19 @@ def upgrade(browser, file, old):
         assert stored(page)["shownBand"][1]==7
         page.locator('[data-reward="glass"]').click()
         page.locator("#next-question").click()
-        assert stored(page)["shownBand"][1]==9 and stored(page)["next"][1]==3
-        page.locator('[data-choice="Ben"]').click()
-        assert stored(page)["misses"][1]==["Ben"]
+        assert stored(page)["lessonPlaces"]["7"][1]==3
+        assert stored(page)["shownBand"][1]==9 and stored(page)["next"][1]==0
+        page.locator('[data-choice="의자 위"]').click()
+        assert stored(page)["misses"][1]==["의자 위"]
         page.locator('[data-subject="0"]').click()
         resume(page)
         page.locator('[data-subject="1"]').click()
-        assert page.locator('[data-choice="Ben"]').is_disabled()
-        assert page.locator(".reading-passage").inner_text()=="Mina has an apple. Ben has a pear."
-        page.locator('[data-choice="Mina"]').click()
+        assert page.locator('[data-choice="의자 위"]').is_disabled()
+        assert page.locator(".reading-passage").inner_text()=="The rabbit is under the bench."
+        page.locator('[data-choice="의자 아래"]').click()
         resume(page)
         page.locator('[data-reward="glass"]').click()
-        assert stored(page)["next"][1]==4 and stored(page)["bag"]["glass"]==4
+        assert stored(page)["next"][1]==1 and stored(page)["bag"]["glass"]==4
         page.locator("#return-home").click()
         home=stored(page)
         assert home["stock"]["glass"]==previous["stock"]["glass"]+4

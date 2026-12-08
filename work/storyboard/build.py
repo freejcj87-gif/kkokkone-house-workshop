@@ -75,7 +75,7 @@ template=(HERE/'chapter.html').read_text(encoding='utf-8')
 assert template.count('@@ASSETS@@')==1 and template.count('/*__GAME__*/')==1
 game=template.replace('@@ASSETS@@',compact(art))
 css=[]
-for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css'):
+for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css'):
     path=HERE/name
     if path.is_file() or not args.draft:
         css.append(path.read_text(encoding='utf-8'))
@@ -87,7 +87,7 @@ scripts=['const ESTATE_SCENES=window.ESTATE_SCENES='+compact(estate_scenes)+';',
          'const ESTATE_PRINTS='+compact(print_art)+';',
          'const STUDIO_ART='+compact({'items':items})+';',
          "for (const [k,v] of Object.entries(STUDIO_ART.items)) if (k.startsWith('material-')) ART[k]=v.views[0].src;"]
-for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','garden_life.js','estate_ui.js','touch_builder.js','studio.js','crafting.js','game.js'):
+for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','studio.js','crafting.js','parent_report.js','game.js'):
     path=HERE/name
     if args.draft and not path.exists():
         continue

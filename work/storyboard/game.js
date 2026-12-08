@@ -5,14 +5,16 @@ const SUBJECT=['한글','영어','수학'];
 const PIC={
  log:['통나무','🪵'],rock:['돌','🪨'],brick:['벽돌','🧱'],duck:['오리','🦆'],rabbit:['토끼','🐇'],butterfly:['나비','🦋'],turtle:['거북','🐢'],apple:['사과','🍎'],door:['문','🚪'],window:['창문','🪟'],roof:['지붕',''],flower:['꽃','🌷'],
  dog:['강아지','🐶'],cat:['고양이','🐱'],sun:['해','☀️'],moon:['달','🌙'],banana:['바나나','🍌'],orange:['귤','🍊'],sunflower:['해바라기','🌻'],tree:['나무 한 그루','🌳'],twoTrees:['나무 두 그루','🌳🌳'],threeTrees:['나무 세 그루','🌳🌳🌳'],
- fish:['물고기','🐟'],book:['책','📖'],hat:['모자','👒'],shoe:['신발','👟'],chair:['의자','🪑'],lamp:['전등','💡'],key:['열쇠','🔑'],clock:['시계','🕒'],bird:['새','🐦']
+ fish:['물고기','🐟'],book:['책','📖'],hat:['모자','👒'],shoe:['신발','👟'],chair:['의자','🪑'],lamp:['전등','💡'],key:['열쇠','🔑'],clock:['시계','🕒'],bird:['새','🐦'],
+ greenApple:['초록 사과','🍏'],redBall:['빨간 공','🔴'],pinkFlower:['분홍 꽃','🌸'],lemon:['레몬','🍋'],
+ cup:['컵','🥤'],bus:['버스','🚌'],bed:['침대','🛏️'],boat:['배','⛵'],sock:['양말','🧦'],spoon:['숟가락','🥄'],bread:['빵','🍞'],bee:['벌','🐝'],drum:['북','🥁'],snowman:['눈사람','⛄']
 };
 const HOME_STORE='kkokkone-house-workshop-free-build-v1';
 const STORE=EstateExhibit.enabled?HOME_STORE+'-exhibit':HOME_STORE;
 const emptyBag=()=>Object.fromEntries(KEYS.map(k=>[k,0]));
 const validAge=a=>Number.isInteger(a)&&a>=1&&a<=99;
 const fresh=()=>{
- const record={age:null,mode:'build',stock:{...Studio.starter},bag:emptyBag(),balance:StudyBalance.restore(null),studio:Studio.make(),subject:0,next:[0,0,0],shownBand:[null,null,null],misses:[[],[],[]],pending:false,pendingSubject:null,lastReward:null};
+ const record={age:null,mode:'build',stock:{...Studio.starter},bag:emptyBag(),balance:StudyBalance.restore(null),studio:Studio.make(),subject:0,next:[0,0,0],lessonPlaces:{},shownBand:[null,null,null],misses:[[],[],[]],pending:false,pendingSubject:null,lastReward:null};
  if(!EstateExhibit.enabled)return record;
  try{const age=JSON.parse(localStorage.getItem(HOME_STORE))?.age;if(validAge(age))record.age=age}catch{}
  return EstateExhibit.furnish(record);
@@ -38,11 +40,16 @@ function restore(){
   if(!Array.isArray(p.shownBand)||p.shownBand.length!==3){
    p.shownBand=p.misses.map((m,j)=>m.length||p.pendingSubject===j?7:null);
   }else p.shownBand=p.shownBand.map(b=>Object.hasOwn(LEARNING,b)?Number(b):null);
-  // A lesson cursor belongs to one subject. Repair it locally if a bank has changed.
+  const hasBookmarks=!!p.lessonPlaces&&typeof p.lessonPlaces==='object'&&!Array.isArray(p.lessonPlaces);
+  if(!hasBookmarks)p.lessonPlaces={};
+  // Older saves have only the current age's raw slots. Keep a pending reward on its original course.
   p.next=SUBJECT.map((_,j)=>{
    const cursor=p.next?.[j],band=p.shownBand[j]||levelForAge(p.age||7);
-   if(Number.isInteger(cursor)&&cursor>=0&&cursor<LEARNING[band][j].length)return cursor;
-   p.misses[j]=[];return 0;
+   if(hasBookmarks&&!p.shownBand[j])return savedLesson(p,band,j);
+   if(Number.isInteger(cursor)&&cursor>=0&&cursor<LEARNING[band][j].length){
+    rememberLesson(p,band,j,cursor);return cursor;
+   }
+   p.misses[j]=[];return savedLesson(p,band,j);
   });
   return p;
  }catch{return fresh()}
@@ -125,7 +132,8 @@ function reward(k){
  if(![0,1,2].includes(j))return;
  s.bag[k]+=2;StudyBalance.credit(s.balance,j);s.pending=false;s.pendingSubject=null;s.lastReward=k;s.misses[j]=[];
  const band=s.shownBand[j]||levelForAge(s.age);
- s.next[j]=(s.next[j]+1)%LEARNING[band][j].length;s.shownBand[j]=null;
+ rememberLesson(s,band,j,nextLesson(band,j,s.next[j]));
+ s.next[j]=savedLesson(s,levelForAge(s.age),j);s.shownBand[j]=null;
  save();render();byId('next-question').focus({preventScroll:true});
 }
 function renderGather(){
@@ -139,7 +147,9 @@ function renderGather(){
   c.innerHTML='<span class="subject">재료 모으기</span><h2 class="work-title">'+MATERIAL[k][0]+' 2개를 담았어!</h2><p class="directions">더 모으거나 꾸러미를 들고 집으로 가자.</p>';
   const b=button('한 문제 더','action next-q',()=>{s.lastReward=null;Crafting.recommendSubject();save();render();c.querySelector('[data-subject="'+s.subject+'"]')?.focus({preventScroll:true})});b.id='next-question';c.append(b);return;
  }
- if(!s.shownBand[s.subject]){s.shownBand[s.subject]=levelForAge(s.age);save()}
+ if(!s.shownBand[s.subject]){
+  s.shownBand[s.subject]=levelForAge(s.age);s.next[s.subject]=savedLesson(s,s.shownBand[s.subject],s.subject);save();
+ }
  const q=LEARNING[s.shownBand[s.subject]][s.subject][s.next[s.subject]];
  c.replaceChildren();
  const tabs=document.createElement('div');tabs.className='subjects';tabs.setAttribute('role','group');tabs.ariaLabel='문제 과목';
@@ -152,10 +162,11 @@ function renderGather(){
  const row=document.createElement('div');row.className='audio-row';
  const listenLabel=q.passage?'▷ 글 듣기':q.cue||s.subject===2?'▷ 문제 듣기':'▷ 낱말 듣기';
  row.append(button(listenLabel,'quiet-button',()=>say(q.passage||q.word,s.subject===1?'en-US':'ko-KR',q)));
- row.append(button('힌트 보기','hint-btn quiet-button',()=>{byId('feedback').textContent=(q.pron?'읽는 소리 ‘'+q.pron+'’. ':'')+q.hint}));c.append(row);
+ row.append(button('힌트 보기','hint-btn quiet-button',()=>{ParentReport.hint(q);byId('feedback').textContent=(q.pron?'읽는 소리 ‘'+q.pron+'’. ':'')+q.hint}));c.append(row);
  const choices=document.createElement('div');choices.className='choices'+(q.format==='text'?' text-choices':'')+(q.choices.length===2?' two-choices':'');
  for(const k of q.choices){const wrong=s.misses[s.subject].includes(k),b=button('','choice'+(wrong?' miss':''),()=>{
   if(s.pending||s.misses[s.subject].includes(k))return;
+  ParentReport.answer(q,k);
   if(k===q.answer){s.pending=true;s.pendingSubject=s.subject;save();render();c.querySelector('[data-reward]').focus({preventScroll:true})}
   else{s.misses[s.subject].push(k);save();render();c.querySelector('.choice:enabled')?.focus({preventScroll:true})}
  });b.dataset.choice=k;b.disabled=wrong;b.ariaLabel=q.format==='picture'?PIC[k][0]:k;b.append(picChoice(k,q.format));choices.append(b)}
@@ -181,10 +192,11 @@ function openAge(edit){
 }
 function confirmAge(age){
  if(!validAge(age))return;
- if(levelForAge(s.age||7)!==levelForAge(age)){
+ if(!s.age||levelForAge(s.age)!==levelForAge(age)){
   for(let j=0;j<SUBJECT.length;j++){
    if(s.pending&&s.pendingSubject===j)continue;
-   s.shownBand[j]=null;s.misses[j]=[];s.next[j]%=LEARNING[levelForAge(age)][j].length;
+   if(s.age)rememberLesson(s,s.shownBand[j]||levelForAge(s.age),j,s.next[j]);
+   s.shownBand[j]=null;s.misses[j]=[];s.next[j]=savedLesson(s,levelForAge(age),j);
   }
  }
  s.age=age;save();ageDialog.close();showApp();
@@ -224,7 +236,8 @@ if(EstateExhibit.enabled){
  mark.append(Object.assign(document.createElement('h1'),{textContent:'견본집'}));
  byId('restart').textContent='견본집을 처음 모습으로';
 }
-if(validAge(s.age)&&EstateExhibit.enabled){showApp();save()}else if(validAge(s.age)){
+ParentReport.connect();
+if(ParentReport.active()){ParentReport.open()}else if(validAge(s.age)&&EstateExhibit.enabled){showApp();save()}else if(validAge(s.age)){
  shell.hidden=true;shell.inert=true;document.body.classList.add('age-gating');
  byId('age-picker').hidden=true;byId('resume-panel').hidden=false;
  byId('resume-age').textContent=s.age+'살 · '+(s.mode==='gather'?'공부방':'집공방');

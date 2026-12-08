@@ -18,6 +18,11 @@
 !/work/review/crafting_qa.py
 !/work/review/lesson_bank_qa.py
 !/work/review/deployed_play_qa.py
+!/work/review/kid_play_qa.py
+!/work/review/kid_hint_qa.py
+!/work/review/bank_quality_qa.py
+!/work/review/parent_report_qa.py
+!/work/review/family_release_qa.py
 /outputs/*
 !/outputs/assets/
 /outputs/assets/*

@@ -83,8 +83,9 @@ window.EstateUI=(()=>{
  }
  function renderList(top){
   const g=groups.find(row=>row[0]===group)||groups[0],q=search.trim().toLowerCase().replace(/\s+/g,'');
+  const matches=p=>(p.label+' '+(p.familyName||'')+' '+groupOf(p)[1]+' '+p.id).toLowerCase().replace(/\s+/g,'').includes(q);
   const allowed=parts().filter(p=>(group==='all'||g[2].includes(p.section))&&(!shortlist||favorites().includes(p.id))&&(!readyOnly||!needs(p).length)
-   &&(!family||family==='*'||p.family===family)&&(p.label+' '+(p.familyName||'')+' '+groupOf(p)[1]+' '+p.id).toLowerCase().replace(/\s+/g,'').includes(q));
+   &&(!family||family==='*'||p.family===family)&&matches(p));
   const grid=by(gallery,'.cab-items'),frag=document.createDocumentFragment();
   const families=chapters.includes(group)&&!family&&!q&&!shortlist&&!readyOnly;
   const label=allowed.find(p=>p.family===family)?.familyName||g[1];
@@ -105,7 +106,16 @@ window.EstateUI=(()=>{
     b.append(sample,el('strong','',p.familyName));frag.append(b);
    }
   }else for(const p of entries.slice(page*pageSize,(page+1)*pageSize))frag.append(thumb(p));
-  if(!allowed.length)frag.append(el('p','cab-empty',shortlist?'아직 이 목록에 찜한 부품이 없어. 마음에 드는 부품에서 별을 눌러 봐.':'찾은 부품이 없어. 다른 이름이나 종류를 골라 봐.'));
+  if(!allowed.length){
+   const other=q&&parts().some(matches);
+   const message=other?'여기에는 없어. 도감 전체에서 찾아볼까?':shortlist?'아직 이 목록에 찜한 부품이 없어. 마음에 드는 부품에서 별을 눌러 봐.':'찾은 부품이 없어. 다른 이름이나 종류를 골라 봐.';
+   const empty=el('div','cab-empty',message);
+   if(other){
+    const reset=btn('도감 전체에서 찾기','cab-search-all',()=>{group='all';family=null;shortlist=false;readyOnly=false;renderGroups();changeFilter();by(gallery,'[data-cab-item]')?.focus({preventScroll:true})});
+    empty.append(reset);
+   }
+   frag.append(empty);
+  }
   grid.replaceChildren(frag);
   const pager=by(gallery,'.cab-pager');pager.replaceChildren();pager.hidden=pages===1;
   if(pages>1){
@@ -117,12 +127,14 @@ window.EstateUI=(()=>{
   by(gallery,'#cab-stars').setAttribute('aria-pressed',String(shortlist));by(gallery,'#cab-ready').setAttribute('aria-pressed',String(readyOnly));
   if(top)grid.scrollTop=0;
  }
- function openCatalog(){
+ function openCatalog(initialId=null){
   if(!gallery)makeGallery();
   if(gallery.open)return;
   group='all';family=null;page=0;search='';shortlist=false;readyOnly=false;by(gallery,'input').value='';select(null);
   by(gallery,'#cab-count').textContent='꾸밀 수 있는 부품 '+parts().length.toLocaleString('ko-KR')+'종';
-  renderGroups();renderList(true);gallery.showModal();by(gallery,'#cab-close').focus({preventScroll:true});
+  renderGroups();renderList(true);gallery.showModal();
+  if(initialId&&Studio.parts[initialId]){select(initialId);by(gallery,'.cab-color').focus({preventScroll:true})}
+  else by(gallery,'#cab-close').focus({preventScroll:true});
  }
  function select(id){
   active=id;color=null;turn=0;
@@ -164,12 +176,17 @@ window.EstateUI=(()=>{
    });hero.append(large);
   }
   aside.append(back,hero,el('p','cab-room',groupOf(p)[1]),el('h3','',p.label),makeCost(p));
-  const choosePaint=btn('색 고르기','cab-color',()=>openPaint({kind:p.id,color,fromCabinet:true}));const chip=el('i','color-dot');chip.style.background=color||'linear-gradient(120deg,#eda466,#9fb95a,#74babb,#cb93b4)';choosePaint.prepend(chip);aside.append(choosePaint);
+  const paintName=paints.find(pair=>pair[1]===color)?.[0]||'내 색';
+  const choosePaint=btn(color?paintName+' · 색 바꾸기':'색 고르기','cab-color',()=>openPaint({kind:p.id,color,fromCabinet:true}));const chip=el('i','color-dot');chip.style.background=color||'linear-gradient(120deg,#eda466,#9fb95a,#74babb,#cb93b4)';choosePaint.prepend(chip);aside.append(choosePaint);
   const lack=needs(p),target=Crafting.current();
-  const start=btn(target&&target.part.id!==p.id?'이걸로 바꿀래':'이거 만들래','cab-primary',()=>{gallery.close();Crafting.start(p.id,color)});
+  const action=lack.length?'공부해서 만들기':'집터에 놓으러 가기';
+  const start=btn(target&&target.part.id!==p.id?'이 부품으로 바꾸기':action,'cab-primary',()=>{gallery.close();Crafting.start(p.id,color)});
   start.id='craft-start';
   if(lack.length){
-   aside.append(el('p','cab-short','더 모을 재료 · '+lack.join(', ')));
+   const missing=(p.ticket||0)>s.balance.tickets;
+   const stamps=missing?SUBJECT.filter((name,j)=>!s.balance.stamps[j]):[];
+   const tip=missing?(stamps.length?stamps.join('·')+' 문제를 풀고 도장을 모아 봐.':'모은 도장을 집으로 가져와 보자.'):'더 모을 재료 · '+lack.join(', ');
+   aside.append(el('p','cab-short',tip));
   }
   aside.append(start);
   if(lack.length)aside.append(btn('집터에서 미리 보기','cab-secondary',()=>{gallery.close();Studio.choose(p.id,color)}));

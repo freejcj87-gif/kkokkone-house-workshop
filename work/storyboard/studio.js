@@ -610,15 +610,24 @@ const Studio=(()=>{
   select.onchange=()=>setFloor(select.value);
   const all=widget('tower-overview',view.overview?'층 꾸미기':'집 전체 보기',toggleOverview);
   all.setAttribute('aria-pressed',String(view.overview));
-  floorTools.append(select,all);
-  const roofs=widget('roof-toggle',view.roofs?'지붕 숨기기':'지붕 보기',()=>{view.roofs=!view.roofs;renderTools();frame()});roofs.setAttribute('aria-pressed',String(!view.roofs));tools.append(roofs);
+  floorTools.append(select);if(built.size||view.overview)floorTools.append(all);
+  if((view.tour||view.overview)&&s.studio.pieces.length){
+   tools.append(widget('postcard-open','집 사진 찍기',()=>HousePostcard.open(draw,cache)));
+  }
+  if(built.size||parts[view.active]?.layer==='roof'){
+   const roofs=widget('roof-toggle',view.roofs?'지붕 숨기기':'지붕 보기',()=>{view.roofs=!view.roofs;renderTools();frame()});
+   roofs.setAttribute('aria-pressed',String(!view.roofs));tools.append(roofs);
+  }
   if(view.frontOpen||s.studio.pieces.some(p=>(view.overview||floorOf(p)===view.level)&&frontWall(p))){
    const open=widget('front-toggle',view.frontOpen?'앞벽 닫기':'앞벽 열기',()=>{view.frontOpen=!view.frontOpen;renderTools();frame()});
    open.setAttribute('aria-pressed',String(view.frontOpen));tools.append(open);
   }
   if(!view.tour&&!view.overview){
    const minus=widget('zoom-out','−',()=>zoom(-.6),view.zoom<=1),plus=widget('zoom-in','＋',()=>zoom(.6),view.zoom>=3.2);minus.ariaLabel='축소';plus.ariaLabel='확대';
-   tools.append(minus,plus,widget('fit-view','전체',()=>{view.zoom=1;view.panX=view.panY=0;renderTools();frame()},view.zoom===1),widget('undo-edit','↶ 되돌리기',undo,!s.studio.history.length));
+   if(view.zoom>1||built.size)tools.append(minus);
+   tools.append(plus);
+   if(view.zoom>1||built.size)tools.append(widget('fit-view','전체',()=>{view.zoom=1;view.panX=view.panY=0;renderTools();frame()},view.zoom===1));
+   if(s.studio.history.length)tools.append(widget('undo-edit','↶ 되돌리기',undo));
   }
   byId('visit').textContent=view.tour?'꾸미기로 돌아가기':'꼬꼬와 놀기';
   window.GardenLife?.toolbar(byId('visit').parentElement);
@@ -675,10 +684,19 @@ const Studio=(()=>{
    box.append(h,cv,cost);previewPlan(cv,key);toolButton(box,'이 도안으로 짓기','apply-plan',()=>applyPlan(key));toolButton(box,'돌아가기','cancel-plan',()=>{view.plan=null;render()});return;
   }
   const modes=document.createElement('div');modes.className='studio-mode';
-  const add=toolButton(modes,'부품 놓기','add-mode',()=>{view.mode='add';view.selected=null;view.active=view.active||'floor-oak';feedback('')});
-  const select=toolButton(modes,'옮기기·고치기','edit-mode',()=>inspect(null));
-  if(window.EstateUI)toolButton(modes,'전체 부품 도감','estate-catalog-open',()=>window.EstateUI.openCatalog());
-  add.setAttribute('aria-pressed',String(view.mode==='add'));select.setAttribute('aria-pressed',String(view.mode!=='add'));c.append(modes);
+  const firstLot=!s.studio.pieces.length&&view.level===1&&view.mode==='add'&&!s.craftPlan;
+  if(firstLot){
+   modes.classList.add('first-lot-actions');
+   toolButton(modes,'첫 부품 고르기','estate-catalog-open',()=>EstateUI.openCatalog());
+   const goal=toolButton(modes,'장미 아치 만들기','first-rose',()=>EstateUI.openCatalog('rose-arch'));
+   const preview=new Image();preview.alt='';preview.src=icon('rose-arch');goal.prepend(preview);
+  }else{
+   const add=toolButton(modes,'부품 놓기','add-mode',()=>{view.mode='add';view.selected=null;view.active=view.active||'floor-oak';feedback('')});
+   const select=toolButton(modes,'옮기기·고치기','edit-mode',()=>inspect(null));
+   if(window.EstateUI)toolButton(modes,'전체 부품 도감','estate-catalog-open',()=>window.EstateUI.openCatalog());
+   add.setAttribute('aria-pressed',String(view.mode==='add'));select.setAttribute('aria-pressed',String(view.mode!=='add'));
+  }
+  c.append(modes);
   if(view.mode!=='add'){
    const selected=byUid(view.selected);
    const wrap=document.createElement('div');wrap.className='studio-selection';c.append(wrap);

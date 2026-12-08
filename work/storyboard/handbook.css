@@ -17,3 +17,12 @@
  .cabinet .cab-exhibit{right:8px;top:auto;bottom:3px}.cab-detail .cab-back{min-height:44px}
 }
 @media(max-height:550px){.cab-chapter{height:64px}.cab-pager{padding-block:1px}}
+.cab-search-all{display:block;min-height:46px;width:fit-content;margin-top:12px;border:1px solid #69906f;border-radius:10px;background:#edf2df;color:#234b39;font-weight:750;padding:7px 13px}
+.studio-mode.first-lot-actions{display:flex;gap:6px;align-items:stretch}
+.first-lot-actions #first-rose{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border:1px solid #b79972;background:#fff6dd;color:#573e2a}
+.first-lot-actions #first-rose img{width:31px;height:31px;object-fit:contain}
+#board-tools button{min-width:44px}
+@media(max-width:720px) and (max-aspect-ratio:6/5){
+ #content>.studio-mode.first-lot-actions{grid-template-columns:1fr 1.12fr}
+ #content>.first-lot-actions .studio-action{min-height:48px}
+}
