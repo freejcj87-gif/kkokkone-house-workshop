@@ -26,7 +26,19 @@ const JoinedRoofs=(()=>{
     }
     return output;
   }
-  function draw(c,part,g,project,tw){
+  const slatePatterns=new WeakMap();
+  function slateSurface(c,texture,quad,u0,u1,a,b,mid){
+    if(!texture?.naturalWidth)return;
+    let pattern=slatePatterns.get(c);
+    if(!pattern){pattern=c.createPattern(texture,'repeat');if(!pattern)return;slatePatterns.set(c,pattern)}
+    const dir=(a+b)/2<mid?-1:1,d0=(a-mid)*dir,d1=(b-mid)*dir;
+    const [p,q,,s]=quad,ux=(q[0]-p[0])/(u1-u0),uy=(q[1]-p[1])/(u1-u0);
+    const vx=(s[0]-p[0])/(d1-d0),vy=(s[1]-p[1])/(d1-d0),pixels=texture.naturalWidth/1.65;
+    c.save();c.transform(ux/pixels,uy/pixels,vx/pixels,vy/pixels,p[0]-ux*u0-vx*d0,p[1]-uy*u0-vy*d0);
+    c.globalCompositeOperation='soft-light';c.fillStyle=pattern;
+    c.fillRect(u0*pixels,Math.min(d0,d1)*pixels,(u1-u0)*pixels,Math.abs(d1-d0)*pixels);c.restore();
+  }
+  function draw(c,part,g,project,tw,texture){
     const outer=.045, eave=.735, depth=.064, uSize=g.alongX?g.w:g.h,tSize=g.alongX?g.h:g.w;
     const iu=g.alongX?part.x-g.x:part.z-g.z,it=g.alongX?part.z-g.z:part.x-g.x;
     const u0=iu===0?-outer:iu,u1=iu+1===uSize?iu+1+outer:iu+1;
@@ -52,6 +64,12 @@ const JoinedRoofs=(()=>{
       for(let i=0;i<profile.length-1;i++)beam(pt(nearU,profile[i],height(profile[i])-.03),pt(nearU,profile[i+1],height(profile[i+1])-.03),'#966846',Math.max(1,tw*.035));
       if(t0<=mid&&mid<t1)beam(pt(nearU,mid,eave),pt(nearU,mid,height(mid)),'#a4794e',Math.max(1,tw*.04));
       if(tSize>=2){
+        c.save();c.beginPath();face.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.clip();
+        for(const end of [0,tSize]){
+          beam(pt(nearU,end,eave),pt(nearU,mid,eave+rise*.65),'#986a4b',Math.max(.8,tw*.034));
+        }
+        const pane=Array.from({length:8},(_,i)=>{const a=Math.PI*i/4;return pt(nearU,mid+Math.cos(a)*.16,eave+rise*.43+Math.sin(a)*.12)});
+        poly(pane,'#526b6a','#e8bc7d',Math.max(.8,tw*.025));c.restore();
         for(const post of [mid*.48,tSize-mid*.48]){
           if(t0<=post&&post<t1)beam(pt(nearU,post,eave),pt(nearU,post,height(post)-.038),'#af8359',Math.max(1,tw*.028));
         }
@@ -82,6 +100,7 @@ const JoinedRoofs=(()=>{
         }
         if(Math.abs(hi-(row+1)/steps)<.001)beam(pt(u0,hi,height(hi)),pt(u1,hi,height(hi)),g.palette.line,Math.max(.45,tw*.006));
       }
+      slateSurface(c,texture,panel,u0,u1,a,b,mid);
     }
     if(t0<=mid&&mid<t1)beam(pt(u0,mid,height(mid)),pt(u1,mid,height(mid)),g.palette.ridge,Math.max(1,tw*.034));
     return outline;

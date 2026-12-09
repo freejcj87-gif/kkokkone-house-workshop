@@ -10,7 +10,7 @@ const PIC={
  cup:['컵','🥤'],bus:['버스','🚌'],bed:['침대','🛏️'],boat:['배','⛵'],sock:['양말','🧦'],spoon:['숟가락','🥄'],bread:['빵','🍞'],bee:['벌','🐝'],drum:['북','🥁'],snowman:['눈사람','⛄']
 };
 const HOME_STORE='kkokkone-house-workshop-free-build-v1';
-const STORE=EstateExhibit.enabled?HOME_STORE+'-exhibit':HOME_STORE;
+const STORE=EstateExhibit.enabled?HOME_STORE+'-exhibit-clock-manor':HOME_STORE;
 const emptyBag=()=>Object.fromEntries(KEYS.map(k=>[k,0]));
 const validAge=a=>Number.isInteger(a)&&a>=1&&a<=99;
 const fresh=()=>{
@@ -93,7 +93,7 @@ function returnHome(){
  if(!Crafting.equip(message))render(message);
  byId('to-build').focus({preventScroll:true});
 }
-function setMode(v){if(v==='build'&&s.mode==='gather'){returnHome();return}s.mode=v;save();render()}
+function setMode(v){if(v==='build'&&s.mode==='gather'){returnHome();return}s.mode=v;if(v==='gather'&&!validAge(s.age)){openAge(false);return}save();render()}
 byId('to-build').onclick=()=>setMode('build');byId('to-gather').onclick=()=>setMode('gather');
 byId('return-home').onclick=returnHome;
 function hintText(q){const m=s.misses[s.subject].length;return m>1?q.help:m===1?q.hint:''}
@@ -178,7 +178,7 @@ function showApp(){
  shell.hidden=false;shell.inert=false;document.body.classList.remove('age-gating');render();
 }
 function showSettings(){
- byId('settings-age-value').textContent=s.age+'살';
+ byId('settings-age-value').textContent=validAge(s.age)?s.age+'살':'아직 고르지 않았어';
  settings.showModal();
 }
 function openAge(edit){
@@ -237,7 +237,7 @@ if(EstateExhibit.enabled){
  byId('restart').textContent='견본집을 처음 모습으로';
 }
 ParentReport.connect();
-if(ParentReport.active()){ParentReport.open()}else if(validAge(s.age)&&EstateExhibit.enabled){showApp();save()}else if(validAge(s.age)){
+if(ParentReport.active()){ParentReport.open()}else if(EstateExhibit.enabled&&(validAge(s.age)||s.mode==='build')){showApp();save()}else if(validAge(s.age)){
  shell.hidden=true;shell.inert=true;document.body.classList.add('age-gating');
  byId('age-picker').hidden=true;byId('resume-panel').hidden=false;
  byId('resume-age').textContent=s.age+'살 · '+(s.mode==='gather'?'공부방':'집공방');

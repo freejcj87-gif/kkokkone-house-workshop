@@ -42,11 +42,13 @@ for cover,old in [('estate-wide','studio-dawn'),('estate-portrait','studio-dawn-
     if cover in estate_scenes:
         art[old]=estate_scenes.pop(cover)
 chapter_art=args.assets/'handbook'/'rooms.webp'
+if (args.assets/'manor/slate.webp').is_file() or not args.draft:
+    art['manor-slate']=encode_image(args.assets/'manor/slate.webp')
 if chapter_art.is_file() or not args.draft:
     estate_scenes['rooms']=encode_image(chapter_art)
 items={}
 print_art={}
-for group in ('studio','estate','picturebook'):
+for group in ('studio','estate','picturebook','manor'):
     studio_dir=args.assets/group
     catalog=studio_dir/'manifest.json'
     if not catalog.is_file() and args.draft:
@@ -68,14 +70,14 @@ for group in ('studio','estate','picturebook'):
         assert item['views']
         items[key]=item
     if not args.draft:
-        assert len(source)>={'studio':31,'estate':100,'picturebook':8}[group],(group,len(source))
+        assert len(source)>={'studio':31,'estate':100,'picturebook':8,'manor':8}[group],(group,len(source))
 
 compact=lambda obj:json.dumps(obj,ensure_ascii=False,separators=(',',':'))
 template=(HERE/'chapter.html').read_text(encoding='utf-8')
 assert template.count('@@ASSETS@@')==1 and template.count('/*__GAME__*/')==1
 game=template.replace('@@ASSETS@@',compact(art))
 css=[]
-for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css'):
+for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css'):
     path=HERE/name
     if path.is_file() or not args.draft:
         css.append(path.read_text(encoding='utf-8'))

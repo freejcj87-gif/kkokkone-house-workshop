@@ -27,6 +27,8 @@ window.EstateUI=(()=>{
  function btn(text,cls,fn){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
  const art=id=>Studio.icon(id)||'';
  function groupOf(p){return groups.find(g=>g[2].includes(p.section))||groups[0]}
+ const manorGroup=['manor','별시계 저택',[]];
+ const inDrawer=(g,p)=>g[0]==='all'||(g===manorGroup?p.id.startsWith('manor-'):g[2].includes(p.section));
  function needs(p){return Object.entries(p.cost||{}).filter(([k,v])=>v>(s.stock[k]||0)).map(([k,v])=>MATERIAL[k][0]+' '+(v-(s.stock[k]||0))+'개').concat((p.ticket||0)>s.balance.tickets?['꾸미기권 1장']:[])}
  function allFeatured(items){
   const ordered=items.filter(p=>featured.includes(p.id)).sort((a,b)=>featured.indexOf(a.id)-featured.indexOf(b.id));
@@ -74,17 +76,17 @@ window.EstateUI=(()=>{
  }
  function renderGroups(){
   const nav=by(gallery,'.cab-groups');nav.replaceChildren();
-  for(const [key,title,sections] of groups){
-   const count=key==='all'?parts().length:parts().filter(p=>sections.includes(p.section)).length;
+  for(const g of [groups[0],manorGroup,...groups.slice(1)]){
+   const [key,title]=g,count=parts().filter(p=>inDrawer(g,p)).length;
    if(!count)continue;
    const b=btn(title,'',()=>pickGroup(key));
    b.dataset.cabGroup=key;b.setAttribute('aria-pressed',String(key===group));b.append(el('small','',String(count)));nav.append(b);
   }
  }
  function renderList(top){
-  const g=groups.find(row=>row[0]===group)||groups[0],q=search.trim().toLowerCase().replace(/\s+/g,'');
+  const g=group===manorGroup[0]?manorGroup:groups.find(row=>row[0]===group)||groups[0],q=search.trim().toLowerCase().replace(/\s+/g,'');
   const matches=p=>(p.label+' '+(p.familyName||'')+' '+groupOf(p)[1]+' '+p.id).toLowerCase().replace(/\s+/g,'').includes(q);
-  const allowed=parts().filter(p=>(group==='all'||g[2].includes(p.section))&&(!shortlist||favorites().includes(p.id))&&(!readyOnly||!needs(p).length)
+  const allowed=parts().filter(p=>inDrawer(g,p)&&(!shortlist||favorites().includes(p.id))&&(!readyOnly||!needs(p).length)
    &&(!family||family==='*'||p.family===family)&&matches(p));
   const grid=by(gallery,'.cab-items'),frag=document.createDocumentFragment();
   const families=chapters.includes(group)&&!family&&!q&&!shortlist&&!readyOnly;

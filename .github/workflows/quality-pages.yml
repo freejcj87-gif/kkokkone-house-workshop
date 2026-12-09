@@ -25,6 +25,7 @@ jobs:
       - run: python work/review/bank_quality_qa.py
       - run: python work/review/parent_report_qa.py
       - run: python work/review/kid_play_qa.py outputs/첫-집-체험-2026-12-08.html
+      - run: python work/review/showhouse_qa.py --game outputs/첫-집-체험-2026-12-08.html
       - run: python work/review/family_release_qa.py --directory docs --browser chromium
       - run: python work/review/family_release_qa.py --directory docs --browser webkit
       - run: python work/review/deployed_play_qa.py --directory docs

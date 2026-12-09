@@ -1,0 +1,256 @@
+{
+  "assets": {
+    "manor-blossom": {
+      "views": [
+        {
+          "file": "manor-blossom-0.webp",
+          "yaw": 0,
+          "width": 440,
+          "height": 383,
+          "anchor": [
+            220.0,
+            352.4
+          ],
+          "pixelsPerUnit": 144.7102
+        }
+      ]
+    },
+    "manor-pond": {
+      "views": [
+        {
+          "file": "manor-pond-0.webp",
+          "yaw": 0,
+          "width": 440,
+          "height": 281,
+          "anchor": [
+            220.0,
+            171.4
+          ],
+          "pixelsPerUnit": 151.7693
+        }
+      ]
+    },
+    "manor-gate": {
+      "views": [
+        {
+          "file": "manor-gate-0.webp",
+          "yaw": 0,
+          "width": 433,
+          "height": 460,
+          "anchor": [
+            216.5,
+            400.2
+          ],
+          "pixelsPerUnit": 255.1477
+        }
+      ]
+    },
+    "manor-clock": {
+      "views": [
+        {
+          "file": "manor-clock-0.webp",
+          "yaw": 0,
+          "width": 291,
+          "height": 460,
+          "anchor": [
+            145.5,
+            504.2
+          ],
+          "pixelsPerUnit": 178.9288
+        }
+      ]
+    },
+    "manor-window": {
+      "views": [
+        {
+          "file": "manor-window-0.webp",
+          "yaw": 0,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-window-90.webp",
+          "yaw": 90,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-window-180.webp",
+          "yaw": 180,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-window-270.webp",
+          "yaw": 270,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        }
+      ]
+    },
+    "manor-door": {
+      "views": [
+        {
+          "file": "manor-door-0.webp",
+          "yaw": 0,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-door-90.webp",
+          "yaw": 90,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-door-180.webp",
+          "yaw": 180,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-door-270.webp",
+          "yaw": 270,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        }
+      ]
+    },
+    "manor-bakery": {
+      "views": [
+        {
+          "file": "manor-bakery-0.webp",
+          "yaw": 0,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-bakery-90.webp",
+          "yaw": 90,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-bakery-180.webp",
+          "yaw": 180,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-bakery-270.webp",
+          "yaw": 270,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        }
+      ]
+    },
+    "manor-glass": {
+      "views": [
+        {
+          "file": "manor-glass-0.webp",
+          "yaw": 0,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-glass-90.webp",
+          "yaw": 90,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-glass-180.webp",
+          "yaw": 180,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        },
+        {
+          "file": "manor-glass-270.webp",
+          "yaw": 270,
+          "width": 197,
+          "height": 267,
+          "anchor": [
+            98.5,
+            215.0
+          ],
+          "pixelsPerUnit": 265.8721
+        }
+      ]
+    }
+  }
+}

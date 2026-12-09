@@ -1504,3 +1504,13 @@ window.ESTATE_CATALOG=[
   }
  }
 ];
+window.ESTATE_CATALOG.push(
+ {id:'manor-blossom',label:'꽃구름 왕벚나무',section:'botany',layer:'object',cost:{wood:2,leaf:3},fixed:true},
+ {id:'manor-pond',label:'붓꽃 비단잉어 연못',section:'water',layer:'object',cost:{stone:3,leaf:2},fixed:true},
+ {id:'manor-gate',label:'장미 덩굴 현관',section:'garden',layer:'object',cost:{wood:2,stone:2,leaf:1},fixed:true},
+ {id:'manor-clock',label:'황금 수탉 시계 지붕',section:'roof',layer:'roof',cost:{metal:2,wood:2,stone:1},fixed:true},
+ {id:'manor-window',label:'꽃상자 덧창 벽',section:'wall',layer:'edge',cost:{wood:2,glass:1,leaf:1}},
+ {id:'manor-door',label:'석조 아치 빨간 문',section:'wall',layer:'edge',cost:{stone:2,wood:1}},
+ {id:'manor-bakery',label:'차양 달린 빵집 창',section:'wall',layer:'edge',cost:{glass:1,wood:1,cloth:1}},
+ {id:'manor-glass',label:'별시계 색유리 창',section:'wall',layer:'edge',cost:{glass:2,wood:1}}
+);

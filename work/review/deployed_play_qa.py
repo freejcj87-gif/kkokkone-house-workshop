@@ -102,9 +102,9 @@ def play(browser, url):
         page.locator("#resume-game").tap()
         assert page.evaluate("id=>s.studio.pieces.some(p=>p.uid===id&&p.kind==='floor-oak')", floor["uid"])
         page.locator("#estate-catalog-open").tap()
-        assert "1122" in page.locator("#cab-count").inner_text().replace(",", "")
         models = page.evaluate("""()=>Object.values(Studio.parts).filter(p=>!['hidden','legacy'].includes(p.section)).length""")
-        assert models == 1122, models
+        assert models >= 1130 and str(models) in page.locator("#cab-count").inner_text().replace(",", ""), models
+        assert page.evaluate("['manor-window','manor-door','manor-bakery','manor-glass','manor-clock','manor-gate','manor-pond','manor-blossom'].every(id=>Studio.parts[id]&&STUDIO_ART.items[id]?.views.length)")
         first = page.locator("[data-cab-item]").first
         decode(first.locator("img"))
         assert first.locator("img").get_attribute("src").startswith("data:image/svg+xml")

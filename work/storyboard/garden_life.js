@@ -6,7 +6,7 @@ window.GardenLife=(()=>{
  const tracks=new Set(['rail-straight','rail-curve']);
  const key=(x,z)=>x+','+z;
  const floor=p=>p.level||1;
- const pond=p=>floor(p)===1&&p.kind.startsWith('pond-');
+ const pond=p=>floor(p)===1&&(p.kind.startsWith('pond-')||p.kind==='manor-pond');
  const wrap=(v,max)=>(v%max+max)%max;
  let lastWorld=null,routeCache=null,trackSource=null,routeKey='',trainOffset=0,trainClock=0;
  let motion=null,awakeAt=0,ball=null,fishEffect=null,dogBubble=null,lastDog=null,nextFrame=null,nextDue=0,dogGround=null;

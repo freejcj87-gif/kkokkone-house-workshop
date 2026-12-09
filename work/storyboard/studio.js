@@ -184,13 +184,75 @@ const Studio=(()=>{
  }
  // Rendering and controls below share the same world coordinates and art anchors.
  let canvas,ctx,uiReady=false,scheduled=false,drawn=[],map={w:1,h:1,tw:1,cx:0,cy:0};
- let renderLevel=1;
+ let renderLevel=1,exhibitStop='house',exhibitFraming=null,exhibitStoreys=null,exhibitShade=null;
+ const scenic=()=>EstateExhibit.enabled&&view.overview&&s.mode==='build';
+ function resetExhibitCamera(){exhibitFraming=null;exhibitStoreys=null;exhibitShade=null}
+ function sceneMap(w,h){
+  if(!exhibitFraming){
+   const pieces=s.studio.pieces;
+   const track=pieces.filter(p=>floorOf(p)===1&&['rail-straight','rail-curve','rail-station','manor-pond','pond-koi','pond-lotus'].includes(p.kind));
+   const tower=pieces.filter(p=>floorOf(p)>=7);
+   const focus=exhibitStop==='garden'&&track.length?track:exhibitStop==='tower'&&tower.length?tower:pieces;
+   exhibitFraming=TowerArt.exhibitBounds(focus,anchor,getArt,n);
+   if(exhibitStop==='house'){
+    exhibitFraming.left=Math.min(exhibitFraming.left,-n*.5);exhibitFraming.right=Math.max(exhibitFraming.right,n*.5);
+    exhibitFraming.bottom=Math.max(exhibitFraming.bottom,n*.25+.09);
+   }
+  }
+  return TowerArt.exhibitMap(w,h,exhibitFraming,exhibitStop!=='house');
+ }
+ function drawEstateGround(c,w,h){
+  const corners=[[-.45,-.45],[n-.55,-.45],[n-.55,n-.55],[-.45,n-.55]].map(([x,z])=>point(x,z,1));
+  const p=new Path2D(),u=map.tw;
+  p.moveTo((corners[0].x+corners[3].x)/2,(corners[0].y+corners[3].y)/2);
+  corners.forEach((corner,i)=>{const next=corners[(i+1)%4];p.arcTo(corner.x,corner.y,next.x,next.y,u*.42)});p.closePath();
+  c.save();c.translate(0,u*.052);c.fillStyle='#88905c';c.shadowColor='#52593769';c.shadowBlur=Math.max(2,u*.09);c.fill(p);c.restore();
+  const lawn=c.createLinearGradient(0,0,w,h);lawn.addColorStop(0,'#b1be87');lawn.addColorStop(.55,'#99b476');lawn.addColorStop(1,'#acc382');
+  c.save();c.fillStyle=lawn;c.globalAlpha=.86;c.fill(p);c.globalAlpha=1;c.strokeStyle='#d5ce9a';c.lineWidth=u*.025;c.stroke(p);c.clip(p);
+  for(let x=0;x<n;x++)for(let z=0;z<n;z++){
+   const seed=(x*37+z*23+11)%29,at=point(x+(seed/29-.5)*.65,z+((seed*7%29)/29-.5)*.7,1);
+   c.fillStyle=seed%3?'#75955260':'#cfda9b9c';c.beginPath();
+   c.ellipse(at.x,at.y,u*.026,u*.009,0,0,Math.PI*2);c.ellipse(at.x+u*.038,at.y-u*.014,u*.013,u*.006,0,0,Math.PI*2);c.fill();
+  }
+  for(const route of window.GardenLife?.findRoutes(s.studio.pieces).cycles||[]){
+   const gravel=new Path2D();
+   for(let t=0;t<route.length;t+=.09){
+    const {x,z}=GardenLife.onRoute(route,t),at=point(x,z,1);
+    if(t===0)gravel.moveTo(at.x,at.y);else gravel.lineTo(at.x,at.y);
+   }
+   gravel.closePath();c.lineJoin='round';c.lineWidth=u*.305;c.strokeStyle='#9a9073';c.stroke(gravel);
+   c.lineWidth=u*.272;c.strokeStyle='#c5b994';c.stroke(gravel);
+  }
+  c.restore();
+ }
+ function castExhibitShadow(w,h,dpr){
+  if(!exhibitShade||exhibitShade.width!==canvas.width||exhibitShade.height!==canvas.height){
+   const surface=document.createElement('canvas');surface.width=canvas.width;surface.height=canvas.height;
+   const shade=surface.getContext('2d'),path=new Path2D(),columns=new Map();
+   // A taller part of the house throws a longer shadow onto the garden.
+   for(const p of s.studio.pieces){
+    if(parts[p.kind].layer!=='floor')continue;
+    const k=p.x+','+p.z,prev=columns.get(k);
+    if(!prev||floorOf(p)>floorOf(prev))columns.set(k,p);
+   }
+   for(const p of columns.values()){
+    const a=point(p.x,p.z,1),u=map.tw,dx=.14*floorOf(p),dy=.048*floorOf(p);
+    const outline=[[-.50,0],[0,-.25],[dx,dy-.25],[dx+.50,dy],[dx,dy+.25],[0,.25]];
+    outline.forEach(([x,y],i)=>{if(i)path.lineTo(a.x+x*u,a.y+y*u);else path.moveTo(a.x+x*u,a.y+y*u)});
+    path.closePath();
+   }
+   shade.setTransform(dpr,0,0,dpr,0,0);drawEstateGround(shade,w,h);shade.fillStyle='rgba(50,61,39,.19)';
+   shade.shadowColor='rgba(53,62,35,.21)';shade.shadowBlur=Math.min(18,map.tw*.10)*dpr;
+   shade.fill(path);exhibitShade=surface;
+  }
+  ctx.drawImage(exhibitShade,0,0,w,h);
+ }
  const cache=new Map();
  function imageFor(src){
   if(!src)return null;
   if(cache.has(src))return cache.get(src);
   const image=new Image(),entry={image,ready:false};cache.set(src,entry);
-  image.onload=()=>{entry.ready=true;frame()};image.src=src;return entry;
+  image.onload=()=>{entry.ready=true;exhibitStoreys=null;frame()};image.src=src;return entry;
  }
  function frame(){if(!scheduled&&canvas){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
  function point(x,z,level=renderLevel){
@@ -293,9 +355,11 @@ const Studio=(()=>{
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const base=Math.min(w*.91/n,h*1.38/n);
-  map=view.overview?TowerArt.overviewMap(w,h,s.studio.pieces,anchor,n):{w,h,tw:base*view.zoom,cx:w/2+view.panX,cy:h*.57+view.panY};
+  const showcase=scenic()&&s.studio.pieces.length>0;
+  map=showcase?sceneMap(w,h):view.overview?TowerArt.overviewMap(w,h,s.studio.pieces,anchor,n):{w,h,tw:base*view.zoom,cx:w/2+view.panX,cy:h*.57+view.panY};
   drawn=[];const selected=byUid(view.selected);
   renderLevel=view.level;
+  if(showcase)castExhibitShadow(w,h,dpr);
   if(!view.tour&&!view.overview){
    const support=new Set(s.studio.pieces.filter(p=>floorOf(p)===view.level-1&&parts[p.kind].layer==='floor').map(p=>p.x+','+p.z));
    for(let x=0;x<n;x++)for(let z=0;z<n;z++){
@@ -313,7 +377,19 @@ const Studio=(()=>{
    if(t<1)frame();else{view.walk=null;speech(view.bubble)}
   }
   const levels=view.overview||window.TouchBuilder?.wholeHouse()?[...new Set([1,...s.studio.pieces.map(floorOf)])].sort((a,b)=>a-b):[view.level];
+  const screen=ctx;
+  let lowerHits=0;
+  if(showcase&&exhibitStoreys&&(exhibitStoreys.canvas.width!==canvas.width||exhibitStoreys.canvas.height!==canvas.height))exhibitStoreys=null;
   for(const current of levels){
+   // The garden has moving actors. The storeys above it only change with the view or building.
+   if(showcase&&current>1&&ctx===screen){
+    if(exhibitStoreys){
+     screen.drawImage(exhibitStoreys.canvas,0,0,w,h);
+     drawn.push(...exhibitStoreys.hits);break;
+    }
+    const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
+    ctx=layer.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);lowerHits=drawn.length;
+   }
    renderLevel=current;
    const objects=(window.TouchBuilder?.visibleLot()||s.studio.pieces).filter(o=>floorOf(o)===current&&shown(o)&&!(view.mode==='move'&&o.uid===view.selected));
    const list=objects.map(p=>({p,d:order(p)}));
@@ -322,7 +398,7 @@ const Studio=(()=>{
    if(view.tour)list.push({bird:true,d:view.bird[1]-view.bird[0]+.38});
    if(current===1&&window.GardenLife){
     const gardenParts=s.studio.pieces.filter(p=>floorOf(p)===1);
-    const actors=window.GardenLife.actors({point,tw:map.tw,n,pieces:gardenParts,frame,level:current,overview:view.overview});
+    const actors=window.GardenLife.actors({point,tw:map.tw,n,pieces:gardenParts,frame,level:current,overview:view.overview&&!showcase});
     for(const actor of actors||[])list.push({actor,d:actor.depth});
    }
    list.sort((a,b)=>a.d-b.d);
@@ -335,13 +411,17 @@ const Studio=(()=>{
     if(o.actor){ctx.save();o.actor.draw(ctx);ctx.restore();continue}
     const connected=!o.ghost&&joined.get(o.p.uid);
     if(connected){
-     const roofFaces=JoinedRoofs.draw(ctx,o.p,connected,point,map.tw);
+     const roofFaces=JoinedRoofs.draw(ctx,o.p,connected,point,map.tw,imageFor(ART['manor-slate'])?.image);
      drawn.push({p:o.p,roofFaces});continue;
     }
     const opacity=o.ghost?(window.TouchBuilder?.editing()?.78:.48):1;
     if(!view.roofs&&o.p.kind==='legacy-house')sprite({...o.p,kind:'legacy-walls'},opacity);
     else sprite(o.p,opacity);
    }
+  }
+  if(ctx!==screen){
+   exhibitStoreys={canvas:ctx.canvas,hits:drawn.slice(lowerHits)};ctx=screen;
+   ctx.drawImage(exhibitStoreys.canvas,0,0,w,h);
   }
   renderLevel=view.level;
   if(view.tour&&view.bubble&&!view.walk){const at=point(...view.bird),b=byId('bird-speech');const hw=(b.offsetWidth||100)/2;b.style.left=Math.max(hw+5,Math.min(w-hw-5,at.x))+'px';b.style.top=Math.max(40,at.y-map.tw*.65)+'px'}
@@ -456,7 +536,7 @@ const Studio=(()=>{
    for(const d of draws){
     const group=joined.get(d.p.uid);
     const project=(x,z)=>({x:ox+(x+z)*ratio/2,y:oy+((z-x)/4-(floorOf(d.p)-1)*TowerArt.rise)*ratio});
-    if(group)JoinedRoofs.draw(c,d.p,group,project,ratio);else c.drawImage(d.im,d.x*ratio+ox,d.y*ratio+oy,d.w*ratio,d.h*ratio);
+    if(group)JoinedRoofs.draw(c,d.p,group,project,ratio,imageFor(ART['manor-slate'])?.image);else c.drawImage(d.im,d.x*ratio+ox,d.y*ratio+oy,d.w*ratio,d.h*ratio);
    }
   });
  }
@@ -471,6 +551,7 @@ const Studio=(()=>{
  function tap(px,py,fromKey=false){
   const cell=cellAt(px,py),piece=fromKey?null:hit(px,py);
   if(view.overview){
+   if(scenic()&&exhibitStop==='garden'&&window.GardenLife?.tap(cell,piece))return;
    if(piece){setFloor(floorOf(piece));inspect(piece.uid)}
    return;
   }
@@ -571,6 +652,7 @@ const Studio=(()=>{
   feedback(level===1?'1층 집과 정원을 꾸며 봐.':level+'층 · 밝은 칸은 아래층 바닥이 받치고 있어.');
  }
  function toggleOverview(){
+  exhibitStop='house';resetExhibitCamera();
   if(view.tour)switchTour();
   if(view.overview)view.roofs=view.editRoofs??true;else{view.editRoofs=view.roofs;view.roofs=true}
   view.overview=!view.overview;s.studio.overview=view.overview;view.plan=null;
@@ -600,12 +682,23 @@ const Studio=(()=>{
  function renderTools(){
   const tools=byId('board-tools');tools.replaceChildren();
   const floorTools=byId('floor-tools');floorTools.replaceChildren();
+  if(EstateExhibit.enabled){
+   const overview=scenic(),dock=byId('exhibit-controls'),destination=overview?dock:byId('scene');
+   document.body.classList.toggle('exhibit-overview',overview);
+   if(overview)byId('scene').dataset.camera=exhibitStop;else delete byId('scene').dataset.camera;
+   if(floorTools.parentNode!==destination)destination.append(floorTools,tools);
+   dock.hidden=!overview;
+   exhibitStoreys=null;
+  }
   floorTools.hidden=view.tour;
   const select=document.createElement('select');select.id='floor-select';select.setAttribute('aria-label','꾸밀 층 선택');
   const built=new Set(s.studio.pieces.map(floorOf));
+  if(scenic()){
+   const intro=new Option('층 구경하기','',true,true);intro.disabled=true;select.append(intro);
+  }
   for(let level=1;level<=TowerArt.maxLevel;level++){
    const option=document.createElement('option');option.value=level;option.textContent=level+'층'+(level===1?' · 정원':built.has(level)?' · 지은 층':'');
-   option.selected=level===view.level;select.append(option);
+   option.selected=!scenic()&&level===view.level;select.append(option);
   }
   select.onchange=()=>setFloor(select.value);
   const all=widget('tower-overview',view.overview?'층 꾸미기':'집 전체 보기',toggleOverview);
@@ -635,6 +728,10 @@ const Studio=(()=>{
  function setup(){
   if(uiReady)return;uiReady=true;canvas=byId('lot-canvas');ctx=canvas.getContext('2d');
   view.level=floorOf(s.studio);view.overview=s.studio.overview===true;
+  if(EstateExhibit.enabled){
+   const dock=document.createElement('div');dock.id='exhibit-controls';dock.hidden=true;byId('lesson').append(dock);
+   const name=document.createElement('h2');name.id='exhibit-scene-name';name.textContent='별시계 정원 저택';byId('scene').append(name);
+  }
   const floors=document.createElement('nav');floors.id='floor-tools';floors.setAttribute('aria-label','집의 층');byId('scene').append(floors);
   const speechBox=document.createElement('span');speechBox.id='bird-speech';speechBox.setAttribute('role','status');speechBox.hidden=true;byId('studio-board').append(speechBox);
   if(window.TouchBuilder){
@@ -669,6 +766,18 @@ const Studio=(()=>{
  function panel(){
   const c=byId('content');c.replaceChildren();
   if(window.TouchBuilder?.panel(c))return;
+  if(scenic()){
+   const gallery=document.createElement('div');gallery.className='exhibit-gallery';
+   const name=document.createElement('h2');name.textContent='별시계 정원 저택';
+   const stops=document.createElement('div');stops.className='exhibit-stops';stops.setAttribute('role','group');stops.ariaLabel='견본집 구경할 곳';
+   for(const [stop,label] of [['house','집 전체'],['tower','시계탑'],['garden','기차 정원']]){
+    const b=toolButton(stops,label,'exhibit-'+stop,()=>{
+     exhibitStop=stop;resetExhibitCamera();render();byId('exhibit-'+stop).focus({preventScroll:true});
+    });
+    b.setAttribute('aria-pressed',String(exhibitStop===stop));
+   }
+   gallery.append(name,stops);c.append(gallery);return;
+  }
   if(view.overview){
    const title=document.createElement('strong');title.className='tower-title';
    const levels=s.studio.pieces.map(floorOf);
@@ -765,6 +874,7 @@ const Studio=(()=>{
   }
  }
  function renderBoard(){
+  if(EstateExhibit.enabled)resetExhibitCamera();
   window.TouchBuilder?.sync();
   setup();byId('inventory').innerHTML=materialCounts(s.stock);byId('scene-state').textContent=s.studio.pieces.length+'개 놓음';
   renderTools();frame();

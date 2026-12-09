@@ -48,5 +48,23 @@ const TowerArt=(()=>{
   const tw=Math.min(safeWidth/(right-left),(h-safeTop-safeBottom)/(bottom-top),Math.max(78,w*.15));
   return {w,h,tw,cx:w/2-(left+right)*tw/2,cy:safeTop+(h-safeBottom-safeTop)/2-(top+bottom)*tw/2};
  }
- return {maxLevel,rise,validColor,level,tinted,roofPalette,overviewMap};
+ // Measure the actual sprite around its projected anchor, including tall trees and towers.
+ function exhibitBounds(pieces,anchor,art,size){
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const p of pieces){
+   const a=anchor(p),x=(a.x+a.z-(size-1))*.5,y=(a.z-a.x)*.25-(level(p)-1)*rise;
+   const v=art(p.kind)?.views.find(v=>v.yaw===(p.r||0)*90);
+   const unit=Math.SQRT2*(v?.pixelsPerUnit||128);
+   const box=v&&Array.isArray(v.anchor)?[-v.anchor[0]/unit,-v.anchor[1]/unit,(v.width-v.anchor[0])/unit,(v.height-v.anchor[1])/unit]:[-.6,-1.07,.6,.28];
+   left=Math.min(left,x+box[0]);top=Math.min(top,y+box[1]);right=Math.max(right,x+box[2]);bottom=Math.max(bottom,y+box[3]);
+  }
+  return {left,right,top,bottom};
+ }
+ function exhibitMap(w,h,bounds,close){
+  const {left,right,top,bottom}=bounds;
+  const insetX=Math.max(8,Math.min(32,w*.029)),insetY=Math.max(10,Math.min(24,h*.028));
+  const tw=Math.min((w-insetX*2)/(right-left),(h-insetY*2)/(bottom-top),close?210:175);
+  return {w,h,tw,cx:(w-(left+right)*tw)/2,cy:(h-(top+bottom)*tw)/2};
+ }
+ return {maxLevel,rise,validColor,level,tinted,roofPalette,overviewMap,exhibitBounds,exhibitMap};
 })();

@@ -8,6 +8,9 @@
 /work/*
 !/work/storyboard/
 !/work/review/
+!/work/kit/
+/work/kit/*
+!/work/kit/manor_sprites.py
 /work/storyboard/*
 !/work/storyboard/*.js
 !/work/storyboard/*.css
@@ -23,6 +26,7 @@
 !/work/review/bank_quality_qa.py
 !/work/review/parent_report_qa.py
 !/work/review/family_release_qa.py
+!/work/review/showhouse_qa.py
 /outputs/*
 !/outputs/assets/
 /outputs/assets/*
@@ -41,6 +45,7 @@
 !/outputs/assets/studio/
 !/outputs/assets/estate/
 !/outputs/assets/picturebook/
+!/outputs/assets/manor/
 /outputs/assets/*/*
 !/outputs/assets/scenes/*.webp
 !/outputs/assets/estate-scenes/*.webp
@@ -52,3 +57,7 @@
 !/outputs/assets/estate/*.webp
 !/outputs/assets/picturebook/manifest.json
 !/outputs/assets/picturebook/*.webp
+!/outputs/assets/manor/manifest.json
+!/outputs/assets/manor/*.webp
+!/outputs/assets/manor/*-atlas.png
+!/outputs/assets/manor/*.md
