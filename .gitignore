@@ -99,3 +99,12 @@
 !/outputs/assets/resident/
 !/outputs/assets/resident/*.webp
 !/outputs/assets/resident/turnaround.png
+!/outputs/assets/landscape/
+!/outputs/assets/landscape/*.blend
+!/outputs/assets/landscape/*.glb
+!/outputs/assets/landscape/*.webp
+!/outputs/집터-풍경-블렌더-개선-전후-2026-12-12.jpg
+!/outputs/집터-풍경-한눈에-2026-12-12.jpg
+!/work/kit/garden_landscape.py
+!/work/kit/garden_bake.py
+!/work/review/garden_landscape_qa.py

@@ -57,7 +57,7 @@ def camera_orbit(page):
     selected=page.evaluate('[Studio.view.selected,Studio.view.zoom,Studio.view.panX,Studio.view.panY]')
     assert selected[0] is not None
     page.locator('#tower-overview').tap()
-    images=[]
+    images=[];landscapes=[]
     corners=[]
     for turn in range(5):
         if turn:
@@ -67,12 +67,19 @@ def camera_orbit(page):
         assert page.evaluate('Studio.view.orbit')==turn%4
         png=page.evaluate("document.querySelector('#lot-canvas').toDataURL().split(',')[1]")
         images.append(Image.open(BytesIO(base64.b64decode(png))).convert('RGB').resize((130,150),Image.Resampling.BOX))
+        page.wait_for_function("document.querySelector('#world-landscape').dataset.landscapeReady==='true'")
+        background=page.evaluate("""()=>{const thumb=document.createElement('canvas');
+            thumb.width=96;thumb.height=64;thumb.getContext('2d').drawImage(document.querySelector('#world-landscape'),0,0,96,64);
+            return thumb.toDataURL().split(',')[1]}""")
+        landscapes.append(Image.open(BytesIO(base64.b64decode(background))).convert('RGB'))
         corners.append(page.evaluate('[[11,11],[12,11],[11,12]].map(([x,z])=>Studio.point(x,z,1))'))
         assert page.evaluate('s.studio.pieces')==saved['pieces']
     def difference(a,b):
         return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
     differences=[difference(images[i],images[j]) for i in range(4) for j in range(i+1,4)]
     assert min(differences)>.4,differences
+    scenery=[difference(landscapes[i],landscapes[j]) for i in range(4) for j in range(i+1,4)]
+    assert min(scenery)>2 and difference(landscapes[0],landscapes[4])<1.5,scenery
     assert corners[0]==corners[4] and difference(images[0],images[4])<1.5,difference(images[0],images[4])
     page.locator('#back-to-floor').tap()
     settle(page)

@@ -7,6 +7,7 @@
 - 도감에서 부품 1,130종을 그림으로 찾아보고 색을 고릅니다. ‘별시계 저택’ 서랍에 시계 지붕과 꽃창, 장미 현관, 벚나무 등 견본집의 새 부품이 모여 있습니다.
 - [별시계 정원 저택](https://freejcj87-gif.github.io/kkokkone-house-workshop/?house=show)에서 직접 지은 열 층을 열어 보고 시계탑과 기차 정원을 확대할 수 있습니다.
 - 24×24칸 집터에서 열 층까지 짓습니다. 집터 지도에서 원하는 자리로 이동하고, 집 전체 보기에서 90도씩 돌려 볼 수 있습니다. 정원에는 연못, 선로와 강아지를 둘 수 있습니다.
+- [견본집 정원](https://freejcj87-gif.github.io/kkokkone-house-workshop/?house=show#garden) 서쪽에는 개울과 나무다리, 동쪽 물가에는 수련과 기와 정자가 있습니다. 집을 옮기거나 부품을 놓으면 그 자리에 있던 풀과 나무가 비켜납니다.
 - 만들고 싶은 부품과 색을 고르면 공부방에서 필요한 재료를 알려 줍니다. 다 모아 집으로 돌아오면 고른 부품을 바로 놓을 수 있습니다.
 - ‘우리 집 생활’에서 가구를 누르면 내 캐릭터가 걸어가 책을 읽거나 악기를 연주합니다. ‘따라 보기’로 가까이 보거나 생활할 층을 고를 수 있습니다.
 - ‘내 캐릭터 꾸미기’ 옷장에서 머리, 화장, 소품, 액세서리와 의상을 조합해 입어 봅니다. ‘만들고 입기’를 누르면 집과 함께 쓰는 재료에서 새로 만든 품목의 값이 빠집니다. 만든 품목은 옷장에 남아 다시 꺼내 입을 수 있습니다. 재료를 모으러 가면 공부방에 필요한 수량이 표시되고, 돌아올 때 입어 본 조합이 다시 열립니다.
@@ -33,4 +34,11 @@ python -m http.server 8000 --directory docs
 python -m pip install Pillow
 python work/storyboard/build.py
 python work/storyboard/build_web.py --input outputs/첫-집-체험-2026-12-08.html --out docs
+```
+
+집터 지형과 식물의 Blender 원본은 [stream-garden.blend](../outputs/assets/landscape/stream-garden.blend)에 있습니다. 게임은 같은 장면에서 내보낸 glTF를 WebGL2로 그립니다. GPU 가속을 사용할 수 없는 기기에서는 네 방향의 Cycles 렌더와 개별 식물 이미지를 같은 칸 좌표에 합성합니다. Blender 5.2에서 풍경을 다시 만들려면 다음 명령을 실행합니다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python work/kit/garden_landscape.py
+blender -b outputs/assets/landscape/stream-garden.blend --python-exit-code 1 --python work/kit/garden_bake.py
 ```

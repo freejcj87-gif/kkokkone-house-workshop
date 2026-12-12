@@ -320,69 +320,27 @@ const Studio=(()=>{
   const w=canvas.clientWidth,h=canvas.clientHeight,tw=tileWidth(w,h)*view.zoom;
   const bound=v=>Math.max(0,Math.min(n-1,v));
   centerOn(bound(startCenter+(-view.panX+2*view.panY)/tw),bound(startCenter+(-view.panX-2*view.panY)/tw));
-  const image=imageFor(ART['valley-ground']||ART['studio-land'])?.image;
-  const aspect=image?.naturalWidth?image.naturalWidth/image.naturalHeight:1.5;
-  const sw=valleyWidth(w,h,tw,n,aspect),sh=sw/aspect;
-  const cx=w/2+view.panX+(n-1-2*startCenter)*tw/2,cy=h*.57+view.panY;
-  view.panX+=Math.min(sw/2,Math.max(w-sw/2,cx))-cx;
-  view.panY+=Math.min(sh/2,Math.max(h-sh/2,cy))-cy;
  }
  function pathThrough(points){
   const path=new Path2D();points.forEach((p,i)=>i?path.lineTo(p.x,p.y):path.moveTo(p.x,p.y));path.closePath();return path;
  }
- // Landscape, cell grid and placed pieces use one projection. Keep the landscape
- // on its own backing canvas so animated actors don't repaint the whole valley.
- let sceneryKey='',grassDetail=null,previousBase=0,fitLot=false,pendingFloor=null;
- function valleyWidth(w,h,u,span,aspect){
-  const fitUnit=span===n?minZoom(w,h)*tileWidth(w,h):Math.min(w*.90/span,h*.73/(span/2+1));
-  return Math.max(span*1.48,w*1.04/fitUnit,h*1.21*aspect/fitUnit)*u;
- }
- function grassWeave(){
-  if(grassDetail)return grassDetail;
-  grassDetail=document.createElement('canvas');grassDetail.width=512;grassDetail.height=256;
-  const c=grassDetail.getContext('2d');let state=8383421;
-  const random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};
-  const colors=['#546d3838','#738c493a','#efdf9d53','#c9cf7d43'];
-  for(let i=0;i<900;i++){
-   const x=random()*512,y=random()*256,k=1.2+random()*3.8;
-   c.strokeStyle=colors[Math.floor(random()*colors.length)];c.lineWidth=.7+random()*.6;c.beginPath();
-   c.moveTo(x-k,y-k*.20);c.quadraticCurveTo(x-.5,y-.8,x,y);c.lineTo(x+k*.24,y-k*.58);c.stroke();
-  }
-  return grassDetail;
- }
- function paintValley(w,h,dpr){
-  const back=byId('world-landscape'),entry=imageFor(ART['valley-ground']||ART['studio-land']);
-  const showcase=scenic(),mid=showcase?(exhibitSize-1)/2:(n-1)/2,span=showcase?exhibitSize:n;
-  const center=point(mid,mid,1),u=map.tw;
-  const key=[canvas.width,canvas.height,center.x,center.y,u,span,entry?.ready].join('/');
-  if(key===sceneryKey)return;sceneryKey=key;
-  if(back.width!==canvas.width||back.height!==canvas.height){back.width=canvas.width;back.height=canvas.height}
-  const c=back.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#a9bd78';c.fillRect(0,0,w,h);
-  if(entry?.ready){
-   const image=entry.image,aspect=image.naturalWidth/image.naturalHeight;
-   const sw=valleyWidth(w,h,u,span,aspect),sh=sw/aspect;
-   const l=center.x-sw*.50,t=center.y-sh*.50;
-   c.drawImage(image,l,t,sw,sh);
-  }
-  if(u>26){
-   const grass=grassWeave(),scale=u*3.7/grass.width,pattern=c.createPattern(grass,'repeat');
-   pattern.setTransform(new DOMMatrix([scale,0,0,scale,center.x,center.y]));
-   const edge=span-.5,outline=pathThrough([point(-.5,-.5,1),point(edge,-.5,1),point(edge,edge,1),point(-.5,edge,1)]);
-   c.save();c.globalAlpha=Math.min(.72,(u-26)/75);c.fillStyle=pattern;c.fill(outline);c.restore();
-  }
- }
+ let previousBase=0,fitLot=false,pendingFloor=null;
  function groundGrid(){
   if(view.tour||view.overview)return;
   const end=n-.5,u=map.tw;
   ctx.save();ctx.lineJoin='round';ctx.lineWidth=Math.max(.55,Math.min(1,u*.011));
-  ctx.strokeStyle=view.level===1?'rgba(251,249,220,.48)':'rgba(251,249,220,.27)';ctx.beginPath();
-  for(let i=1;i<n;i++)for(const [a,b] of [[point(i-.5,-.5,1),point(i-.5,end,1)],[point(-.5,i-.5,1),point(end,i-.5,1)]]){
-   ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+  const target=ghost();
+  if(target&&view.level===1){
+   const x0=Math.max(-.5,target.x-2.5),x1=Math.min(end,target.x+2.5);
+   const z0=Math.max(-.5,target.z-2.5),z1=Math.min(end,target.z+2.5);
+   ctx.strokeStyle='rgba(253,250,227,.48)';ctx.beginPath();
+   for(let x=x0;x<=x1;x++){const a=point(x,z0,1),b=point(x,z1,1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
+   for(let z=z0;z<=z1;z++){const a=point(x0,z,1),b=point(x1,z,1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
+   ctx.stroke();
   }
-  ctx.stroke();
   const corners=[point(-.5,-.5,1),point(end,-.5,1),point(end,end,1),point(-.5,end,1)];
   ctx.lineWidth=Math.max(1,Math.min(2,u*.027));ctx.setLineDash([Math.max(4,u*.12),Math.max(3,u*.08)]);
-  ctx.strokeStyle='rgba(67,84,48,.80)';ctx.stroke(pathThrough(corners));ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(67,84,48,.26)';ctx.stroke(pathThrough(corners));ctx.setLineDash([]);
   // Four short survey pegs mark the usable plot without a raised tabletop edge.
   for(const p of corners){
    const radius=Math.max(2.3,u*.043),height=radius*3.0;
@@ -562,7 +520,8 @@ const Studio=(()=>{
   map=showcase?sceneMap(w,h):view.overview?TowerArt.overviewMap(w,h,lot,anchor,n):{w,h,tw:base*view.zoom,cx:w/2+view.panX+(n-1-2*startCenter)*base*view.zoom/2,cy:h*.57+view.panY};
   drawn=[];const selected=byUid(view.selected);
   renderLevel=view.level;
-  paintValley(w,h,dpr);
+  GardenLandscape.draw({back:byId('world-landscape'),w,h,pw:canvas.width,ph:canvas.height,tw:map.tw,
+   point:worldPoint,lot:world,preview:window.TouchBuilder?.editing()?ghost():null,turn,imageFor,frame});
   if(showcase)castExhibitShadow(w,h,dpr);
   else{
    groundGrid();

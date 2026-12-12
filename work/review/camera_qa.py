@@ -17,6 +17,7 @@ def check(browser, url, width, height, shots):
         page.goto(url)
         page.locator('[data-age="8"]').tap()
         page.wait_for_function("document.querySelector('#world-landscape').width===document.querySelector('#lot-canvas').width")
+        page.wait_for_function("document.querySelector('#world-landscape').dataset.landscapeReady==='true'")
         settle(page)
         if shots:
             shots.mkdir(parents=True,exist_ok=True)

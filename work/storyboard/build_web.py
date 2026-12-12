@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MARKER = "<!-- Built by kkokkone build_web.py -->"
 IMAGE_URL = re.compile(r"""(?P<quote>["'])data:image/(?P<kind>webp|png|jpeg|gif);base64,(?P<data>[A-Za-z0-9+/=]+)(?P=quote)""")
 EXTENSION = {"webp": "webp", "png": "png", "jpeg": "jpg", "gif": "gif"}
+MODEL_URL = re.compile(r"""(?P<quote>["'])data:model/gltf-binary;base64,(?P<data>[A-Za-z0-9+/=]+)(?P=quote)""")
 
 
 def write_changed(path, payload):
@@ -34,7 +35,8 @@ def write_changed(path, payload):
 def build(source, output):
     source, output = source.resolve(), output.resolve()
     index, image_dir = output / "index.html", output / "img"
-    if source == index or image_dir.is_symlink() or index.is_symlink():
+    model_dir = output / "models"
+    if source == index or image_dir.is_symlink() or model_dir.is_symlink() or index.is_symlink():
         raise ValueError("Choose a separate, ordinary directory for the web build.")
     if index.exists() and MARKER.encode() not in index.read_bytes():
         raise FileExistsError(f"An unrelated index.html is already present in {output}")
@@ -55,6 +57,14 @@ def build(source, output):
         return match["quote"] + "img/" + name + match["quote"]
 
     document, total = IMAGE_URL.subn(extract, original)
+    def extract_model(match):
+        raw = base64.b64decode(match["data"], validate=True)
+        if raw[:8] != b"glTF\x02\x00\x00\x00" or int.from_bytes(raw[8:12], "little") != len(raw):
+            raise ValueError("Invalid Blender glTF binary")
+        name = hashlib.sha256(raw).hexdigest() + ".glb"
+        assets[name] = raw
+        return match["quote"] + "models/" + name + match["quote"]
+    document = MODEL_URL.sub(extract_model, document)
     if not assets or re.search(r"data:image/[^,;]+;base64,[A-Za-z0-9+/=]{12}", document):
         raise ValueError("The input must be a complete offline game with only supported embedded images.")
     # Hidden study art and the alternate cover load only when their screen is visible.
@@ -67,8 +77,9 @@ def build(source, output):
     document = document.replace("</head>", head + "</head>", 1)
     output.mkdir(parents=True, exist_ok=True)
     image_dir.mkdir(exist_ok=True)
+    model_dir.mkdir(exist_ok=True)
     for name, raw in assets.items():
-        path = image_dir / name
+        path = (model_dir if name.endswith(".glb") else image_dir) / name
         if path.is_symlink() or (path.exists() and path.read_bytes() != raw):
             raise FileExistsError(f"Existing asset does not match its content hash: {path}")
         if not path.exists():
@@ -81,7 +92,7 @@ def build(source, output):
     write_changed(index, encoded)
     print(f"{total} embedded references -> {len(assets)} reusable files. "
           f"HTML {source.stat().st_size:,} -> {len(encoded):,} bytes. "
-          f"Images {sum(map(len, assets.values())):,} bytes.")
+          f"Static assets {sum(map(len, assets.values())):,} bytes.")
     print(index)
 
 

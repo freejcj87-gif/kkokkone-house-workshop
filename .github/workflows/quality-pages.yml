@@ -26,6 +26,7 @@ jobs:
       - run: python work/review/mastery_qa.py --game outputs/첫-집-체험-2026-12-08.html
       - run: python work/review/land_qa.py outputs/첫-집-체험-2026-12-08.html
       - run: python work/review/camera_qa.py outputs/첫-집-체험-2026-12-08.html
+      - run: python work/review/garden_landscape_qa.py outputs/첫-집-체험-2026-12-08.html --modes
       - run: python work/review/room_pet_qa.py outputs/첫-집-체험-2026-12-08.html
       - run: python work/review/resident_qa.py outputs/첫-집-체험-2026-12-08.html
       - run: python work/review/resident_rig_qa.py

@@ -317,7 +317,16 @@ if(EstateExhibit.enabled){
  byId('restart').textContent='견본집을 처음 모습으로';
 }
 ParentReport.connect();
-if(ParentReport.active()){ParentReport.open()}else if(EstateExhibit.enabled&&(validAge(s.age)||s.mode==='build')){showApp();save()}else if(validAge(s.age)){
+if(ParentReport.active()){ParentReport.open()}else if(EstateExhibit.enabled&&(validAge(s.age)||s.mode==='build')){
+ const gardenLink=location.hash==='#garden';
+ if(gardenLink)s.mode='build';
+ showApp();
+ if(gardenLink){
+  Studio.focusGarden(7,7,window.innerWidth<600?12:17);
+  Studio.view.mode='inspect';render();
+ }
+ save();
+}else if(validAge(s.age)){
  shell.hidden=true;shell.inert=true;document.body.classList.add('age-gating');
  byId('age-picker').hidden=true;byId('resume-panel').hidden=false;
  byId('resume-age').textContent=s.age+'살 · '+(s.mode==='gather'?'공부방':'집공방');
