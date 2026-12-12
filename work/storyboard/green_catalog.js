@@ -8,7 +8,6 @@
   const pts = list => list.map(v => v.map(n).join(',')).join(' ');
   const poly = (v, c, extra = '') => '<polygon points="'+pts(v)+'" fill="'+c+'" '+extra+'/>';
   const path = (d,c,extra='') => '<path d="'+d+'" fill="'+c+'" '+extra+'/>';
-  const ellipse = (x,y,rx,ry,c) => '<ellipse cx="'+n(x)+'" cy="'+n(y)+'" rx="'+n(rx)+'" ry="'+n(ry)+'" fill="'+c+'"/>';
   function tone(c, d) {
     const num = parseInt(c.slice(1),16);
     return '#'+[16,8,0].map(s => Math.max(0,Math.min(255,(num>>s&255)+d)).toString(16).padStart(2,'0')).join('');
@@ -25,6 +24,14 @@
       return [60+0.88*(a-b),97+0.44*(a+b)-z];
     }
     const shapes = [];
+    const pigments = new Map();
+    function roundedPaint(color){
+      if(!pigments.has(color)){
+        const id='round-'+color.slice(1);
+        pigments.set(color,'<radialGradient id="'+id+'" cx="33%" cy="26%" r="78%"><stop stop-color="'+tone(color,27)+'"/><stop offset=".48" stop-color="'+color+'"/><stop offset="1" stop-color="'+tone(color,-38)+'"/></radialGradient>');
+      }
+      return 'url(#round-'+color.slice(1)+')';
+    }
     function put(x,y,z,svg,bias=0) {
       const [a,b] = rotate(x,y);
       shapes.push({d:0.5*(a+b)+1.15*z+bias,svg});
@@ -37,7 +44,8 @@
       const faces=base.map((p,i)=>{
         const j=(i+1)%base.length, q=base[j], mid=[(p[0]+q[0])/2-x,(p[1]+q[1])/2-y];
         const [a,b]=rotate(...mid);
-        return {i,j,d:a+b,shade: a > b ? -29 : -14};
+        const length=Math.hypot(a,b)||1;
+        return {i,j,d:a+b,shade: Math.round(-21-19*(a-b)/length)};
       }).sort((a,b)=>a.d-b.d);
       for(const f of faces) svg+=poly([bottom2[f.i],bottom2[f.j],top2[f.j],top2[f.i]],tone(c,f.shade));
       if(taper>0.03) svg+=poly(top2,tone(c,11));
@@ -60,8 +68,7 @@
       if(kind==='wisp'){
         svg=path('M'+n(u-hw)+','+n(v+hh*.25)+'Q'+n(u-hw*.45)+','+n(v-hh*.8)+' '+n(u+hw*.68)+','+n(v-hh)+'Q'+n(u+hw*.9)+','+n(v+hh*.75)+' '+n(u-hw)+','+n(v+hh*.25)+'Z',c);
       }else{
-        svg=path('M'+n(u)+','+n(v-hh*tip)+'C'+n(u+hw*.58)+','+n(v-hh*tip)+' '+n(u+hw*1.05)+','+n(v-hh*.38)+' '+n(u+hw)+','+n(v+hh*.12)+'C'+n(u+hw*.98)+','+n(v+hh*.73)+' '+n(u+hw*.48)+','+n(v+hh)+' '+n(u)+','+n(v+hh)+'C'+n(u-hw*.62)+','+n(v+hh)+' '+n(u-hw*1.04)+','+n(v+hh*.52)+' '+n(u-hw)+','+n(v+hh*.05)+'C'+n(u-hw)+','+n(v-hh*.5)+' '+n(u-hw*.48)+','+n(v-hh*tip)+' '+n(u)+','+n(v-hh*tip)+'Z',c);
-        svg+=ellipse(u-rx*.27,v-ry*.38,rx*.31,ry*.12,tone(c,14));
+        svg=path('M'+n(u)+','+n(v-hh*tip)+'C'+n(u+hw*.58)+','+n(v-hh*tip)+' '+n(u+hw*1.05)+','+n(v-hh*.38)+' '+n(u+hw)+','+n(v+hh*.12)+'C'+n(u+hw*.98)+','+n(v+hh*.73)+' '+n(u+hw*.48)+','+n(v+hh)+' '+n(u)+','+n(v+hh)+'C'+n(u-hw*.62)+','+n(v+hh)+' '+n(u-hw*1.04)+','+n(v+hh*.52)+' '+n(u-hw)+','+n(v+hh*.05)+'C'+n(u-hw)+','+n(v-hh*.5)+' '+n(u-hw*.48)+','+n(v-hh*tip)+' '+n(u)+','+n(v-hh*tip)+'Z',roundedPaint(c));
       }
       put(x,y,z,svg);
     }
@@ -69,7 +76,7 @@
       const [u,v]=project(x,y,z);
       put(x,y,z,poly(ring(1,arms*2,0,0,-Math.PI/2).map(([a,b],i)=>[u+a*r*(i%2?.5:1),v+b*r*(i%2?.5:1)]),c),0.1);
     }
-    return {box,cyl,solid,rod,ball,face,mark,finish:()=>shapes.sort((a,b)=>a.d-b.d).map(a=>a.svg).join('')};
+    return {box,cyl,solid,rod,ball,face,mark,finish:()=>'<defs>'+[...pigments.values()].join('')+'</defs>'+shapes.sort((a,b)=>a.d-b.d).map(a=>a.svg).join('')};
   }
   // Each option combines a species/construction with a separately modelled physical form.
   function family(key,name,group,layer,cost,subjects,forms,draw,makeName=(a,b)=>a+' '+b){

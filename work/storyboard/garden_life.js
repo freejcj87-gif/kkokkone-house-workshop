@@ -8,13 +8,13 @@ window.GardenLife=(()=>{
  const floor=p=>p.level||1;
  const pond=p=>floor(p)===1&&(p.kind.startsWith('pond-')||p.kind==='manor-pond');
  const wrap=(v,max)=>(v%max+max)%max;
- let lastWorld=null,routeCache=null,trackSource=null,routeKey='',trainOffset=0,trainClock=0;
+ let lastWorld=null,routeCache=null,trackSource=null,routeKey='',trainOffset=0,trainClock=null,trainSpeed=0;
  let motion=null,awakeAt=0,ball=null,fishEffect=null,dogBubble=null,lastDog=null,nextFrame=null,nextDue=0,dogGround=null;
  let dialog,tab='train',breed='corgi',feedback='',trainHits=[],lastFocus=null;
  const images=new Map();
  function resetTransient(){
    motion=null;awakeAt=0;ball=null;fishEffect=null;dogBubble=null;lastDog=null;dogGround=null;
-   trainClock=0;trainOffset=0;routeKey='';routeCache=null;trackSource=null;trainHits=[];
+   trainClock=null;trainSpeed=0;trainOffset=0;routeKey='';routeCache=null;trackSource=null;trainHits=[];
  }
  function state(){
    if(lastWorld!==s.studio){resetTransient();lastWorld=s.studio}
@@ -74,7 +74,43 @@ window.GardenLife=(()=>{
      const turn=wrap(end-start+Math.PI,2*Math.PI)-Math.PI,theta=start+turn*f;
      x=cx+.5*Math.cos(theta);z=cz+.5*Math.sin(theta);dx=-Math.sin(theta)*turn;dz=Math.cos(theta)*turn;
    }
-   return {x,z,r:Math.abs(dx)>Math.abs(dz)?dx>0?1:3:dz>0?0:2};
+   const heading=Math.atan2(dx,dz);
+   return {x,z,heading,r:wrap(Math.round(heading/(Math.PI/2)),4)};
+ }
+ function carriagePose(route,distance){
+   // Each pair of axles follows the rail. Their chord determines the coach's
+   // rigid-body heading and brings its centre inward on tight bends.
+   const a=onRoute(route,distance-.224),b=onRoute(route,distance+.224);
+   const heading=Math.atan2(b.x-a.x,b.z-a.z),dx=Math.sin(heading),dz=Math.cos(heading);
+   return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,dx,dz,heading,r:wrap(Math.round(heading/(Math.PI/2)),4)};
+ }
+ function hitch(car,offset){return {x:car.x+car.dx*offset,z:car.z+car.dz*offset}}
+ function consist(route,distance){
+   const engine=carriagePose(route,distance),rear=hitch(engine,-.345);
+   let low=.57,high=.86;
+   // Maintain the drawbar length as the train enters or leaves a curve.
+   for(let i=0;i<9;i++){
+     const gap=(high+low)/2,car=carriagePose(route,distance-gap),front=hitch(car,.345);
+     const dx=engine.x-car.x,dz=engine.z-car.z;
+     if(((rear.x-front.x)*dx+(rear.z-front.z)*dz)/Math.hypot(dx,dz)>.055)high=gap;else low=gap;
+   }
+   return [engine,carriagePose(route,distance-(low+high)/2)];
+ }
+ function advanceTrain(train,route,now,live,reduced){
+   if(routeKey!==route.signature){
+     routeKey=route.signature;trainOffset=train.distance||0;trainClock=now;trainSpeed=0;
+   }
+   const dt=live&&trainClock!==null?Math.max(0,Math.min(.25,(now-trainClock)/1000)):0;
+   trainClock=now;
+   const target=train.running?(reduced?.62:1.08):0;
+   const acceleration=target>=trainSpeed?1.36:-1.72;
+   const ramp=Math.min(dt,Math.abs((target-trainSpeed)/acceleration));
+   const braking=trainSpeed>0&&!train.running;
+   trainOffset=wrap(trainOffset+trainSpeed*ramp+acceleration*ramp*ramp/2+target*(dt-ramp),route.length);
+   trainSpeed=ramp<dt?target:Math.max(0,trainSpeed+acceleration*ramp);
+   train.distance=trainOffset;
+   if(braking&&!trainSpeed)save();
+   if(live&&(train.running||trainSpeed))schedule(reduced?105:30);
  }
  function selectRoute(network,data){
    if(!network.cycles.length)return null;
@@ -87,10 +123,11 @@ window.GardenLife=(()=>{
  }
  function freePatch(){
    const size=Studio.size,used=new Set(tiles().filter(p=>floor(p)===1).map(p=>key(p.x,p.z)));
+   const center=Studio.cameraCell?.()||{x:(size-1)/2,z:(size-1)/2};
    const options=[];
    for(let x=0;x<=size-3;x++)for(let z=0;z<=size-3;z++){
      let clear=true;for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(used.has(key(x+i,z+j)))clear=false;
-     if(clear)options.push({x,z,d:Math.hypot(x+1-(size-1)/2,z+1-(size-1)/2)});
+     if(clear)options.push({x,z,d:Math.hypot(x+1-center.x,z+1-center.z)});
    }
    if(!options.length)return [];
    options.sort((a,b)=>a.d-b.d);const {x,z}=options[0];
@@ -111,10 +148,19 @@ window.GardenLife=(()=>{
    }
    return {n,solid,walls};
  }
- function closestOpen(x,z,t=terrain()){
+ function neighbours(c,t){
+   const cells=[],name=key(c.x,c.z);
+   for(const [dx,dz] of DIR){
+     const x=c.x+dx,z=c.z+dz,next=key(x,z);
+     if(x>=0&&z>=0&&x<t.n&&z<t.n&&!t.solid.has(next)&&!t.walls.has([name,next].sort().join('|')))cells.push({x,z});
+   }
+   return cells;
+ }
+ function closestOpen(x,z,t=terrain(),roomToWalk=false){
    let best=null,dist=Infinity;
    for(let i=0;i<t.n;i++)for(let j=0;j<t.n;j++){
-     const m=Math.hypot(x-i,z-j);if(m<dist&&!t.solid.has(key(i,j))){best={x:i,z:j};dist=m}
+     const m=Math.hypot(x-i,z-j);
+     if(m<dist&&!t.solid.has(key(i,j))&&(!roomToWalk||neighbours({x:i,z:j},t).length>=2)){best={x:i,z:j};dist=m}
    }
    return best;
  }
@@ -122,39 +168,79 @@ window.GardenLife=(()=>{
    const origin=closestOpen(start.x,start.z,t);if(!origin)return [];
    const from=key(origin.x,origin.z),todo=[origin],parents=new Map([[from,null]]);let best=origin,dist=Infinity;
    for(let i=0;i<todo.length;i++){
-     const c=todo[i],name=key(c.x,c.z),d=Math.hypot(c.x-goal.x,c.z-goal.z);
+     const c=todo[i],d=Math.hypot(c.x-goal.x,c.z-goal.z);
      if(d<dist){dist=d;best=c}if(d===0)break;
-     for(const [dx,dz] of DIR){
-       const x=c.x+dx,z=c.z+dz,k=key(x,z);
-       if(x<0||z<0||x>=t.n||z>=t.n||parents.has(k)||t.solid.has(k)||t.walls.has([name,k].sort().join('|')))continue;
-       parents.set(k,c);todo.push({x,z});
+     for(const cell of neighbours(c,t)){
+       const k=key(cell.x,cell.z);if(parents.has(k))continue;
+       parents.set(k,c);todo.push(cell);
      }
    }
    const pts=[];for(let c=best;c;c=parents.get(key(c.x,c.z)))pts.unshift(c);
    return pts;
  }
- function animateDog(dog,dest,action){
-   const start=lastDog||dog,pts=dogPath(start,dest);
+ function animateDog(dog,dest,action,fixture=false){
+   const now=performance.now(),start=dogNow(dog,now),ground=terrain();
+   let pts=dogPath(start,dest,ground);
+   if(pts.length===1&&!fixture){
+     // If a toy, fence or rail blocks the chosen direction, try the other paths.
+     const neighboursHere=neighbours(pts[0],ground);
+     let best=pts;
+     for(const step of neighboursHere){
+       const alternative=dogPath(start,{x:pts[0].x+3*(step.x-pts[0].x),z:pts[0].z+3*(step.z-pts[0].z)},ground);
+       if(alternative.length>best.length)best=alternative;
+     }
+     pts=best;
+   }
    if(!pts.length)return;
    if(Math.hypot(start.x-pts[0].x,start.z-pts[0].z)<.7)pts.unshift({x:start.x,z:start.z});
    const route=pts.filter((p,i)=>!i||p.x!==pts[i-1].x||p.z!==pts[i-1].z);
-   const now=performance.now(),target=route.at(-1);let length=0;
-   const legs=[];
-   for(let i=1;i<route.length;i++){
-     const a=route[i-1],b=route[i],d=Math.hypot(b.x-a.x,b.z-a.z);
-     legs.push({a,b,start:length,d});length+=d;
+   const target=route.at(-1),legs=[];let length=0,prev=route[0];
+   function line(b){
+     const d=Math.hypot(b.x-prev.x,b.z-prev.z);
+     if(d>.0001){
+       legs.push({a:prev,b,start:length,d,heading:Math.atan2(b.x-prev.x,b.z-prev.z)});length+=d;
+     }
+     prev=b;
    }
-   motion=legs.length?{legs,length,since:now,speed:action==='ball'?2.4:1.35}:null;
-   dog.x=target.x;dog.z=target.z;awakeAt=now+length*850+8400;
-   if(action==='ball')ball={...target,until:now+Math.max(2400,1500+length*490)};
+   for(let i=1;i<route.length-1;i++){
+     // Round turns inside the current free cell, leaving walls and furniture clear.
+     const a=route[i-1],m=route[i],b=route[i+1],da=Math.hypot(a.x-m.x,a.z-m.z),db=Math.hypot(b.x-m.x,b.z-m.z);
+     const radius=Math.min(.22,da*.35,db*.35);
+     if(Math.abs((m.x-a.x)*(b.z-m.z)-(m.z-a.z)*(b.x-m.x))<.001){line(m);continue}
+     const p={x:m.x+(a.x-m.x)*radius/da,z:m.z+(a.z-m.z)*radius/da};
+     const q={x:m.x+(b.x-m.x)*radius/db,z:m.z+(b.z-m.z)*radius/db};
+     line(p);
+     for(let j=1;j<=6;j++){
+       const t=j/6,k=1-t;
+       line({x:k*k*p.x+2*t*k*m.x+t*t*q.x,z:k*k*p.z+2*t*k*m.z+t*t*q.z});
+     }
+   }
+   line(target);
+   const speed=action==='ball'?1.85:1.03;
+   const turn=legs.length?wrap(legs[0].heading-start.heading+Math.PI,2*Math.PI)-Math.PI:0;
+   const pivot=Math.abs(turn)*.105,accelTime=Math.min(.27,length/speed),duration=length/speed+accelTime;
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   motion=legs.length&&!reduced?{legs,length,since:now,pivot,from:start.heading,turn,speed,accelTime,duration}:null;
+   const arrival=now+(motion?(pivot+duration)*1000:0);
+   dog.x=target.x;dog.z=target.z;awakeAt=arrival+8400;
+   if(legs.length){dog.heading=legs.at(-1).heading;dog.r=wrap(Math.round(dog.heading/(Math.PI/2)),4)}
+   if(action==='ball')ball={...target,from:start,since:now,until:arrival+850};
+   return arrival;
  }
  function dogNow(dog,now){
-   if(!motion)return {x:dog.x,z:dog.z,r:dog.r||0};
-   const at=(now-motion.since)*motion.speed/1000;
-   if(at>=motion.length){motion=null;return {x:dog.x,z:dog.z,r:dog.r||0}}
-   const leg=motion.legs.find(l=>at<=l.start+l.d)||motion.legs.at(-1),f=(at-leg.start)/leg.d;
-   const dx=leg.b.x-leg.a.x,dz=leg.b.z-leg.a.z,r=Math.abs(dx)>Math.abs(dz)?dx>0?1:3:dz>0?0:2;
-   dog.r=r;return {x:leg.a.x+dx*f,z:leg.a.z+dz*f,r};
+   const parked={x:dog.x,z:dog.z,r:dog.r||0,heading:dog.heading??(dog.r||0)*Math.PI/2,travel:0};
+   if(!motion)return parked;
+   const {legs,length,pivot,speed,duration,accelTime}=motion,t=(now-motion.since)/1000-pivot;
+   if(t>=duration){motion=null;return parked}
+   if(t<0){
+     const f=Math.max(0,1+t/pivot);
+     return {...legs[0].a,heading:motion.from+motion.turn*f*f*(3-2*f),travel:0,r:parked.r};
+   }
+   const accel=speed/accelTime;
+   const at=t<accelTime?.5*accel*t*t:t>duration-accelTime?length-.5*accel*(duration-t)**2:speed*(t-.5*accelTime);
+   const leg=legs.find(l=>at<=l.start+l.d)||legs.at(-1),f=Math.min(1,Math.max(0,(at-leg.start)/leg.d));
+   return {x:leg.a.x+(leg.b.x-leg.a.x)*f,z:leg.a.z+(leg.b.z-leg.a.z)*f,heading:leg.heading,
+     r:wrap(Math.round(leg.heading/(Math.PI/2)),4),travel:at};
  }
  function roam(dog,now){
    if(!awakeAt){awakeAt=now+12800;return}
@@ -178,24 +264,38 @@ window.GardenLife=(()=>{
    }
    const result=images.get(src);return result.complete&&result.naturalWidth?result:null;
  }
- function drawActor(ctx,env,id,pos,bob=0,paint=null){
+ function drawActor(ctx,env,id,pos,action='idle',phase=0,paint=null){
    const item=STUDIO_ART.items[id];if(!item)return;
-   const v=item.views.find(v=>v.yaw===(pos.r||0)*90)||item.views[0],im=img(v.src);if(!im)return;
+   let angle=pos.heading;
+   if(env.orbit&&env.orient){
+     const a=env.orient(pos.x,pos.z),b=env.orient(pos.x+Math.sin(angle),pos.z+Math.cos(angle));
+     angle=Math.atan2(b.x-a.x,b.z-a.z);
+   }
+   const sheet=typeof GARDEN_MOTION!=='undefined'&&GARDEN_MOTION[id];
+   const atlas=sheet&&img(sheet.src);
+   const v=atlas?sheet:item.views.find(v=>v.yaw===wrap(Math.round(angle/(Math.PI/2)),4)*90)||item.views[0],source=atlas||img(v.src);if(!source)return;
    const scale=env.tw/(Math.SQRT2*v.pixelsPerUnit),base=env.point(pos.x,pos.z);
-   ctx.save();ctx.fillStyle='#483f322b';ctx.beginPath();ctx.ellipse(base.x,base.y,env.tw*.18,env.tw*.055,0,0,2*Math.PI);ctx.fill();
-   const art=paint&&typeof TowerArt!=='undefined'?TowerArt.tinted(im,paint):im;
-   ctx.drawImage(art,base.x-v.anchor[0]*scale,base.y-v.anchor[1]*scale-bob,im.naturalWidth*scale,im.naturalHeight*scale);
+   ctx.save();oval(ctx,base.x,base.y,env.tw*.16,env.tw*.048,'rgba(58,52,35,.16)');
+   const art=paint&&typeof TowerArt!=='undefined'?TowerArt.tinted(source,paint):source;
+   const x=base.x-v.anchor[0]*scale,y=base.y-v.anchor[1]*scale;
+   if(atlas){
+     const [start,count]=sheet.poses[action]||sheet.poses.idle,[w,h]=sheet.cell;
+     const heading=wrap(Math.round(angle*sheet.directions/(2*Math.PI)),sheet.directions);
+     const row=start+Math.floor(wrap(phase,1)*count);
+     const i=row*sheet.directions+heading;
+     ctx.drawImage(art,w*(i%sheet.columns),h*Math.floor(i/sheet.columns),w,h,x,y,w*scale,h*scale);
+   }else ctx.drawImage(art,x,y,source.naturalWidth*scale,source.naturalHeight*scale);
    ctx.restore();
  }
  function oval(c,x,y,w,h,fill){
    c.beginPath();c.ellipse(x,y,Math.max(.03,w),Math.max(.03,h),0,0,Math.PI*2);c.fillStyle=fill;c.fill();
  }
- function steam(c,env,pos,now){
-   const [dx,dz]=DIR[wrap(2-pos.r,4)],u=env.tw;
-   const a=env.point(pos.x+dx*.18,pos.z+dz*.18);
+ function steam(c,env,route,now){
+   const u=env.tw;
    for(let j=0;j<3;j++){
-     const f=wrap(now/1250+j/3,1),w=u*(.011+.027*f);
-     oval(c,a.x+u*.05*f,a.y-u*(.32+.22*f),w,w*.76,'rgba(249,245,216,'+(.55*(1-f))+')');
+     const f=wrap(now/1150+j/3,1),w=u*(.011+.027*f);
+     const emitted=onRoute(route,trainOffset+.17-trainSpeed*f*1.15),a=env.point(emitted.x,emitted.z);
+     oval(c,a.x+u*.09*f,a.y-u*(.365+.24*f),w,w*.83,'rgba(255,250,234,'+(.69*(1-f))+')');
    }
  }
  function fishDraw(ctx,env,p,now,feeding){
@@ -226,25 +326,31 @@ window.GardenLife=(()=>{
    const data=state(),now=performance.now(),items=[],network=findRoutes(tiles()),live=!env.overview;
    const route=selectRoute(network,data.train);
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const list=(pos,draw,extra=0)=>items.push({depth:pos.z-pos.x+.065+extra,draw});
-   if(!route&&data.train.running){data.train.running=false;data.train.distance=0;trainClock=0;save()}
+   const depth=pos=>{const at=env.orient?env.orient(pos.x,pos.z):pos;return at.z-at.x};
+   const list=(pos,draw,extra=0)=>items.push({depth:depth(pos)+.065+extra,draw});
+   if(!route){
+     trainClock=null;trainSpeed=0;routeKey='';
+     if(data.train.running){data.train.running=false;data.train.distance=0;save()}
+   }
    if(route){
-     if(route.signature!==routeKey){routeKey=route.signature;trainOffset=data.train.distance||0;trainClock=now}
-     if(data.train.running&&live){
-       if(trainClock)trainOffset+=Math.min(now-trainClock,180)/1000*(reduced?.62:1.08);
-       schedule(reduced?130:40);
-     }
-     trainClock=now;
+     advanceTrain(data.train,route,now,live,reduced);
      const tunnels=env.pieces.filter(p=>floor(p)===1&&p.kind==='rail-tunnel');
+     const cars=consist(route,trainOffset),rear=hitch(cars[0],-.345),front=hitch(cars[1],.345);
+     const socket={x:(front.x+rear.x)/2,z:(front.z+rear.z)/2};
+     if(!tunnels.some(p=>Math.abs(socket.x-p.x)<.44&&Math.abs(socket.z-p.z)<.44))list(socket,c=>{
+       const a=env.point(rear.x,rear.z),b=env.point(front.x,front.z),lift=env.tw*.067;
+       c.save();c.lineCap='round';c.strokeStyle='#5f5542';c.lineWidth=Math.max(1,env.tw*.024);
+       c.beginPath();c.moveTo(a.x,a.y-lift);c.lineTo(b.x,b.y-lift);c.stroke();c.restore();
+     });
      for(const [i,id] of ['rail-engine','rail-carriage'].entries()){
-       const pos=onRoute(route,trainOffset-i*.79);
+       const pos=cars[i];
        trainHits.push(pos);
        const arch=tunnels.find(p=>Math.abs(pos.x-p.x)<.44&&Math.abs(pos.z-p.z)<.44);
        const paint=c=>{
-         drawActor(c,env,id,pos,0,data.train.paint);
-         if(!i&&!arch&&live&&data.train.running&&!reduced)steam(c,env,pos,now);
+         drawActor(c,env,id,pos,'idle',0,data.train.paint);
+         if(!i&&!arch&&live&&trainSpeed>.18&&!reduced)steam(c,env,route,now);
        };
-       if(arch)items.push({depth:arch.z-arch.x-.02,draw:paint});
+       if(arch)items.push({depth:depth(arch)-.02,draw:paint});
        else list(pos,paint,.02);
      }
    }
@@ -252,29 +358,41 @@ window.GardenLife=(()=>{
      const dog=data.dog;
      if(dogGround!==tiles()){
        dogGround=tiles();const ground=terrain();
-       if(ground.solid.has(key(Math.round(dog.x),Math.round(dog.z)))){
-         const spot=closestOpen(dog.x,dog.z,ground);
-         if(spot){Object.assign(dog,spot);motion=null;lastDog=null}
+       if(motion||ground.solid.has(key(Math.round(dog.x),Math.round(dog.z)))){
+         const current=dogNow(dog,now),wasBlocked=ground.solid.has(key(Math.round(current.x),Math.round(current.z)));
+         const spot=wasBlocked?closestOpen(current.x,current.z,ground):current;
+         if(spot){dog.x=spot.x;dog.z=spot.z;dog.heading=current.heading;dog.r=current.r;motion=null;lastDog=null;ball=null}
        }
      }
      if(live&&!motion&&!reduced)roam(dog,now);
      lastDog=dogNow(dog,now);
      const pos={...lastDog};list(pos,c=>{
-       const recent=dogBubble&&now<dogBubble.until;
-       let lift=motion&&!reduced?Math.abs(Math.sin(now/95))*Math.min(2,env.tw*.019):0;
-       if(recent&&dogBubble.action==='paw'&&!reduced)lift+=Math.abs(Math.sin(now/175))*env.tw*.068;
-       drawActor(c,env,'pet-dog-'+dog.breed,pos,lift);
+       const recent=dogBubble&&now>=dogBubble.since&&now<dogBubble.until;
+       const gesture=recent&&['pet','feed','paw'].includes(dogBubble.action)?dogBubble.action:'idle';
+       const action=motion&&pos.travel>0?'walk':gesture;
+       const phase=action==='walk'?pos.travel/.375:reduced?.49:recent?(now-dogBubble.since)/(action==='paw'?940:720):0;
+       drawActor(c,env,'pet-dog-'+dog.breed,pos,action,phase);
        if(recent){
          if(dogBubble.action==='feed'){
-           const a=env.point(pos.x-.15,pos.z+.23),u=env.tw;
+           const a=env.point(pos.x+.39*Math.sin(pos.heading),pos.z+.39*Math.cos(pos.heading)),u=env.tw;
            oval(c,a.x,a.y-u*.012,u*.071,u*.035,'#a65b43');oval(c,a.x,a.y-u*.027,u*.057,u*.022,'#d9a376');
            for(let i=0;i<4;i++)oval(c,a.x+(i-1.5)*u*.018,a.y-u*(.028+i%2*.012),u*.012,u*.008,'#735438');
          }
          heart(c,env,pos);
        }
      });
-     if(ball&&now<ball.until)list(ball,c=>{const a=env.point(ball.x,ball.z);oval(c,a.x,a.y-env.tw*.045,env.tw*.042,env.tw*.04,'#db7044');oval(c,a.x-env.tw*.013,a.y-env.tw*.058,env.tw*.012,env.tw*.009,'#fae79e')});
-     if(live&&!data.train.running)schedule(motion?48:dogBubble&&now<dogBubble.until?110:reduced?2400:900);
+     if(ball&&now<ball.until){
+       const t=reduced?1:Math.min(1,(now-ball.since)/630),ease=1-(1-t)**2;
+       const at={x:ball.from.x+(ball.x-ball.from.x)*ease,z:ball.from.z+(ball.z-ball.from.z)*ease};
+       const bounce=t<.7?.32*Math.sin(Math.PI*t/.7):.07*Math.sin(Math.PI*(t-.7)/.3);
+       list(at,c=>{
+         const a=env.point(at.x,at.z),u=env.tw,cy=a.y-u*(.04+bounce);
+         oval(c,a.x,a.y,u*.036,u*.014,'#61502e40');oval(c,a.x,cy,u*.042,u*.04,'#d76d40');
+         oval(c,a.x-u*.012,cy-u*.014,u*.012,u*.009,'#fff0b5');
+       },.09);
+     }
+     if(live&&!reduced)schedule(motion||dogBubble&&now<dogBubble.until?32:900);
+     else if(live&&dogBubble&&now<dogBubble.until)schedule(dogBubble.until-now+10);
    }
    for(const p of env.pieces.filter(pond)){
      const feeding=fishEffect&&fishEffect.uid===p.uid&&fishEffect.until>now;
@@ -347,11 +465,12 @@ window.GardenLife=(()=>{
    if(run&&!route)return;
    if(run){
      if(data.train.anchor!==route.anchor||routeKey!==route.signature){trainOffset=0;routeKey=route.signature}
-     data.train.anchor=route.anchor;data.train.distance=trainOffset;trainClock=performance.now();
-   }else{data.train.distance=route?wrap(trainOffset,route.length):0;trainClock=0}
+     data.train.anchor=route.anchor;data.train.distance=trainOffset;
+   }else data.train.distance=route?wrap(trainOffset,route.length):0;
+   trainClock=performance.now();
    data.train.running=run;save();close();
    if(route){const [x,z,span]=locateCenter(route.segments.map(a=>a.p));focus(x,z,span)}
-   tell(run?'기차가 출발했어. 칙칙폭폭!':'기차가 멈췄어.');refresh();
+   tell(run?'기차가 출발했어. 칙칙폭폭!':'기차가 천천히 멈춰.');refresh();
  }
  function starterLoop(){
    const items=freePatch();
@@ -359,7 +478,7 @@ window.GardenLife=(()=>{
    const error=Studio.placeGardenGroup(items,'정원 기찻길을 놓았어.');
    if(error){notice(error);return}
    const data=state(),route=findRoutes(tiles()).cycles.find(c=>c.segments.some(q=>q.p.x===items[0].x&&q.p.z===items[0].z));
-   if(route){data.train.anchor=route.anchor;data.train.distance=0;trainOffset=0;routeKey=route.signature;save()}
+   if(route){data.train.anchor=route.anchor;data.train.distance=0;trainOffset=0;trainSpeed=0;routeKey=route.signature;save()}
    feedback='기찻길을 한 바퀴 이었어. 출발해 볼까?';drawPanel();refresh();
  }
  function trainColors(body,train){
@@ -408,27 +527,31 @@ window.GardenLife=(()=>{
  function adopt(){
    const name=document.getElementById('garden-dog-name').value.trim();
    if(!name){notice('강아지를 부를 이름을 적어 줘.');document.getElementById('garden-dog-name').focus();return}
-   const c=(Studio.size-1)/2,spot=closestOpen(c,c+1);
+   const mid=(Studio.size-1)/2,center=Studio.cameraCell?.()||{x:mid,z:mid},ground=terrain();
+   const spot=closestOpen(center.x,center.z+1,ground,true)||closestOpen(center.x,center.z+1,ground);
    if(!spot){notice('강아지가 설 마당 한 칸을 비워 줘.');return}
    const data=state();if(data.dog)return;
    data.dog={name:name.slice(0,12),breed,x:spot.x,z:spot.z,r:0,care:{pet:0,feed:0,ball:0,walk:0}};
-   save();dogBubble={until:performance.now()+2600,action:'pet'};close();focus(spot.x,spot.z,4);
+   const now=performance.now();
+   save();dogBubble={since:now,until:now+2200,action:'pet'};close();focus(spot.x,spot.z,4);
    tell(name+'! 우리 집에 온 걸 환영해.');refresh();
  }
  function bond(dog){return Object.keys(CARE).filter(k=>dog.care?.[k]>0).length}
  function careDog(action,inGarden=false,fixture=null){
    const dog=state().dog;if(!dog)return;
    if(action==='paw'&&bond(dog)<4)return;
-   const now=performance.now(),pos=lastDog||dog;
+   const now=performance.now(),pos=dogNow(dog,now);
+   let since=now;
    const openGround=closestOpen(pos.x,pos.z);if(!openGround){notice('강아지가 놀 마당 한 칸을 비워 줘.');return}
    if(Math.hypot(pos.x-openGround.x,pos.z-openGround.z)>1.2){dog.x=openGround.x;dog.z=openGround.z;motion=null;lastDog=null}
    if(fixture||action==='ball'||action==='walk'){
      const range=action==='ball'?2:3,axis=DIR[((dog.care[action]||0)+1)%4];
      const aim=fixture?closestOpen(fixture.x-.22,fixture.z+.35):closestOpen(pos.x+axis[0]*range,pos.z+axis[1]*range);
-     if(aim)animateDog(dog,aim,action);
-   }
+     if(aim)since=animateDog(dog,aim,action,Boolean(fixture))??now;
+   }else{dog.x=pos.x;dog.z=pos.z;dog.heading=pos.heading;dog.r=pos.r;motion=null;ball=null}
+   awakeAt=since+8400;
    dog.care[action]=(dog.care[action]||0)+1;dog.last=action;
-   dogBubble={until:now+2700,action};save();close();
+   dogBubble={since,until:since+2300,action};save();close();
    if(!inGarden){
      const dest=(action==='walk'||action==='ball')?dog:pos;
      focus((dest.x+pos.x)/2,(dest.z+pos.z)/2,Math.max(4,Math.hypot(dest.x-pos.x,dest.z-pos.z)+3));
@@ -503,8 +626,9 @@ window.GardenLife=(()=>{
    if(!lastWorld||lastWorld!==s.studio||!s.studio.gardenLife)return;
    const data=s.studio.gardenLife;
    if(data.train.running)data.train.distance=trainOffset;
-   if(lastDog&&data.dog)Object.assign(data.dog,{x:lastDog.x,z:lastDog.z,r:lastDog.r});
+   if(lastDog&&data.dog)Object.assign(data.dog,{x:lastDog.x,z:lastDog.z,r:lastDog.r,heading:lastDog.heading});
    save();
  });
- return {toolbar,actors,tap,open,findRoutes,onRoute,ports};
+ document.addEventListener('visibilitychange',()=>{trainClock=null;if(!document.hidden)refresh()});
+ return {toolbar,actors,tap,open,findRoutes,onRoute,consist,ports};
 })();

@@ -643,17 +643,17 @@
           "pixelsPerUnit": 128
         }
       ],
-      "triangles": 240,
+      "triangles": 940,
       "nodes": 2,
       "worldMin": [
         -0.5,
         0.0,
-        -0.0765
+        -0.086
       ],
       "worldMax": [
         0.5,
         0.72,
-        0.0765
+        0.086
       ]
     },
     "wall-door": {
@@ -722,17 +722,17 @@
           "pixelsPerUnit": 128
         }
       ],
-      "triangles": 552,
+      "triangles": 804,
       "nodes": 1,
       "worldMin": [
         -0.5,
         0.0,
-        -0.0807
+        -0.095
       ],
       "worldMax": [
         0.5,
         0.72,
-        0.0807
+        0.095
       ]
     },
     "roof-tile": {

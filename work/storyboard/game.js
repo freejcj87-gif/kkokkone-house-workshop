@@ -14,7 +14,7 @@ const STORE=EstateExhibit.enabled?HOME_STORE+'-exhibit-clock-manor':HOME_STORE;
 const emptyBag=()=>Object.fromEntries(KEYS.map(k=>[k,0]));
 const validAge=a=>Number.isInteger(a)&&a>=1&&a<=99;
 const fresh=()=>{
- const record={age:null,mode:'build',stock:{...Studio.starter},bag:emptyBag(),balance:StudyBalance.restore(null),studio:Studio.make(),subject:0,next:[0,0,0],lessonPlaces:{},shownBand:[null,null,null],misses:[[],[],[]],pending:false,pendingSubject:null,lastReward:null};
+ const record={age:null,mode:'build',stock:{...Studio.starter},bag:emptyBag(),balance:StudyBalance.restore(null),studio:Studio.make(),subject:0,next:[0,0,0],lessonPlaces:{},practice:{},shownBand:[null,null,null],misses:[[],[],[]],pending:false,pendingSubject:null,pendingAmount:2,lastReward:null,lastAmount:2};
  if(!EstateExhibit.enabled)return record;
  try{const age=JSON.parse(localStorage.getItem(HOME_STORE))?.age;if(validAge(age))record.age=age}catch{}
  return EstateExhibit.furnish(record);
@@ -51,6 +51,16 @@ function restore(){
    }
    p.misses[j]=[];return savedLesson(p,band,j);
   });
+  p.pendingAmount=p.pendingAmount===1?1:2;p.lastAmount=p.lastAmount===1?1:2;
+  if(!p.practice||typeof p.practice!=='object'||Array.isArray(p.practice))p.practice={};
+  // A miss from an earlier release still needs a fresh answer. An earned
+  // reward, including an older pending two-piece reward, is always honoured.
+  for(let j=0;j<SUBJECT.length;j++){
+   if(p.shownBand[j]&&p.misses[j].length&&p.pendingSubject!==j){
+    const key=p.shownBand[j]+'-'+j;
+    if(!p.practice[key])p.practice[key]={base:p.next[j],check:null,seen:[],misses:p.misses[j].slice()};
+   }
+  }
   return p;
  }catch{return fresh()}
 }
@@ -96,10 +106,19 @@ function returnHome(){
 function setMode(v){if(v==='build'&&s.mode==='gather'){returnHome();return}s.mode=v;if(v==='gather'&&!validAge(s.age)){openAge(false);return}save();render()}
 byId('to-build').onclick=()=>setMode('build');byId('to-gather').onclick=()=>setMode('gather');
 byId('return-home').onclick=returnHome;
-function hintText(q){const m=s.misses[s.subject].length;return m>1?q.help:m===1?q.hint:''}
-function say(word,locale,q){
+function lessonPractice(){
+ const j=s.subject,band=s.shownBand[j],p=s.practice[band+'-'+j];
+ return p&&p.base===s.next[j]&&Array.isArray(p.seen)&&Array.isArray(p.misses)&&
+  (p.check===null||Number.isInteger(p.check)&&checkBank[band][j][p.check])?p:null;
+}
+function currentLesson(){
+ const j=s.subject,band=s.shownBand[j],p=lessonPractice();
+ return checkBank[band][j][p?.check??s.next[j]];
+}
+function choiceName(q,k){return q.format==='picture'?PIC[k][0]:k}
+function say(word,locale,q,checking){
  const synth=window.speechSynthesis;
- function written(){byId('feedback').textContent=(q.pron?'읽는 소리 ‘'+q.pron+'’. ':'')+q.hint}
+ function written(){byId('feedback').textContent=checking?(q.pron?'읽는 소리 ‘'+q.pron+'’':word):(q.pron?'읽는 소리 ‘'+q.pron+'’. ':'')+q.hint}
  if(!synth){written();return}
  const voices=synth.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith(locale.slice(0,2)));
  if(!voices.length){written();return}
@@ -130,8 +149,9 @@ function reward(k){
  if(!s.pending||!KEYS.includes(k))return;
  const j=s.pendingSubject;
  if(![0,1,2].includes(j))return;
- s.bag[k]+=2;StudyBalance.credit(s.balance,j);s.pending=false;s.pendingSubject=null;s.lastReward=k;s.misses[j]=[];
+ s.lastAmount=s.pendingAmount;s.bag[k]+=s.lastAmount;StudyBalance.credit(s.balance,j);s.pending=false;s.pendingSubject=null;s.lastReward=k;s.misses[j]=[];
  const band=s.shownBand[j]||levelForAge(s.age);
+ delete s.practice[band+'-'+j];
  rememberLesson(s,band,j,nextLesson(band,j,s.next[j]));
  s.next[j]=savedLesson(s,levelForAge(s.age),j);s.shownBand[j]=null;
  save();render();byId('next-question').focus({preventScroll:true});
@@ -139,38 +159,72 @@ function reward(k){
 function renderGather(){
  const c=byId('content');
  if(s.pending){
-  c.innerHTML='<div class="lesson-top"><span class="subject">'+SUBJECT[s.pendingSubject]+' 정답</span></div><h2 class="work-title">어떤 재료를 받을까?</h2><p class="directions">고른 재료 2개와 '+SUBJECT[s.pendingSubject]+' 도장을 받을 수 있어.</p><div class="reward-choices"></div>';
-  for(const k of KEYS){const name=MATERIAL[k][0];const b=button('','',()=>reward(k));b.dataset.reward=k;b.innerHTML=materialIcon(k)+'<span>'+name+' +2</span>';c.lastChild.append(b)}
+  c.innerHTML='<div class="lesson-top"><span class="subject">'+SUBJECT[s.pendingSubject]+' 정답</span></div><h2 class="work-title">어떤 재료를 받을까?</h2><p class="directions">고른 재료 '+s.pendingAmount+'개와 '+SUBJECT[s.pendingSubject]+' 도장을 받을 수 있어.</p><div class="reward-choices"></div>';
+  for(const k of KEYS){const name=MATERIAL[k][0];const b=button('','',()=>{if(b.isConnected)reward(k)});b.dataset.reward=k;b.innerHTML=materialIcon(k)+'<span>'+name+' +'+s.pendingAmount+'</span>';c.lastChild.append(b)}
   return;
  }
  if(s.lastReward){const k=s.lastReward;
-  c.innerHTML='<span class="subject">재료 모으기</span><h2 class="work-title">'+MATERIAL[k][0]+' 2개를 담았어!</h2><p class="directions">더 모으거나 꾸러미를 들고 집으로 가자.</p>';
+  c.innerHTML='<span class="subject">재료 모으기</span><h2 class="work-title">'+MATERIAL[k][0]+' '+s.lastAmount+'개를 담았어!</h2><p class="directions">더 모으거나 꾸러미를 들고 집으로 가자.</p>';
   const b=button('한 문제 더','action next-q',()=>{s.lastReward=null;Crafting.recommendSubject();save();render();c.querySelector('[data-subject="'+s.subject+'"]')?.focus({preventScroll:true})});b.id='next-question';c.append(b);return;
  }
  if(!s.shownBand[s.subject]){
-  s.shownBand[s.subject]=levelForAge(s.age);s.next[s.subject]=savedLesson(s,s.shownBand[s.subject],s.subject);save();
+  s.shownBand[s.subject]=levelForAge(s.age);s.next[s.subject]=savedLesson(s,s.shownBand[s.subject],s.subject);
+  s.misses[s.subject]=lessonPractice()?.misses.slice()||[];save();
  }
- const q=LEARNING[s.shownBand[s.subject]][s.subject][s.next[s.subject]];
+ const j=s.subject,band=s.shownBand[j],p=lessonPractice(),q=currentLesson();
+ const checking=p?.check!=null,locked=!!(p?.misses.length||p?.assisted);
  c.replaceChildren();
  const tabs=document.createElement('div');tabs.className='subjects';tabs.setAttribute('role','group');tabs.ariaLabel='문제 과목';
  SUBJECT.forEach((label,j)=>{const b=button(label,'',()=>{s.subject=j;save();render();c.querySelector('[data-subject="'+j+'"]').focus({preventScroll:true})});b.dataset.subject=j;b.setAttribute('aria-pressed',j===s.subject);tabs.append(b)});c.append(tabs);
+ const rule=document.createElement('p');rule.className='instr';
+ rule.textContent=locked?'함께 풀이를 읽어 보자.':checking?'확인 문제 · 한 번에 맞히면 재료 1개와 도장 1개!':'처음에 맞히면 재료 2개와 도장 1개!';
+ c.append(rule);
  const title=document.createElement('h2');title.className='prompt '+(q.format==='text'?'reading':s.subject===2?'math':s.subject===1?'word-en':'');title.textContent=q.word;if(s.subject===1&&q.format==='picture')title.lang='en';c.append(title);
  if(q.passage){const passage=document.createElement('p');passage.className='reading-passage';passage.textContent=q.passage;passage.lang=q.passageLang||'ko';c.append(passage)}
  if(q.cue){const cue=document.createElement('span');cue.className='picture-cue';cue.setAttribute('role','img');cue.ariaLabel=q.cueName;cue.textContent=q.cue;c.append(cue)}
- if(!q.passage&&!q.cue){const instr=document.createElement('p');instr.className='instr';instr.textContent=s.subject===2?'맞는 수를 골라 줘.':'이 낱말에 맞는 그림을 골라 줘.';c.append(instr)}
+ if(!locked&&!q.passage&&!q.cue){const instr=document.createElement('p');instr.className='instr';instr.textContent=q.format==='number'?'맞는 수를 골라 줘.':q.format==='picture'?'이 낱말에 맞는 그림을 골라 줘.':'알맞은 답을 골라 줘.';c.append(instr)}
  if(q.math||q.icons)c.append(mathImage(q));
  const row=document.createElement('div');row.className='audio-row';
  const listenLabel=q.passage?'▷ 글 듣기':q.cue||s.subject===2?'▷ 문제 듣기':'▷ 낱말 듣기';
- row.append(button(listenLabel,'quiet-button',()=>say(q.passage||q.word,s.subject===1?'en-US':'ko-KR',q)));
- row.append(button('힌트 보기','hint-btn quiet-button',()=>{ParentReport.hint(q);byId('feedback').textContent=(q.pron?'읽는 소리 ‘'+q.pron+'’. ':'')+q.hint}));c.append(row);
+ row.append(button(listenLabel,'quiet-button',()=>say(q.passage||q.word,s.subject===1?'en-US':'ko-KR',q,checking)));
+ if(!locked){
+  if(checking){
+   const together=button('같이 풀기','quiet-button',()=>{
+    if(!together.isConnected)return;
+    ParentReport.hint(q);p.assisted=true;save();render();c.querySelector('#answer-explained').focus();
+   });together.id='practice-help';row.append(together);
+  }else row.append(button('힌트 보기','hint-btn quiet-button',()=>{ParentReport.hint(q);byId('feedback').textContent=(q.pron?'읽는 소리 ‘'+q.pron+'’. ':'')+q.hint}));
+ }
+ c.append(row);
  const choices=document.createElement('div');choices.className='choices'+(q.format==='text'?' text-choices':'')+(q.choices.length===2?' two-choices':'');
- for(const k of q.choices){const wrong=s.misses[s.subject].includes(k),b=button('','choice'+(wrong?' miss':''),()=>{
-  if(s.pending||s.misses[s.subject].includes(k))return;
+ const choicesInOrder=checking&&Array.isArray(p.choices)&&p.choices.length===q.choices.length&&q.choices.every(k=>p.choices.includes(k))?p.choices:q.choices;
+ for(const k of choicesInOrder){const wrong=p?.misses.includes(k),b=button('','choice'+(wrong?' miss':''),()=>{
+  if(!b.isConnected||s.pending||locked)return;
   ParentReport.answer(q,k);
-  if(k===q.answer){s.pending=true;s.pendingSubject=s.subject;save();render();c.querySelector('[data-reward]').focus({preventScroll:true})}
-  else{s.misses[s.subject].push(k);save();render();c.querySelector('.choice:enabled')?.focus({preventScroll:true})}
- });b.dataset.choice=k;b.disabled=wrong;b.ariaLabel=q.format==='picture'?PIC[k][0]:k;b.append(picChoice(k,q.format));choices.append(b)}
- c.append(choices);if(!byId('feedback').textContent)byId('feedback').textContent=hintText(q);
+  if(k===q.answer){s.pending=true;s.pendingSubject=j;s.pendingAmount=checking?1:2;save();render();c.querySelector('[data-reward]').focus({preventScroll:true})}
+  else{
+   const record=p||{base:s.next[j],check:null,seen:[]};
+   record.misses=[k];s.misses[j]=[k];s.practice[band+'-'+j]=record;save();render();
+   c.querySelector('#answer-explained').focus();
+  }
+ });b.dataset.choice=k;b.disabled=locked;b.ariaLabel=choiceName(q,k);b.append(picChoice(k,q.format));
+  if(locked&&k===q.answer){
+   b.classList.add('explained-choice');
+   const mark=document.createElement('small');mark.className='answer-mark';mark.textContent='정답';
+   b.append(mark);b.ariaLabel+=' · 정답';
+  }
+  choices.append(b)}
+ c.append(choices);
+ if(locked){
+  const solution=document.createElement('p');solution.className='reading-passage';solution.id='answer-explained';solution.tabIndex=-1;
+  solution.textContent='정답은 ‘'+choiceName(q,q.answer)+'’! '+q.help;c.append(solution);
+  const advance=button('확인 문제 풀기','action next-q',()=>{
+   if(!advance.isConnected)return;
+   nextCheck(band,j,p);s.misses[j]=[];save();render();
+   const prompt=c.querySelector('.prompt');prompt.tabIndex=-1;prompt.focus();
+  });advance.id='practice-next';c.append(advance);
+  byId('feedback').textContent='다른 문제를 한 번에 맞히면 재료 1개와 도장을 받을 수 있어.';
+ }
 }
 const shell=byId('app-shell'),ageDialog=byId('age-dialog'),settings=byId('settings-dialog'),resetDialog=byId('restart-dialog');
 let editingAge=false;

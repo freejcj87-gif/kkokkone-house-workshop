@@ -28,6 +28,12 @@ window.EstateUI=(()=>{
  const art=id=>Studio.icon(id)||'';
  function groupOf(p){return groups.find(g=>g[2].includes(p.section))||groups[0]}
  const manorGroup=['manor','별시계 저택',[]];
+ const shelves=[
+  {key:'browse',name:'둘러보기',default:'all',groups:['all','manor','special']},
+  {key:'build',name:'집 짓기',default:'shell',groups:['shell','fences']},
+  {key:'rooms',name:'집 안',default:'interior',groups:['interior','bed','kitchen','bath','play','decor','prints']},
+  {key:'garden',name:'마당',default:'landscape',groups:['landscape','plants','ponds','train','dogs']}
+ ];
  const inDrawer=(g,p)=>g[0]==='all'||(g===manorGroup?p.id.startsWith('manor-'):g[2].includes(p.section));
  function needs(p){return Object.entries(p.cost||{}).filter(([k,v])=>v>(s.stock[k]||0)).map(([k,v])=>MATERIAL[k][0]+' '+(v-(s.stock[k]||0))+'개').concat((p.ticket||0)>s.balance.tickets?['꾸미기권 1장']:[])}
  function allFeatured(items){
@@ -76,12 +82,28 @@ window.EstateUI=(()=>{
  }
  function renderGroups(){
   const nav=by(gallery,'.cab-groups');nav.replaceChildren();
-  for(const g of [groups[0],manorGroup,...groups.slice(1)]){
-   const [key,title]=g,count=parts().filter(p=>inDrawer(g,p)).length;
-   if(!count)continue;
-   const b=btn(title,'',()=>pickGroup(key));
-   b.dataset.cabGroup=key;b.setAttribute('aria-pressed',String(key===group));b.append(el('small','',String(count)));nav.append(b);
+  const shelf=shelves.find(s=>s.groups.includes(group))||shelves[0];
+  const headings=el('div','cab-shelves'),drawers=el('div','cab-drawers');
+  headings.setAttribute('role','group');headings.setAttribute('aria-label','꾸밀 곳');
+  drawers.setAttribute('role','group');drawers.setAttribute('aria-label',shelf.name+' 부품 종류');
+  for(const section of shelves){
+   const b=btn(section.name,'',()=>{
+    pickGroup(section.default);
+    by(gallery,'[data-shelf="'+section.key+'"]').focus({preventScroll:true});
+   });
+   b.dataset.shelf=section.key;b.setAttribute('aria-pressed',String(shelf===section));headings.append(b);
   }
+  const catalog=parts();
+  for(const key of shelf.groups){
+   const g=key==='manor'?manorGroup:groups.find(row=>row[0]===key);
+   const count=catalog.filter(p=>inDrawer(g,p)).length;
+   if(!count)continue;
+   const b=btn(g[1],'',()=>{
+    pickGroup(key);by(gallery,'[data-cab-group="'+key+'"]').focus({preventScroll:true});
+   });
+   b.dataset.cabGroup=key;b.setAttribute('aria-pressed',String(key===group));b.append(el('small','',String(count)));drawers.append(b);
+  }
+  nav.append(headings,drawers);
  }
  function renderList(top){
   const g=group===manorGroup[0]?manorGroup:groups.find(row=>row[0]===group)||groups[0],q=search.trim().toLowerCase().replace(/\s+/g,'');

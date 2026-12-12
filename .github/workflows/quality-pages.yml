@@ -23,6 +23,10 @@ jobs:
       - run: python work/storyboard/build_web.py --out docs
       - run: python work/review/lesson_bank_qa.py
       - run: python work/review/bank_quality_qa.py
+      - run: python work/review/mastery_qa.py --game outputs/첫-집-체험-2026-12-08.html
+      - run: python work/review/land_qa.py outputs/첫-집-체험-2026-12-08.html
+      - run: python work/review/atelier_qa.py outputs/첫-집-체험-2026-12-08.html
+      - run: python work/review/motion_qa.py outputs/첫-집-체험-2026-12-08.html
       - run: python work/review/parent_report_qa.py
       - run: python work/review/kid_play_qa.py outputs/첫-집-체험-2026-12-08.html
       - run: python work/review/showhouse_qa.py --game outputs/첫-집-체험-2026-12-08.html

@@ -287,6 +287,10 @@ dialog::backdrop{background:#0d2a20a1}
 <dialog id="restart-dialog" class="small-dialog" aria-labelledby="reset-title"><h2 id="reset-title">새 집터에서 시작할까?</h2><p>지금까지 모은 재료와 도장, 꾸민 집을 지우고 다시 시작해.</p><form method="dialog"><button value="cancel" class="quiet-button" autofocus>계속 놀기</button><button value="reset" class="action">새로 짓기</button></form></dialog>
 <script>
 const ART=@@ASSETS@@;
+for(const name of ['house','study','catalog','train','puppy','pond']){
+  const src=ART['action-'+name];
+  if(src)document.documentElement.style.setProperty('--art-'+name,'url("'+src+'")');
+}
 document.querySelectorAll('img[data-art]').forEach(img => {
   const file=ART[img.dataset.art];
   if(file) img.src=file;

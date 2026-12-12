@@ -1,5 +1,5 @@
 const Studio=(()=>{
- const n=12;
+ const n=24, exhibitSize=12, startCenter=5.5;
  const materials=['wood','clay','stone','glass','metal','cloth','leaf'];
  const starter={wood:10,clay:7,stone:8,glass:4,metal:3,cloth:4,leaf:4};
  const parts={};
@@ -184,8 +184,26 @@ const Studio=(()=>{
  }
  // Rendering and controls below share the same world coordinates and art anchors.
  let canvas,ctx,uiReady=false,scheduled=false,drawn=[],map={w:1,h:1,tw:1,cx:0,cy:0};
- let renderLevel=1,exhibitStop='house',exhibitFraming=null,exhibitStoreys=null,exhibitShade=null;
+ let renderLevel=1,drawingSupport=false,exhibitStop='house',exhibitFraming=null,exhibitStoreys=null,exhibitShade=null;
+ let editCamera=null;
+ view.orbit=0;
  const scenic=()=>EstateExhibit.enabled&&view.overview&&s.mode==='build';
+ function orient(x,z,turn=view.overview&&!scenic()?view.orbit:0){
+  switch(turn){
+   case 1:return {x:n-1-z,z:x};
+   case 2:return {x:n-1-x,z:n-1-z};
+   case 3:return {x:z,z:n-1-x};
+   default:return {x,z};
+  }
+ }
+ function worldPoint(x,z,level){
+  const a=orient(x,z);return point(a.x,a.z,level);
+ }
+ function cameraCell(){
+  const a=cellAt(map.w/2,map.h*.57);
+  if(a&&map.w>1)return orient(a.x,a.z,view.overview&&!scenic()?(4-view.orbit)%4:0);
+  return homeCell();
+ }
  function resetExhibitCamera(){exhibitFraming=null;exhibitStoreys=null;exhibitShade=null}
  function sceneMap(w,h){
   if(!exhibitFraming){
@@ -195,21 +213,22 @@ const Studio=(()=>{
    const focus=exhibitStop==='garden'&&track.length?track:exhibitStop==='tower'&&tower.length?tower:pieces;
    exhibitFraming=TowerArt.exhibitBounds(focus,anchor,getArt,n);
    if(exhibitStop==='house'){
-    exhibitFraming.left=Math.min(exhibitFraming.left,-n*.5);exhibitFraming.right=Math.max(exhibitFraming.right,n*.5);
-    exhibitFraming.bottom=Math.max(exhibitFraming.bottom,n*.25+.09);
+    const offset=(exhibitSize-n)/2;
+    exhibitFraming.left=Math.min(exhibitFraming.left,offset-exhibitSize*.5);exhibitFraming.right=Math.max(exhibitFraming.right,offset+exhibitSize*.5);
+    exhibitFraming.bottom=Math.max(exhibitFraming.bottom,exhibitSize*.25+.09);
    }
   }
   return TowerArt.exhibitMap(w,h,exhibitFraming,exhibitStop!=='house');
  }
  function drawEstateGround(c,w,h){
-  const corners=[[-.45,-.45],[n-.55,-.45],[n-.55,n-.55],[-.45,n-.55]].map(([x,z])=>point(x,z,1));
+  const corners=[[-.45,-.45],[exhibitSize-.55,-.45],[exhibitSize-.55,exhibitSize-.55],[-.45,exhibitSize-.55]].map(([x,z])=>point(x,z,1));
   const p=new Path2D(),u=map.tw;
   p.moveTo((corners[0].x+corners[3].x)/2,(corners[0].y+corners[3].y)/2);
   corners.forEach((corner,i)=>{const next=corners[(i+1)%4];p.arcTo(corner.x,corner.y,next.x,next.y,u*.42)});p.closePath();
   c.save();c.translate(0,u*.052);c.fillStyle='#88905c';c.shadowColor='#52593769';c.shadowBlur=Math.max(2,u*.09);c.fill(p);c.restore();
   const lawn=c.createLinearGradient(0,0,w,h);lawn.addColorStop(0,'#b1be87');lawn.addColorStop(.55,'#99b476');lawn.addColorStop(1,'#acc382');
   c.save();c.fillStyle=lawn;c.globalAlpha=.86;c.fill(p);c.globalAlpha=1;c.strokeStyle='#d5ce9a';c.lineWidth=u*.025;c.stroke(p);c.clip(p);
-  for(let x=0;x<n;x++)for(let z=0;z<n;z++){
+  for(let x=0;x<exhibitSize;x++)for(let z=0;z<exhibitSize;z++){
    const seed=(x*37+z*23+11)%29,at=point(x+(seed/29-.5)*.65,z+((seed*7%29)/29-.5)*.7,1);
    c.fillStyle=seed%3?'#75955260':'#cfda9b9c';c.beginPath();
    c.ellipse(at.x,at.y,u*.026,u*.009,0,0,Math.PI*2);c.ellipse(at.x+u*.038,at.y-u*.014,u*.013,u*.006,0,0,Math.PI*2);c.fill();
@@ -256,13 +275,117 @@ const Studio=(()=>{
  }
  function frame(){if(!scheduled&&canvas){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
  function point(x,z,level=renderLevel){
-  const lift=view.overview||window.TouchBuilder?.wholeHouse()?(level-1)*TowerArt.rise*map.tw:0;
+  const lift=drawingSupport?-TowerArt.rise*map.tw:view.overview||window.TouchBuilder?.wholeHouse()?(level-1)*TowerArt.rise*map.tw:0;
   return {x:map.cx+(x+z-(n-1))*map.tw/2,y:map.cy+(z-x)*map.tw/4-lift};
  }
  function cellAt(px,py){
   const sum=(px-map.cx)*2/map.tw+n-1,diff=(py-map.cy)*4/map.tw;
   const x=Math.round((sum-diff)/2),z=Math.round((sum+diff)/2);
   return x>=0&&x<n&&z>=0&&z<n?{x,z}:null;
+ }
+ // Camera scale is independent of the number of buildable tiles.
+ const tileWidth=(w,h)=>Math.max(1,Math.min(126,Math.max(48,w/8.8),h/4));
+ function centerOn(x,z,w=canvas.clientWidth,h=canvas.clientHeight){
+  previousBase=tileWidth(w,h);
+  const tw=previousBase*view.zoom;
+  view.panX=-(x+z-2*startCenter)*tw/2;
+  view.panY=-(z-x)*tw/4;
+ }
+ function homeCell(){
+  const pieces=s.studio.pieces;
+  return pieces.find(p=>floorOf(p)===1&&parts[p.kind]?.layer==='floor')||pieces[0]||{x:startCenter,z:startCenter};
+ }
+ function centerHome(){
+  const p=homeCell();view.zoom=1;centerOn(p.x,p.z);frame();
+ }
+ function clampPan(){
+  if(!canvas)return;
+  const tw=tileWidth(canvas.clientWidth,canvas.clientHeight)*view.zoom;
+  const bound=v=>Math.max(0,Math.min(n-1,v));
+  centerOn(bound(startCenter+(-view.panX+2*view.panY)/tw),bound(startCenter+(-view.panX-2*view.panY)/tw));
+ }
+ function pathThrough(points){
+  const path=new Path2D();points.forEach((p,i)=>i?path.lineTo(p.x,p.y):path.moveTo(p.x,p.y));path.closePath();return path;
+ }
+ // Cache the stationary grass, cut earth and grid while trains and pets animate.
+ let terrain=null,terrainKey='',grassTile=null,previousBase=0;
+ function grassTexture(image){
+  if(grassTile)return grassTile;
+  const tile=document.createElement('canvas');tile.width=tile.height=384;
+  const c=tile.getContext('2d'),w=image.naturalWidth,h=image.naturalHeight,side=tile.width/2;
+  // Mirror a patch of the painted meadow at each edge so the texture repeats without seams.
+  for(const x of [0,1])for(const y of [0,1]){
+   c.save();c.translate(x*tile.width,y*tile.height);c.scale(x?-1:1,y?-1:1);
+   c.drawImage(image,w*.34,h*.41,w*.25,h*.27,0,0,side,side);c.restore();
+  }
+  grassTile=tile;return tile;
+ }
+ function groundPlate(w,h,dpr){
+  const meadow=imageFor(ART['studio-land']);
+  const key=[canvas.width,canvas.height,map.cx,map.cy,map.tw,view.level,view.tour,view.overview,meadow?.ready].join('/');
+  if(terrain&&key===terrainKey){ctx.drawImage(terrain,0,0,w,h);return}
+  terrain||=document.createElement('canvas');terrain.width=canvas.width;terrain.height=canvas.height;terrainKey=key;
+  const c=terrain.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const u=map.tw,end=n-.5;
+  const corners=[point(-.5,-.5,1),point(end,-.5,1),point(end,end,1),point(-.5,end,1)];
+  const plate=pathThrough(corners);
+  const faces=[[corners[0],corners[3]],[corners[3],corners[2]]];
+  for(const [i,[a,b]] of faces.entries()){
+   const depth=u*.21;
+   const side=pathThrough([a,b,{x:b.x,y:b.y+depth},{x:a.x,y:a.y+depth}]);
+   c.fillStyle=i?'#84664b':'#ae835a';c.fill(side);
+   c.save();c.clip(side);
+   for(const [j,offset] of [.035,.085,.158].entries()){
+    c.strokeStyle=(i?['#5c7250','#967959','#785d48']:['#7a8c58','#bc966d','#9d7556'])[j];c.lineWidth=u*(j===0?.073:.026);
+    c.beginPath();c.moveTo(a.x,a.y+u*offset);c.lineTo(b.x,b.y+u*offset);c.stroke();
+   }
+   c.restore();
+  }
+  const turf=c.createLinearGradient(corners[1].x,corners[1].y,corners[3].x,corners[3].y);
+  turf.addColorStop(0,'#abbe82');turf.addColorStop(.5,'#baca89');turf.addColorStop(1,'#a2b677');
+  c.fillStyle=turf;c.fill(plate);c.save();c.clip(plate);
+  if(meadow?.ready){
+   const grass=grassTexture(meadow.image),pattern=c.createPattern(grass,'repeat'),size=u*5/grass.width;
+   pattern.setTransform(new DOMMatrix([size,0,0,size*.65,corners[0].x,corners[0].y]));
+   c.save();c.globalAlpha=.48;c.fillStyle=pattern;c.fill(plate);c.restore();
+  }
+  const showGrid=!view.overview&&!view.tour;
+  for(let x=0;x<n;x++)for(let z=0;z<n;z++){
+   const a=point(x,z,1);
+   if(a.x+u*.5<0||a.x-u*.5>w||a.y+u*.25<0||a.y-u*.25>h)continue;
+   const seed=(x*61+z*43+x*z*7)%251,fx=a.x+u*((seed%17)/17-.5)*.54,fy=a.y+u*((seed%11)/11-.5)*.19;
+   if(seed%4===1){
+    c.strokeStyle='#819b6094';c.lineWidth=Math.max(.75,u*.012);c.lineCap='round';
+    c.beginPath();c.moveTo(fx-u*.035,fy-u*.019);c.quadraticCurveTo(fx-u*.012,fy-u*.022,fx,fy);
+    c.quadraticCurveTo(fx+u*.003,fy-u*.037,fx+u*.020,fy-u*.043);c.stroke();
+   }else if(seed%5===0){
+    c.fillStyle='#decb8b';c.beginPath();c.ellipse(fx,fy,u*.018,u*.009,0,0,2*Math.PI);c.fill();
+   }
+  }
+  if(showGrid){
+   c.strokeStyle=view.level===1?'#faf6ca91':'#f7efce58';c.lineWidth=Math.max(.8,Math.min(1.5,u*.014));c.beginPath();
+   for(let i=0;i<=n;i++)for(const [a,b] of [[point(i-.5,-.5),point(i-.5,end)],[point(-.5,i-.5),point(end,i-.5)]]){
+    c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);
+   }
+   c.stroke();
+  }
+  c.restore();c.strokeStyle='#d3dba0';c.lineWidth=u*.026;c.stroke(plate);
+  ctx.drawImage(terrain,0,0,w,h);
+ }
+ function drawFoundations(objects,level){
+  const floors=objects.filter(p=>parts[p.kind].layer==='floor');
+  const cells=new Set(floors.map(p=>p.x+','+p.z)),u=map.tw;
+  for(const p of floors){
+   const left=point(p.x-.5,p.z-.5),front=point(p.x-.5,p.z+.5),right=point(p.x+.5,p.z+.5);
+   const profiles=[[cells.has((p.x-1)+','+p.z),left,front,'#ac8966','#d6b58a'],[cells.has(p.x+','+(p.z+1)),front,right,'#775e50','#ab8f72']];
+   for(const [shared,a,b,base,trim] of profiles){
+    if(shared)continue;
+    const depth=u*(level===1?.119:.084);
+    ctx.fillStyle=base;ctx.fill(pathThrough([a,b,{x:b.x,y:b.y+depth},{x:a.x,y:a.y+depth}]));
+    ctx.strokeStyle=trim;ctx.lineWidth=Math.max(.65,u*.019);ctx.beginPath();
+    ctx.moveTo(a.x,a.y+depth*.35);ctx.lineTo(b.x,b.y+depth*.35);ctx.stroke();
+   }
+  }
  }
  function diamond(x,z,fill,stroke,width=1){
   ctx.beginPath();for(const [j,[a,b]]of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].entries()){
@@ -310,10 +433,17 @@ const Studio=(()=>{
  }
  function groundShadows(objects){
   ctx.save();
+  const sun=new Path2D(),u=map.tw;
   for(const p of objects){
    const layer=parts[p.kind].layer;
    if(!['object','edge','legacy'].includes(layer))continue;
    const a=anchor(p),base=point(a.x,a.z),s=map.tw;
+   if(layer==='edge'&&(!scenic()||['wall','structure'].includes(parts[p.kind].section))){
+    const dx=s*.24,dy=s*.084,half=s*.25,rise=(p.r%2?1:-1)*s*.125;
+    const quad=[{x:base.x-half,y:base.y-rise},{x:base.x+half,y:base.y+rise},
+     {x:base.x+half+dx,y:base.y+rise+dy},{x:base.x-half+dx,y:base.y-rise+dy}];
+    sun.addPath(pathThrough(rise<0?quad:quad.reverse()));
+   }
    ctx.save();ctx.translate(base.x+s*.034,base.y+s*.013);
    if(layer==='edge')ctx.rotate((p.r%2?1:-1)*Math.atan(.5));
    const long=layer==='edge'?.30:p.kind==='tree-apple'?.28:layer==='legacy'?.40:.22;
@@ -322,11 +452,34 @@ const Studio=(()=>{
    shade.addColorStop(0,'rgba(62,55,30,.28)');shade.addColorStop(.53,'rgba(70,63,38,.13)');shade.addColorStop(1,'rgba(80,72,39,0)');
    ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
   }
+  ctx.fillStyle='rgba(62,65,43,.19)';ctx.shadowColor='rgba(62,65,43,.12)';ctx.shadowBlur=u*.028;ctx.fill(sun);
   ctx.restore();
  }
- function openPosts(objects,level){
+ function buildingShadow(lot){
+  const columns=new Map(),u=map.tw;
+  for(const p of lot){
+   if(parts[p.kind].layer!=='floor')continue;
+   const key=p.x+','+p.z;
+   columns.set(key,Math.max(columns.get(key)||0,view.overview||window.TouchBuilder?.wholeHouse()?floorOf(p):1));
+  }
+  const shade=new Path2D();
+  for(const [key,height] of columns){
+   const [x,z]=key.split(',').map(Number),p=point(x,z,1),dx=.12+.19*height,dy=.06+.064*height;
+   shade.addPath(pathThrough([[-.5,0],[0,-.25],[dx,dy-.25],[dx+.5,dy],[dx,dy+.25],[0,.25]].map(([a,b])=>({x:p.x+a*u,y:p.y+b*u}))));
+  }
+  ctx.save();ctx.shadowColor='#5149294d';ctx.shadowBlur=u*.065;ctx.fillStyle='#4558344f';ctx.fill(shade);ctx.restore();
+ }
+ function supportingStorey(){
+  const lower=s.studio.pieces.filter(p=>floorOf(p)===view.level-1&&
+   (parts[p.kind].layer==='floor'||['wall','structure'].includes(parts[p.kind].section)&&shown(p)));
+  if(!lower.length)return;
+  // Lower the actual supporting room by one storey; translucent parts remain click-through.
+  drawingSupport=true;
+  for(const p of lower.sort((a,b)=>order(a)-order(b)))sprite(p,.60);
+  drawingSupport=false;
+ }
+ function openPosts(objects,level,lot){
   if((!view.overview&&!window.TouchBuilder?.wholeHouse())||level>=TowerArt.maxLevel)return [];
-  const lot=window.TouchBuilder?.visibleLot()||s.studio.pieces;
   const higher=new Set(lot.filter(p=>floorOf(p)===level+1&&parts[p.kind].layer==='floor').map(p=>p.x+','+p.z));
   const ends=new Set();
   const corners=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
@@ -354,18 +507,28 @@ const Studio=(()=>{
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const base=Math.min(w*.91/n,h*1.38/n);
+  const base=tileWidth(w,h);
+  if(previousBase&&previousBase!==base&&!view.overview){
+   view.panX*=base/previousBase;view.panY*=base/previousBase;
+  }
+  previousBase=base;
   const showcase=scenic()&&s.studio.pieces.length>0;
-  map=showcase?sceneMap(w,h):view.overview?TowerArt.overviewMap(w,h,s.studio.pieces,anchor,n):{w,h,tw:base*view.zoom,cx:w/2+view.panX,cy:h*.57+view.panY};
+  const turn=view.overview&&!showcase?view.orbit:0;
+  const world=window.TouchBuilder?.visibleLot()||s.studio.pieces;
+  // Draw rotated copies; editing and undo always refer to the original UID and coordinates.
+  const lot=turn?world.map(p=>({...p,...orient(p.x,p.z,turn),r:((p.r||0)+turn)%4})):world;
+  map=showcase?sceneMap(w,h):view.overview?TowerArt.overviewMap(w,h,lot,anchor,n):{w,h,tw:base*view.zoom,cx:w/2+view.panX+(n-1-2*startCenter)*base*view.zoom/2,cy:h*.57+view.panY};
   drawn=[];const selected=byUid(view.selected);
   renderLevel=view.level;
   if(showcase)castExhibitShadow(w,h,dpr);
+  else{
+   groundPlate(w,h,dpr);
+   if(view.level===1||view.overview)buildingShadow(lot);
+  }
   if(!view.tour&&!view.overview){
-   const support=new Set(s.studio.pieces.filter(p=>floorOf(p)===view.level-1&&parts[p.kind].layer==='floor').map(p=>p.x+','+p.z));
-   for(let x=0;x<n;x++)for(let z=0;z<n;z++){
-    if(view.level===1)diamond(x,z,(x+z)%2?'#f3ebbd28':'#bacc8e29','#f6f2c791',.8);
-    else if(support.has(x+','+z))diamond(x,z,'#fff0caa8','#466847',1.2);
-    else diamond(x,z,'#9baaa413','#f7efce63',.5);
+   if(view.level>1)supportingStorey();
+   if(view.level>1)for(const p of s.studio.pieces){
+    if(floorOf(p)===view.level-1&&parts[p.kind].layer==='floor')diamond(p.x,p.z,'#fff0caa8','#466847',1.2);
    }
    if(selected&&view.mode==='inspect')diamond(selected.x,selected.z,'#a9eabc70','#2f7759',2);
    if(view.mode!=='inspect')diamond(view.cursor.x,view.cursor.z,'#f7ecac89','#297455',2);
@@ -391,14 +554,15 @@ const Studio=(()=>{
     ctx=layer.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);lowerHits=drawn.length;
    }
    renderLevel=current;
-   const objects=(window.TouchBuilder?.visibleLot()||s.studio.pieces).filter(o=>floorOf(o)===current&&shown(o)&&!(view.mode==='move'&&o.uid===view.selected));
+   const objects=lot.filter(o=>floorOf(o)===current&&shown(o)&&!(view.mode==='move'&&o.uid===view.selected));
+   drawFoundations(objects,current);
    const list=objects.map(p=>({p,d:order(p)}));
-   for(const post of openPosts(objects,current))list.push({post,d:post.z-post.x});
+   for(const post of openPosts(objects,current,lot))list.push({post,d:post.z-post.x});
    if(proposed)list.push({p:proposed,d:order(proposed)+.001,ghost:true});
    if(view.tour)list.push({bird:true,d:view.bird[1]-view.bird[0]+.38});
    if(current===1&&window.GardenLife){
     const gardenParts=s.studio.pieces.filter(p=>floorOf(p)===1);
-    const actors=window.GardenLife.actors({point,tw:map.tw,n,pieces:gardenParts,frame,level:current,overview:view.overview&&!showcase});
+    const actors=window.GardenLife.actors({point:worldPoint,orient,orbit:turn,tw:map.tw,n,pieces:gardenParts,frame,level:current,overview:view.overview&&!showcase});
     for(const actor of actors||[])list.push({actor,d:actor.depth});
    }
    list.sort((a,b)=>a.d-b.d);
@@ -446,7 +610,7 @@ const Studio=(()=>{
  }
  function switchTour(){
   if(view.overview){view.overview=false;s.studio.overview=false;save()}
-  view.tour=!view.tour;view.walk=null;view.zoom=1;view.panX=view.panY=0;view.mode='inspect';view.selected=null;view.bubble='';
+  view.tour=!view.tour;view.walk=null;centerHome();view.mode='inspect';view.selected=null;view.bubble='';
   document.body.classList.toggle('touring',view.tour);speech('');render(view.tour?'':'다시 꾸며 보자.');canvas.focus({preventScroll:true});
   if(view.tour)requestAnimationFrame(frameTour);
  }
@@ -456,9 +620,9 @@ const Studio=(()=>{
   const door=occupants.find(p=>['wall-door','legacy-house','garden-bench'].includes(p.kind))||occupants[0];
   view.bird=[Math.max(0,Math.min(n-1,door.x-.68)),Math.max(0,Math.min(n-1,door.z+1.03))];
   const centers=[...occupants.map(anchor),{x:view.bird[0],z:view.bird[1]}];
-  const ux=centers.map(a=>(a.x+a.z-(n-1))/2),uy=centers.map(a=>(a.z-a.x)/4);
+  const ux=centers.map(a=>(a.x+a.z-2*startCenter)/2),uy=centers.map(a=>(a.z-a.x)/4);
   const l=Math.min(...ux)-.85,r=Math.max(...ux)+.85,t=Math.min(...uy)-1.38,b=Math.max(...uy)+.5;
-  const w=canvas.clientWidth,h=canvas.clientHeight,base=Math.min(w*.91/n,h*1.38/n);
+  const w=canvas.clientWidth,h=canvas.clientHeight,base=tileWidth(w,h);
   const scale=Math.min(w*.84/(r-l),h*.77/(b-t),base*(w<600?2.6:1.85));
   view.zoom=scale/base;view.panX=-(l+r)*scale/2;view.panY=-(t+b)*scale/2-h*.028;frame();
  }
@@ -552,7 +716,11 @@ const Studio=(()=>{
   const cell=cellAt(px,py),piece=fromKey?null:hit(px,py);
   if(view.overview){
    if(scenic()&&exhibitStop==='garden'&&window.GardenLife?.tap(cell,piece))return;
-   if(piece){setFloor(floorOf(piece));inspect(piece.uid)}
+   if(piece){
+    const original=byUid(piece.uid);
+    setFloor(floorOf(original));centerOn(original.x,original.z);
+    view.cursor={x:original.x,z:original.z};inspect(original.uid);
+   }
    return;
   }
   if(view.tour){
@@ -589,7 +757,7 @@ const Studio=(()=>{
  function choose(k,color=null,notice=''){
   const item=parts[k];if(!item||item.section==='legacy')return;
   view.overview=false;s.studio.overview=false;
-  if(view.level>1&&groundOnly(item)){view.level=s.studio.level=1;view.zoom=1;view.panX=view.panY=0}
+  if(view.level>1&&groundOnly(item)){view.level=s.studio.level=1;centerHome()}
   view.mode='add';view.active=k;view.plan=null;view.color=TowerArt.validColor(color);view.turn=0;view.selected=null;
   const inside=['inside','kitchen','bath','bedroom','play','decor','interior'].includes(item.section);
   const underRoof=inside&&view.roofs&&s.studio.pieces.some(p=>floorOf(p)===view.level&&parts[p.kind].layer==='roof');
@@ -630,21 +798,21 @@ const Studio=(()=>{
   if(window.TouchBuilder?.locksFloor())return;
   if(view.tour)switchTour();
   if(view.overview)view.roofs=view.editRoofs??true;
-  view.overview=false;s.studio.overview=false;view.level=s.studio.level=level;
+  view.overview=false;view.orbit=0;editCamera=null;s.studio.overview=false;view.level=s.studio.level=level;
   view.plan=null;view.walk=null;view.bubble='';
   if(view.mode!=='move'){
    view.selected=null;view.mode='add';view.active||='floor-oak';
    if(view.mode==='add'&&view.active&&groundOnly(parts[view.active])&&level>1){view.active='floor-oak';view.color=null}
   }
-  view.zoom=1;view.panX=view.panY=0;
+  centerHome();
   if(level>1&&canvas){
    const supports=s.studio.pieces.filter(p=>parts[p.kind].layer==='floor'&&floorOf(p)===level-1);
    if(supports.length){
     const hull=supports.map(p=>[p.x+p.z,p.z-p.x]),sum=hull.map(v=>v[0]),diff=hull.map(v=>v[1]);
     const low=Math.min(...sum),high=Math.max(...sum),back=Math.min(...diff),front=Math.max(...diff);
-    const w=canvas.clientWidth,h=canvas.clientHeight,base=Math.min(w*.91/n,h*1.38/n);
+    const w=canvas.clientWidth,h=canvas.clientHeight,base=tileWidth(w,h);
     view.zoom=Math.max(1,Math.min(w<580?2.4:1.6,w*.80/((high-low+3)*base/2),h*.70/((front-back+7)*base/4)));
-    view.panX=-((low+high)/2-(n-1))*base*view.zoom/2;view.panY=-(front+back)*base*view.zoom/8;clampPan();
+    view.panX=-((low+high)/2-2*startCenter)*base*view.zoom/2;view.panY=-(front+back)*base*view.zoom/8;clampPan();
    }
   }
   save();
@@ -654,17 +822,28 @@ const Studio=(()=>{
  function toggleOverview(){
   exhibitStop='house';resetExhibitCamera();
   if(view.tour)switchTour();
-  if(view.overview)view.roofs=view.editRoofs??true;else{view.editRoofs=view.roofs;view.roofs=true}
-  view.overview=!view.overview;s.studio.overview=view.overview;view.plan=null;
-  view.selected=null;view.mode='inspect';view.zoom=1;view.panX=view.panY=0;
+  if(view.overview){
+   view.overview=false;view.orbit=0;view.roofs=view.editRoofs??true;
+   if(editCamera){
+    Object.assign(view,{zoom:editCamera.zoom,selected:editCamera.selected,mode:editCamera.mode,cursor:editCamera.cursor});
+    centerOn(editCamera.x,editCamera.z);editCamera=null;
+   }else{view.selected=null;view.mode='inspect';centerHome()}
+  }else{
+   const u=tileWidth(canvas.clientWidth,canvas.clientHeight)*view.zoom;
+   editCamera={x:startCenter+(-view.panX+2*view.panY)/u,z:startCenter+(-view.panX-2*view.panY)/u,
+    zoom:view.zoom,selected:view.selected,mode:view.mode,cursor:{...view.cursor}};
+   view.editRoofs=view.roofs;view.roofs=true;view.overview=true;view.orbit=0;
+   view.selected=null;view.mode='inspect';
+  }
+  s.studio.overview=view.overview;view.plan=null;
   save();feedback(view.overview?'집을 누르면 그 층을 열어 볼 수 있어.':view.level+'층을 열었어.');
  }
  function focusGarden(x,z,span=5){
   if(view.level!==1||view.overview||view.tour)setFloor(1);
   if(!canvas||!Number.isFinite(x)||!Number.isFinite(z))return;
-  const w=canvas.clientWidth,h=canvas.clientHeight,base=Math.min(w*.91/n,h*1.38/n);
-  view.zoom=Math.max(1,Math.min(3.2,n/Math.max(2,span)));
-  view.panX=-(x+z-(n-1))*base*view.zoom/2;view.panY=-(z-x)*base*view.zoom/4;
+  const w=canvas.clientWidth,h=canvas.clientHeight,base=tileWidth(w,h);
+  view.zoom=Math.max(.6,Math.min(3.2,Math.min(w*.86,h*1.35)/(base*Math.max(2,span))));
+  centerOn(x,z);
   clampPan();renderTools();frame();
  }
  function zoom(by,focus=undefined){
@@ -675,9 +854,59 @@ const Studio=(()=>{
   view.panY=(map.h*.57+view.panY-cy)*ratio+cy-map.h*.57;
   clampPan();renderTools();frame();
  }
- function clampPan(){const excess=Math.max(0,view.zoom-1);view.panX=Math.max(-map.w*.49*excess,Math.min(map.w*.49*excess,view.panX));view.panY=Math.max(-map.h*.48*excess,Math.min(map.h*.48*excess,view.panY))}
  function widget(id,label,action,disabled=false){
   const b=button(label,'studio-tool',action);b.id=id;b.disabled=disabled;return b;
+ }
+ function openPlotMap(){
+  const dialog=document.createElement('dialog');dialog.className='plot-map';dialog.setAttribute('aria-labelledby','plot-map-title');
+  dialog.innerHTML='<h2 id="plot-map-title">집터 지도</h2><p id="plot-map-tip">가고 싶은 곳을 톡 눌러 봐.</p><canvas id="plot-map-surface" width="720" height="420" tabindex="0" aria-label="집터 지도. 화살표로 이동하고 엔터로 선택" aria-describedby="plot-map-tip"></canvas><div class="plot-map-key"><span>내 집</span><span>정원 물건</span><span>보고 있는 곳</span></div><div class="plot-map-actions"></div>';
+  const field=dialog.querySelector('canvas'),c=field.getContext('2d'),width=field.width,height=field.height;
+  const scale=(width-56)/n,px=(x,z)=>width/2+(x+z-(n-1))*scale/2,py=(x,z)=>height/2+(z-x)*scale/4;
+  const rows=new Map();
+  for(const p of s.studio.pieces){
+   const k=p.x+','+p.z,row=rows.get(k)||{x:p.x,z:p.z,floors:0};
+   if(['floor','legacy'].includes(parts[p.kind].layer))row.floors=Math.max(row.floors,floorOf(p));
+   rows.set(k,row);
+  }
+  const mid=cellAt(map.w/2,map.h*.57)||homeCell();
+  let chosen={x:Math.round(mid.x),z:Math.round(mid.z)};
+  function tile(x,z,side,fill){
+   const a=px(x,z),b=py(x,z);
+   c.fillStyle=fill;c.fill(pathThrough([{x:a-side/2,y:b},{x:a,y:b-side/4},{x:a+side/2,y:b},{x:a,y:b+side/4}]));
+  }
+  function paint(){
+   c.clearRect(0,0,width,height);
+   c.save();c.translate(0,8);tile((n-1)/2,(n-1)/2,scale*n,'#967b59');c.restore();
+   for(let x=0;x<n;x++)for(let z=0;z<n;z++){
+    const bands=(Math.floor(x/4)+Math.floor(z/4))%2;
+    tile(x,z,scale+.8,bands?'#b1c985':'#a2be7d');
+   }
+   for(const p of [...rows.values()].sort((a,b)=>(a.z-a.x)-(b.z-b.x))){
+    if(p.floors){tile(p.x,p.z,scale,'#936b49');c.save();c.translate(0,-Math.min(12,2+p.floors));tile(p.x,p.z,scale,'#cd8358');c.restore()}
+    else tile(p.x,p.z,scale*.82,'#487966');
+   }
+   const x=px(chosen.x,chosen.z),y=py(chosen.x,chosen.z);
+   c.beginPath();c.arc(x,y,15,0,2*Math.PI);c.lineWidth=9;c.strokeStyle='#fff9df';c.stroke();c.lineWidth=4.5;c.strokeStyle='#374e64';c.stroke();
+  }
+  function go(x,z){
+   centerOn(x,z);clampPan();
+   if(!window.TouchBuilder?.editing())view.cursor={x:Math.round(x),z:Math.round(z)};
+   dialog.close();renderTools();frame();
+  }
+  field.onclick=e=>{
+   const r=field.getBoundingClientRect(),dx=(e.clientX-r.left)*width/r.width-width/2,dy=(e.clientY-r.top)*height/r.height-height/2;
+   const x=Math.round((n-1)/2+(dx-2*dy)/scale),z=Math.round((n-1)/2+(dx+2*dy)/scale);
+   if(x>=0&&x<n&&z>=0&&z<n)go(x,z);
+  };
+  field.onkeydown=e=>{
+   const d={ArrowUp:[1,-1],ArrowDown:[-1,1],ArrowLeft:[-1,-1],ArrowRight:[1,1]}[e.key];
+   if(d){e.preventDefault();chosen={x:Math.max(0,Math.min(n-1,chosen.x+d[0])),z:Math.max(0,Math.min(n-1,chosen.z+d[1]))};paint()}
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();go(chosen.x,chosen.z)}
+  };
+  const bar=dialog.querySelector('.plot-map-actions');
+  bar.append(widget('map-home','내 집으로',()=>{const p=homeCell();go(p.x,p.z)}),widget('map-close','닫기',()=>dialog.close()));
+  dialog.addEventListener('close',()=>{dialog.remove();byId('plot-map-open')?.focus({preventScroll:true})},{once:true});
+  document.body.append(dialog);paint();dialog.showModal();
  }
  function renderTools(){
   const tools=byId('board-tools');tools.replaceChildren();
@@ -707,6 +936,15 @@ const Studio=(()=>{
   if((view.tour||view.overview)&&s.studio.pieces.length){
    tools.append(widget('postcard-open','집 사진 찍기',()=>HousePostcard.open(draw,cache)));
   }
+  if(view.overview&&!scenic()&&s.studio.pieces.length){
+   const rotate=widget('orbit-view','↻ 집 돌려 보기',()=>{
+    view.orbit=(view.orbit+1)%4;
+    const sides=['처음 보던 쪽','오른쪽','뒤쪽','왼쪽'];
+    byId('feedback').textContent=sides[view.orbit]+'에서 본 집이야.';
+    frame();
+   });
+   rotate.setAttribute('aria-label','집을 90도 돌려 보기');tools.prepend(rotate);
+  }
   if(built.size||parts[view.active]?.layer==='roof'){
    const roofs=widget('roof-toggle',view.roofs?'지붕 숨기기':'지붕 보기',()=>{view.roofs=!view.roofs;renderTools();frame()});
    roofs.setAttribute('aria-pressed',String(!view.roofs));tools.append(roofs);
@@ -717,9 +955,10 @@ const Studio=(()=>{
   }
   if(!view.tour&&!view.overview){
    const minus=widget('zoom-out','−',()=>zoom(-.6),view.zoom<=1),plus=widget('zoom-in','＋',()=>zoom(.6),view.zoom>=3.2);minus.ariaLabel='축소';plus.ariaLabel='확대';
+   const atlas=widget('plot-map-open','집터 지도',openPlotMap);atlas.setAttribute('aria-haspopup','dialog');tools.prepend(atlas);
    if(view.zoom>1||built.size)tools.append(minus);
    tools.append(plus);
-   if(view.zoom>1||built.size)tools.append(widget('fit-view','전체',()=>{view.zoom=1;view.panX=view.panY=0;renderTools();frame()},view.zoom===1));
+   if(view.zoom>1||built.size)tools.append(widget('fit-view','기본 크기',()=>zoom(1-view.zoom),view.zoom===1));
    if(s.studio.history.length)tools.append(widget('undo-edit','↶ 되돌리기',undo));
   }
   byId('visit').textContent=view.tour?'꾸미기로 돌아가기':'꼬꼬와 놀기';
@@ -728,6 +967,7 @@ const Studio=(()=>{
  function setup(){
   if(uiReady)return;uiReady=true;canvas=byId('lot-canvas');ctx=canvas.getContext('2d');
   view.level=floorOf(s.studio);view.overview=s.studio.overview===true;
+  if(!view.overview&&s.studio.pieces.length){const home=homeCell();centerOn(home.x,home.z);view.cursor={x:home.x,z:home.z}}
   if(EstateExhibit.enabled){
    const dock=document.createElement('div');dock.id='exhibit-controls';dock.hidden=true;byId('lesson').append(dock);
    const name=document.createElement('h2');name.id='exhibit-scene-name';name.textContent='별시계 정원 저택';byId('scene').append(name);
@@ -735,13 +975,13 @@ const Studio=(()=>{
   const floors=document.createElement('nav');floors.id='floor-tools';floors.setAttribute('aria-label','집의 층');byId('scene').append(floors);
   const speechBox=document.createElement('span');speechBox.id='bird-speech';speechBox.setAttribute('role','status');speechBox.hidden=true;byId('studio-board').append(speechBox);
   if(window.TouchBuilder){
-   window.TouchBuilder.attach({canvas,view,parts,n,cellAt,hit,at,shown,order,point,blocked,floorDependency,groundOnly,commit,inspect,feedback,frame,draw,clampPan,zoom,tap,turn,byUid,icon,renderTools});
+   window.TouchBuilder.attach({canvas,view,parts,n,cellAt,hit,at,shown,order,point,blocked,floorDependency,groundOnly,commit,inspect,feedback,frame,draw,centerOn,clampPan,zoom,tap,turn,byUid,icon,renderTools});
   }else{
   let drag=null;
   const pos=e=>{const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}};
   canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;if(map.w!==canvas.clientWidth||map.h!==canvas.clientHeight)draw();const a=pos(e);drag={...a,px:view.panX,py:view.panY,moved:false};canvas.setPointerCapture(e.pointerId)});
   canvas.addEventListener('pointermove',e=>{const a=pos(e);
-   if(drag&&view.zoom>1&&!view.tour&&(drag.moved||Math.hypot(a.x-drag.x,a.y-drag.y)>7)){
+   if(drag&&!view.overview&&!view.tour&&(drag.moved||Math.hypot(a.x-drag.x,a.y-drag.y)>7)){
     drag.moved=true;view.panX=drag.px+a.x-drag.x;view.panY=drag.py+a.y-drag.y;clampPan();frame();
    }else if(!drag&&!view.tour&&e.pointerType==='mouse'){const c=cellAt(a.x,a.y);if(c){view.cursor=c;frame()}}
   });
@@ -879,7 +1119,7 @@ const Studio=(()=>{
   setup();byId('inventory').innerHTML=materialCounts(s.stock);byId('scene-state').textContent=s.studio.pieces.length+'개 놓음';
   renderTools();frame();
  }
- function resetUI(){window.TouchBuilder?.reset();Object.assign(view,{category:'first',active:'floor-oak',mode:'add',plan:null,turn:0,selected:null,roofs:true,frontOpen:false,zoom:1,panX:0,panY:0,tour:false,bubble:'',walk:null,level:1,color:null,overview:false});document.body.classList.remove('touring');speech('')}
- return {materials,starter,parts,make,migrate,panel,renderBoard,resetUI,icon,point,view,size:n,
+ function resetUI(){window.TouchBuilder?.reset();editCamera=null;Object.assign(view,{category:'first',active:'floor-oak',mode:'add',plan:null,turn:0,selected:null,roofs:true,frontOpen:false,zoom:1,panX:0,panY:0,cursor:{x:5,z:5},tour:false,bubble:'',walk:null,level:1,color:null,overview:false,orbit:0});document.body.classList.remove('touring');speech('')}
+ return {materials,starter,parts,make,migrate,panel,renderBoard,resetUI,icon,point:worldPoint,cameraCell,view,size:n,
   setFloor,toggleOverview,choose,setColor,previewIcon,paintTarget,placeGardenGroup,frame,focusGarden};
 })();

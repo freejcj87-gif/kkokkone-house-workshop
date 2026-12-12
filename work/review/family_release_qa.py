@@ -30,7 +30,7 @@ def run(browser, url, engine):
     page.locator('#to-gather').tap()
     page.locator('[data-subject="0"]').tap()
     def current():
-        return page.evaluate("LEARNING[s.shownBand[s.subject]][s.subject][s.next[s.subject]]")
+        return page.evaluate("currentLesson()")
     def pick(value):
         next(b for b in page.locator('[data-choice]').all() if b.get_attribute('data-choice')==value).tap()
     question = current()
@@ -38,9 +38,13 @@ def run(browser, url, engine):
     pick(wrong)
     page.reload()
     page.locator('#resume-game').tap()
-    assert current()['id']==question['id'] and page.locator('.choice:disabled').count()==1
-    pick(question['answer'])
+    assert current()['id']==question['id'] and not page.locator('.choice:enabled').count()
+    assert not page.locator('[data-reward]').count() and page.locator('#answer-explained').is_visible()
+    page.locator('#practice-next').tap()
+    assert current()['id']!=question['id']
+    pick(current()['answer'])
     page.locator('[data-reward="wood"]').tap()
+    assert page.evaluate('s.bag.wood')==1
     page.locator('#next-question').tap()
     page.locator('[data-subject="1"]').tap()
     pick(current()['answer'])
@@ -51,8 +55,8 @@ def run(browser, url, engine):
     page.locator('#settings-open').tap()
     page.locator('#parent-study-link').tap()
     assert page.locator('#pr-heading').is_visible()
-    assert page.locator('#pr-total').inner_text()=='2문제'
-    assert page.locator('#pr-first').inner_text()=='50%'
+    assert page.locator('#pr-total').inner_text()=='3문제'
+    assert page.locator('#pr-first').inner_text()=='67%'
     assert page.locator('#pr-open-count').inner_text()=='1개'
     on_screen(page)
     page.locator('.pr-review-start').tap()
@@ -63,7 +67,7 @@ def run(browser, url, engine):
     expect(page.locator('#pr-review')).to_have_count(0)
     page.locator('#pr-status-done').tap()
     assert page.locator('.pr-notecard').count()==1
-    assert page.locator('#pr-total').inner_text()=='2문제' and page.locator('#pr-first').inner_text()=='50%'
+    assert page.locator('#pr-total').inner_text()=='3문제' and page.locator('#pr-first').inner_text()=='67%'
     page.locator('.pr-return').tap()
     if page.locator('#resume-game').is_visible():
         page.locator('#resume-game').tap()

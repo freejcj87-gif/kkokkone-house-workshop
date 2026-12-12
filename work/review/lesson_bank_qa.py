@@ -57,10 +57,16 @@ PLAY_BANK = """band => {
         if(!document.querySelector('[data-choice="'+wrong.dataset.choice+'"]').disabled || !document.querySelector('#feedback').textContent)throw new Error('hint');
       }
       const count=s.balance.stamps[j],before=s.bag.wood;
-      press('[data-choice="'+q.answer+'"]');
+      let solved=q;
+      if(n===5 && j===0){
+        if(document.querySelector('.choice:enabled')||s.pending)throw new Error('retry granted');
+        press('#practice-next');solved=currentLesson();
+        if(solved.id===q.id)throw new Error('same check');
+      }
+      press('[data-choice="'+solved.answer+'"]');
       if(!s.pending || s.pendingSubject!==j)throw new Error('lost correct answer');
       press('[data-reward="wood"]');
-      if(s.bag.wood!==before+2 || s.balance.stamps[j]!==count+1 || s.pending)throw new Error('reward');
+      if(s.bag.wood!==before+(solved===q?2:1) || s.balance.stamps[j]!==count+1 || s.pending)throw new Error('reward');
       press('#next-question');
     }
     if(s.next[j]!==first || played.size!==bank.length || Math.max(...newPositions)-Math.min(...newPositions)>1)throw new Error('cycle or choice balance '+newPositions);
@@ -121,14 +127,17 @@ def upgrade(browser, file, old):
         resume(page)
         page.locator('[data-subject="1"]').click()
         assert page.locator('[data-choice="의자 위"]').is_disabled()
-        assert page.locator(".reading-passage").inner_text()=="The rabbit is under the bench."
-        page.locator('[data-choice="의자 아래"]').click()
+        assert page.locator(".reading-passage[lang=en]").inner_text()=="The rabbit is under the bench."
+        assert page.locator('[data-choice="의자 아래"]').is_disabled()
+        page.locator('#practice-next').click()
+        assert page.evaluate("currentLesson().id!==LEARNING[9][1][0].id")
+        page.locator('[data-choice="'+page.evaluate('currentLesson().answer')+'"]').click()
         resume(page)
         page.locator('[data-reward="glass"]').click()
-        assert stored(page)["next"][1]==1 and stored(page)["bag"]["glass"]==4
+        assert stored(page)["next"][1]==1 and stored(page)["bag"]["glass"]==3
         page.locator("#return-home").click()
         home=stored(page)
-        assert home["stock"]["glass"]==previous["stock"]["glass"]+4
+        assert home["stock"]["glass"]==previous["stock"]["glass"]+3
         print("PASS pending reward, age change, subject switch, post-third cursor, reload and claim once",flush=True)
 
 with sync_playwright() as pw:

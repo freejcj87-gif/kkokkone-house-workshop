@@ -45,6 +45,8 @@ def play(b, width, height):
         out = {'width':width, 'height':height, 'initialButtons':p.evaluate(VISIBLE)}
         snapshot(p, width, 'home')
         p.locator('#estate-catalog-open').tap()
+        if not args.baseline:
+            p.locator('[data-shelf="build"]').tap()
         p.locator('[data-cab-group="fences"]').tap()
         p.get_by_role('searchbox').fill('소파')
         expect(p.locator('.cab-empty')).to_be_visible()
@@ -90,16 +92,19 @@ def play(b, width, height):
                 wrong = next(k for k in chosen if k != correct)
                 p.locator('[data-choice]').nth(chosen.index(wrong)).tap()
                 assert stored(p)['pending'] is False
-                p.get_by_role('button', name='힌트 보기').tap()
-                question['writtenHint'] = p.locator('#feedback').inner_text()
+                question['writtenHint'] = p.locator('#answer-explained').inner_text()
                 assert question['writtenHint']
+                assert not p.locator('.choice:enabled').count()
+                p.locator('#practice-next').tap()
+                chosen=p.locator('[data-choice]').evaluate_all('(bs)=>bs.map(b=>b.dataset.choice)')
+                correct=p.evaluate('currentLesson().answer')
             out['questions'].append(question)
             p.locator('[data-choice]').nth(chosen.index(correct)).tap()
             p.locator('[data-reward="leaf"]').tap()
             assert stored(p)['balance']['stamps'][j] == 1
             if j < 2:
                 p.locator('#next-question').tap()
-        assert stored(p)['bag']['leaf'] == 6 and not stored(p)['studio']['pieces']
+        assert stored(p)['bag']['leaf'] == 5 and not stored(p)['studio']['pieces']
         p.locator('#craft-home').tap()
         before = stored(p)
         assert before['balance']['tickets'] == 1

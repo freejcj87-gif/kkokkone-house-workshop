@@ -42,6 +42,10 @@ for cover,old in [('estate-wide','studio-dawn'),('estate-portrait','studio-dawn-
     if cover in estate_scenes:
         art[old]=estate_scenes.pop(cover)
 chapter_art=args.assets/'handbook'/'rooms.webp'
+for name in ('house','study','catalog','train','puppy','pond'):
+    path=args.assets/'atelier'/f'{name}.webp'
+    if path.is_file() or not args.draft:
+        art['action-'+name]=encode_image(path)
 if (args.assets/'manor/slate.webp').is_file() or not args.draft:
     art['manor-slate']=encode_image(args.assets/'manor/slate.webp')
 if chapter_art.is_file() or not args.draft:
@@ -77,14 +81,23 @@ template=(HERE/'chapter.html').read_text(encoding='utf-8')
 assert template.count('@@ASSETS@@')==1 and template.count('/*__GAME__*/')==1
 game=template.replace('@@ASSETS@@',compact(art))
 css=[]
-for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css'):
+for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css','atelier.css','land.css'):
     path=HERE/name
     if path.is_file() or not args.draft:
         css.append(path.read_text(encoding='utf-8'))
 game=game.replace('</style>','\n'+'\n'.join(css)+'\n</style>',1)
 bounds_file=args.assets/'handbook'/'bounds.json'
 bounds=json.loads(bounds_file.read_text(encoding='utf8')) if bounds_file.exists() or not args.draft else {}
+motion={}
+motion_dir=args.assets/'motion'
+manifest=motion_dir/'manifest.json'
+if manifest.exists() or not args.draft:
+    for actor,record in json.loads(manifest.read_text(encoding='utf-8-sig')).items():
+        path=(motion_dir/record['file']).resolve()
+        assert path.parent==motion_dir.resolve()
+        motion[actor]={**record,'src':encode_image(path)}
 scripts=['const ESTATE_SCENES=window.ESTATE_SCENES='+compact(estate_scenes)+';',
+         'const GARDEN_MOTION='+compact(motion)+';',
          'const HANDBOOK_BOUNDS='+compact(bounds)+';',
          'const ESTATE_PRINTS='+compact(print_art)+';',
          'const STUDIO_ART='+compact({'items':items})+';',

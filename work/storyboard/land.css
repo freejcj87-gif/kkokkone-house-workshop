@@ -1,0 +1,23 @@
+.plot-map {
+ box-sizing:border-box;
+ width:min(430px,calc(100vw - 26px));
+ max-height:calc(100dvh - 24px);
+ padding:clamp(16px,4vw,24px);
+ color:#304736;
+ border:2px solid #ab9979;
+ border-radius:22px;
+ background:#fffaeb;
+ box-shadow:0 15px 45px #263a3580;
+}
+.plot-map::backdrop {background:#1f362e96}
+.plot-map h2 {margin:0;font-size:1.48rem;line-height:1.4}
+.plot-map p {margin:3px 0 12px;font-size:1rem}
+#plot-map-surface {display:block;width:100%;height:auto;cursor:pointer;border-radius:14px;background:#eaf0d8;touch-action:manipulation}
+#plot-map-surface:focus-visible {outline:3px solid #51694b;outline-offset:2px}
+.plot-map-key,.plot-map-actions {display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.plot-map-key {margin:10px 0 16px;font-size:.84rem}
+.plot-map-key span::before {content:"";display:inline-block;width:10px;height:10px;margin-right:5px;background:#bf7850;border-radius:2px;vertical-align:baseline}
+.plot-map-key span:nth-child(2)::before {background:#487966}
+.plot-map-key span:nth-child(3)::before {box-sizing:border-box;background:#fff9df;border:2px solid #374e64;border-radius:50%}
+.plot-map-actions button {flex:1;min-height:46px;border:1px solid #b7ac8e;border-radius:12px;background:#faf5e3;color:#334837;font:inherit;font-weight:bold}
+.plot-map-actions #map-home {background:#42674e;color:white;border-color:#42674e}

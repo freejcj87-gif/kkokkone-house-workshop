@@ -31,7 +31,7 @@ window.TouchBuilder=(()=>{
   const cell={x:target.x,z:target.z};
   draft={type,back,target:cell,origin:{...cell},error:'',...extra};
   if(type==='house'&&v.overview)v.roofs=v.editRoofs??true;
-  if(type==='house'){v.level=1;v.overview=false;v.mode='inspect';v.zoom=1;v.panX=v.panY=0;v.selected=null}
+  if(type==='house'){v.level=1;v.overview=false;v.mode='inspect';v.zoom=1;board.centerOn(target.x,target.z);v.selected=null}
   if(type==='item'){v.mode='move';v.selected=extra.piece.uid}
   v.cursor={...cell};check();render();board.frame();
  }
@@ -46,7 +46,6 @@ window.TouchBuilder=(()=>{
  }
  function startPan(){
   enter('pan',board.view.cursor);
-  if(board.view.zoom===1)board.zoom(.8);
  }
  function addAt(cell){enter('add',cell,{kind:board.view.active,turn:board.view.turn,color:board.view.color})}
  function proposed(){
@@ -262,7 +261,7 @@ window.TouchBuilder=(()=>{
    }else target(cell);
    if(g.touch){board.draw();showLoupe(pos)}return;
   }
-  if(!v.tour&&!v.overview&&v.zoom>1)panFrom(g,pos);
+  if(!v.tour&&!v.overview)panFrom(g,pos);
  }
  function end(e,cancelled=false){
   if(!contacts.has(e.pointerId))return;

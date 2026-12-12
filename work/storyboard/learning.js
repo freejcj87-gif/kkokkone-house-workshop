@@ -400,3 +400,72 @@ function rememberLesson(s,band,subject,slot){
  if(!Array.isArray(s.lessonPlaces[band]))s.lessonPlaces[band]=[null,null,null];
  s.lessonPlaces[band][subject]=slot;
 }
+
+// Related problems share a reading or number skill. Keep durable slot IDs so a
+// changed play order cannot turn a saved confirmation into a different question.
+const checkBank=Object.fromEntries(Object.entries(LEARNING).map(([band,courses])=>[band,courses.map(course=>course.slice())]));
+function addChecks(band,j,questions){
+ for(const q of questions){q.id='check-'+band+'-'+j+'-'+checkBank[band][j].length;checkBank[band][j].push(q)}
+}
+addChecks(7,1,[
+ reading('무엇이 두 개일까?','two hats',['모자 두 개','신발 두 짝','컵 한 개'],'모자 두 개','hat은 머리에 써.','two hats는 모자 두 개야.',{passageLang:'en'}),
+ reading('누구를 부를까?','Hello, Dad!',['아빠','엄마','동생'],'아빠','Dad가 누구인지 떠올려 봐.','Dad는 아빠야.',{passageLang:'en'})
+]);
+addChecks(8,2,[
+ number('네모에는 곧은 변이 몇 개일까?',[3,4,5],4,'네모 둘레를 따라 손가락을 움직여 봐.','위, 아래, 양옆에 곧은 변이 하나씩 있어.',{icons:['🟦'],diagram:'파란 정사각형 하나'}),
+ number('세모가 두 개야. 두 세모의 꼭짓점은 모두 몇 개일까?',[3,6,8],6,'각 세모의 뾰족한 곳을 세어 봐.','각각 세 곳이니 3 더하기 3은 6이야.',{icons:['🔺','🔺'],diagram:'서로 떨어진 빨간 세모 두 개'}),
+ number('십 모형 두 묶음과 낱개 1개를 모으면?',[12,20,21],21,'십 모형 두 묶음은 20이야.','20에 1을 더하면 21이야.')
+]);
+addChecks(9,2,[
+ number('오후 2시 15분에 출발해 10분 뒤에 도착했어. 오후 2시 몇 분일까?',[5,20,25,35],25,'15분부터 10분을 더 세어 봐.','15분에서 10분 뒤는 25분이야.')
+]);
+addChecks(10,2,[
+ number('3시 50분에 책을 읽기 시작했어. 25분 뒤는 4시 몇 분일까?',[5,15,25,35],15,'4시까지 몇 분이 걸릴지 먼저 생각해 봐.','10분 뒤에 4시가 되고 15분이 남아.'),
+ number('5시 35분에 시작한 놀이가 45분 동안 이어졌어. 6시 몇 분에 끝날까?',[5,10,20,25],20,'6시까지 먼저 시간을 세어 봐.','25분 뒤면 6시이고, 20분이 더 남아.'),
+ number('한 줄마다 의자가 2개씩 늘어. 3개, 5개, 7개 다음 줄에는 몇 개일까?',[8,9,10,11],9,'마지막 줄의 7개에 두 개를 더해.','7에 2를 더하면 9야.'),
+ number('꽃이 4개, 8개, 12개씩 놓였어. 같은 규칙으로 놓으면 다섯째 줄은 몇 개일까?',[16,18,20,24],20,'한 줄이 늘 때마다 4개가 늘어나.','넷째 줄에는 16개, 다섯째 줄에는 20개야.')
+]);
+const checkGroups={
+ 6:[[],[],[[0,1,2,3,4,5,6,9],[7,8,0,2]]],
+ 7:[[[13,14,15]],[[14,15,16,17]],[[0,3,6,7,10],[1,4,8,11],[2,5,9,12,13,14,15]]],
+ 8:[
+  [[10,11,12,13,14],[4,6,15,17,23,31],[18,19,25,26,35],[0,1,2,3,5,7,8,9,16,21,22,24],[20,27,28,29,30,32,33,34]],
+  [[10,11,12,13,14,15,16],[0,1,2,5,7,17,22,30],[3,8,20,21,28,34,35],[4,6,9,18,19,23,24,25,26,27,29,31,32,33]],
+  [[0,3,31,35],[1,4,7,32,33],[2,12,20,26,27],[10,14,25],[5,11,13,18,19,21,30],[15,24,36,37],[16,17,8,10],[22,23,38],[9,28,29],[6,8,16,34]]
+ ],
+ 9:[
+  [[0,2,4,9,14],[1,6,8,13,15],[3,5,7,10,11,12]],
+  [[0,5,6,11,15],[1,4,12,13,14],[2,7,9],[3,8,10]],
+  [[0,1,3,8,10,12,14,15],[2,4,5,7,9,11],[6,13,16]]
+ ],
+ 10:[
+  [[0,2,4,6,8],[1,3,5,7,9]],[[0,2,4,7,9],[1,3,5,6,8]],
+  [[0,2,3,7],[1,5,6,9],[4,10,11],[8,12,13]]
+ ]
+};
+function checkCandidates(band,j,base){
+ const bank=LEARNING[band][j],groups=checkGroups[band][j];
+ const group=groups.find(slots=>slots.includes(base));
+ const slots=group||bank.map((_,index)=>index).filter(index=>bank[index].format===bank[base].format);
+ return slots.filter(index=>index!==base);
+}
+function nextCheck(band,j,practice){
+ const pool=checkCandidates(band,j,practice.base),next=nextLesson(band,j,practice.base);
+ // Prefer unused peers. Avoid the very next regular lesson if alternatives exist.
+ let choices=pool.filter(i=>i!==practice.check&&i!==next);
+ if(!choices.length)choices=pool.filter(i=>i!==practice.check);
+ if(!choices.length)choices=pool;
+ const oldest=Math.min(...choices.map(i=>practice.seen.indexOf(i)));
+ choices=choices.filter(i=>practice.seen.indexOf(i)===oldest);
+ const index=choices[Math.floor(Math.random()*choices.length)];
+ practice.seen=practice.seen.filter(i=>i!==index).concat(index);
+ practice.check=index;
+ // Save the displayed order. A tap in the same place is not an answer strategy.
+ practice.choices=bankChoicesShuffled(checkBank[band][j][index].choices);
+ practice.misses=[];practice.assisted=false;
+}
+function bankChoicesShuffled(options){
+ const order=options.slice();
+ for(let i=order.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[order[k],order[i]]=[order[i],order[k]]}
+ return order;
+}

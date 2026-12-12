@@ -1,0 +1,38 @@
+/* Keep the most familiar destinations recognizable at a glance. */
+#to-build{--button-art:var(--art-house)}
+#to-gather{--button-art:var(--art-study)}
+#estate-catalog-open{--button-art:var(--art-catalog)}
+#garden-tab-train{--button-art:var(--art-train)}
+#garden-tab-puppy{--button-art:var(--art-puppy)}
+#garden-tab-pond,#garden-open{--button-art:var(--art-pond)}
+:is(#to-build,#to-gather,#estate-catalog-open,#garden-open,.garden-tabs button)::before{
+ content:"";display:inline-block;flex:0 0 auto;width:30px;height:30px;
+ background:var(--button-art) center / contain no-repeat;
+}
+#garden-life-dialog .garden-tabs button{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px}
+.top-tabs #to-gather .arrow{display:none}
+.cab-groups{flex-basis:175px;gap:12px;padding:10px 8px;background:#f4efde}
+.cab-shelves,.cab-drawers{display:flex;flex-direction:column;gap:3px}
+.cab-groups .cab-shelves button{font-weight:800;justify-content:flex-start;font-size:16px;padding:6px 11px;color:#274b3d;background:#fffbf1;border:1px solid #d3ccb5}
+.cab-groups .cab-shelves button[aria-pressed=true]{color:#fff9e7;background:#285740;border-color:#285740;box-shadow:inset 4px 0 #efc779}
+.cab-drawers{border-top:1px solid #c9bfa5;padding-top:9px}
+.cab-drawers button[aria-pressed=true]{color:#263e30;background:#e0e8cb;box-shadow:inset 3px 0 #467454}
+.cab-drawers button[aria-pressed=true] small{color:#3e593f}
+.choices .choice:disabled{box-shadow:none;background:#f3f0e7;color:#5d6358}
+.choices .choice.explained-choice{position:relative;background:#edf4df;color:#284930;border:2px solid #517952;padding-top:19px;opacity:1}
+.explained-choice .answer-mark{position:absolute;top:2px;left:6px;font:750 11px/1.3 system-ui,sans-serif;color:#385e3f}
+#answer-explained{border-left:4px solid #799457;background:#f0f3df;font-weight:650}
+@media(max-width:720px){
+ .cabinet .cab-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:4px 8px;overflow:visible}
+ .cab-shelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .cab-groups .cab-shelves button{justify-content:center;min-width:0;font-size:14px;padding:3px;white-space:nowrap}
+ .cab-groups .cab-shelves button[aria-pressed=true]{box-shadow:inset 0 -3px #efc779}
+ .cab-drawers{flex-direction:row;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;border:0;padding:0;gap:2px}
+ .cab-drawers button{white-space:nowrap}
+ :is(#to-build,#to-gather,#estate-catalog-open,#garden-open)::before{width:24px;height:24px}
+}
+@media(max-width:440px){
+ .mast .top-tabs{gap:3px}
+ .mast .top-tabs button{padding-inline:5px;gap:3px}
+ .mast .top-tabs #to-build::before{display:none}
+}

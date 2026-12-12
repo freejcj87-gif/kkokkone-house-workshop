@@ -27,7 +27,7 @@ def enter_report(page):
     assert 'view=parent' in page.url
 
 def question(page):
-    return page.evaluate("()=>{const q=LEARNING[s.shownBand[s.subject]][s.subject][s.next[s.subject]];return {choices:q.choices,answer:q.answer,title:q.word,help:q.help,band:s.shownBand[s.subject]}}")
+    return page.evaluate("()=>{const q=currentLesson();return {id:q.id,choices:q.choices,answer:q.answer,title:q.word,help:q.help,band:s.shownBand[s.subject]}}")
 
 def pick(page,value):
     options=page.locator('[data-choice]').all()
@@ -63,7 +63,11 @@ def play(browser,site):
     enter_report(page);assert_stat(page,'#pr-total','1문제');assert_stat(page,'#pr-first','0%')
     assert_stat(page,'#pr-open-count','1개');assert '0개' in page.locator('.pr-stat-note').first.inner_text()
     assert page.locator('.pr-notecard h3').inner_text()==korean['title']
-    page.locator('.pr-return').click();pick(page,korean['answer']);reward_next(page)
+    page.locator('.pr-return').click()
+    assert not page.locator('.choice:enabled').count()
+    page.locator('#practice-next').click()
+    check=question(page);assert check['id']!=korean['id']
+    pick(page,check['answer']);reward_next(page)
     for subj in (1,2):
         page.locator(f'[data-subject="{subj}"]').click()
         pick(page,question(page)['answer']);reward_next(page)
@@ -72,12 +76,12 @@ def play(browser,site):
     pick(page,question(page)['answer']);reward_next(page)
     page.evaluate('Date.now=window.nativeNow')
     saved=game_save(page)
-    enter_report(page);assert_stat(page,'#pr-total','3문제');assert_stat(page,'#pr-first','67%');assert_stat(page,'#pr-open-count','1개')
+    enter_report(page);assert_stat(page,'#pr-total','4문제');assert_stat(page,'#pr-first','75%');assert_stat(page,'#pr-open-count','1개')
     assert '3개' in page.locator('.pr-stat-note').first.inner_text()
-    page.locator('#pr-range-all').click();assert_stat(page,'#pr-total','4문제');assert_stat(page,'#pr-first','75%')
+    page.locator('#pr-range-all').click();assert_stat(page,'#pr-total','5문제');assert_stat(page,'#pr-first','80%')
     page.locator('.pr-days summary').click();assert page.locator('.pr-day').count()==2
     page.locator('.pr-note-detail summary').click();note=page.locator('.pr-notecard').inner_text()
-    assert korean['help'] in note and '힌트 사용' in note and '다시 골라 정답' in note
+    assert korean['help'] in note and '힌트 사용' in note and '오답 뒤 정답과 풀이' in note
     assert incorrect in page.locator('.pr-wrong').inner_text()
     photo(page,'parent-phone')
     page.set_viewport_size({'width':1280,'height':900});photo(page,'parent-desktop')
@@ -94,10 +98,10 @@ def play(browser,site):
     page.locator('#pr-status-done').click();assert page.locator('.pr-notecard').count()==1
     page.locator('#pr-subject').select_option('1');assert page.locator('.pr-notecard').count()==0
     assert saved==game_save(page)
-    page.reload();assert_stat(page,'#pr-open-count','0개');assert_stat(page,'#pr-total','3문제')
+    page.reload();assert_stat(page,'#pr-open-count','0개');assert_stat(page,'#pr-total','4문제')
     page.goto(route(site,house='show'))
     page.locator('#to-gather').click();pick(page,question(page)['answer']);reward_next(page)
-    page.goto(route(site,view='parent'));assert_stat(page,'#pr-total','3문제')
+    page.goto(route(site,view='parent'));assert_stat(page,'#pr-total','4문제')
     assert saved==game_save(page) and not errors and not writes,(errors,writes)
     context.close()
     print('PASS parent page: actual mistakes, hints, completed vs first-attempt counts, 7-day/all and subject filters, mobile/desktop, review without reward, refresh, exhibit isolation, no network writes',flush=True)

@@ -81,6 +81,7 @@ const ParentReport=(()=>{
   if(entry.picks.some(([n])=>n===ix))return;
   const now=Date.now();entry.picks.push([ix,now]);
   if(k===q.answer){entry.done=now;s.studyRuns[s.subject]=null}
+  else{entry.explained=now;s.studyRuns[s.subject]=null}
   write('a:'+token,entry);
  }
  function entries(){
@@ -258,7 +259,7 @@ const ParentReport=(()=>{
   const details=el('details','pr-note-detail');details.append(el('summary','','보기와 풀이 기록'));
   const text=el('div');text.append(el('p','','보기 · '+n.q.choices.join(' / ')),el('p','','힌트 · '+n.q.hint),
    el('p','','풀이 · '+n.q.why),el('p','','마지막 오답 · '+formatTime.format(n.time)),
-   el('p','','이 풀이 · '+(n.a.done?'다시 골라 정답을 맞힘':'아직 진행 중')+' · '+(n.a.hinted?'힌트 사용':'힌트 버튼 사용 안 함')),
+   el('p','','이 풀이 · '+(n.a.done?'다시 골라 정답을 맞힘':n.a.explained?'오답 뒤 정답과 풀이를 확인':'아직 진행 중')+' · '+(n.a.hinted?'힌트 사용':'힌트 버튼 사용 안 함')),
    el('p','','선택한 기간에 오답이 있었던 풀이 '+n.times+'회'));
   if(n.resolved)text.append(el('p','','복습 확인 · '+formatTime.format(n.reviewed)));
   details.append(text);const b=control('다시 풀어 보기',()=>startReview(n),'pr-review-start');b.id='pr-review-'+n.q.id;

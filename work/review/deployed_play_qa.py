@@ -109,6 +109,7 @@ def play(browser, url):
         decode(first.locator("img"))
         assert first.locator("img").get_attribute("src").startswith("data:image/svg+xml")
         on_screen(page)
+        page.locator('[data-shelf="rooms"]').tap()
         page.locator('[data-cab-group="prints"]').tap()
         page.locator('[data-cab-item="print-starlight"]').tap()
         preview = page.locator(".cab-preview img")

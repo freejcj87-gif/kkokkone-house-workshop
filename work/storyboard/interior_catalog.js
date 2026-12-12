@@ -61,7 +61,7 @@
         const j=(i+1)%lo.length, [ux,uy]=this.coords(lo[j][0]-lo[i][0],lo[j][1]-lo[i][1]);
         const light=uy-ux;
         const vz=lo[j][2]-lo[i][2];
-        this.face([lo[i],lo[j],hi[j],hi[i]],tone(c, .90+.09*(light+vz*.48)/(Math.abs(ux)+Math.abs(uy)+Math.abs(vz)+.001)));
+        this.face([lo[i],lo[j],hi[j],hi[i]],tone(c, .86+.16*(light+vz*.48)/(Math.abs(ux)+Math.abs(uy)+Math.abs(vz)+.001)));
       }
       this.face(hi,c);
     }

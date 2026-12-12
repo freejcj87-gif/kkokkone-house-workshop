@@ -1,0 +1,186 @@
+{
+  "rail-engine": {
+    "file": "rail-engine.webp",
+    "directions": 48,
+    "columns": 16,
+    "poses": {
+      "idle": [
+        0,
+        1
+      ]
+    },
+    "cell": [
+      140,
+      136
+    ],
+    "anchor": [
+      70,
+      108
+    ],
+    "pixelsPerUnit": 128
+  },
+  "rail-carriage": {
+    "file": "rail-carriage.webp",
+    "directions": 48,
+    "columns": 16,
+    "poses": {
+      "idle": [
+        0,
+        1
+      ]
+    },
+    "cell": [
+      140,
+      136
+    ],
+    "anchor": [
+      70,
+      108
+    ],
+    "pixelsPerUnit": 128
+  },
+  "pet-dog-corgi": {
+    "file": "pet-dog-corgi.webp",
+    "directions": 16,
+    "columns": 16,
+    "poses": {
+      "idle": [
+        0,
+        1
+      ],
+      "walk": [
+        1,
+        8
+      ],
+      "feed": [
+        9,
+        6
+      ],
+      "paw": [
+        15,
+        6
+      ],
+      "pet": [
+        21,
+        6
+      ]
+    },
+    "cell": [
+      140,
+      136
+    ],
+    "anchor": [
+      70,
+      108
+    ],
+    "pixelsPerUnit": 128
+  },
+  "pet-dog-golden": {
+    "file": "pet-dog-golden.webp",
+    "directions": 16,
+    "columns": 16,
+    "poses": {
+      "idle": [
+        0,
+        1
+      ],
+      "walk": [
+        1,
+        8
+      ],
+      "feed": [
+        9,
+        6
+      ],
+      "paw": [
+        15,
+        6
+      ],
+      "pet": [
+        21,
+        6
+      ]
+    },
+    "cell": [
+      140,
+      136
+    ],
+    "anchor": [
+      70,
+      108
+    ],
+    "pixelsPerUnit": 128
+  },
+  "pet-dog-poodle": {
+    "file": "pet-dog-poodle.webp",
+    "directions": 16,
+    "columns": 16,
+    "poses": {
+      "idle": [
+        0,
+        1
+      ],
+      "walk": [
+        1,
+        8
+      ],
+      "feed": [
+        9,
+        6
+      ],
+      "paw": [
+        15,
+        6
+      ],
+      "pet": [
+        21,
+        6
+      ]
+    },
+    "cell": [
+      140,
+      136
+    ],
+    "anchor": [
+      70,
+      108
+    ],
+    "pixelsPerUnit": 128
+  },
+  "pet-dog-dalmatian": {
+    "file": "pet-dog-dalmatian.webp",
+    "directions": 16,
+    "columns": 16,
+    "poses": {
+      "idle": [
+        0,
+        1
+      ],
+      "walk": [
+        1,
+        8
+      ],
+      "feed": [
+        9,
+        6
+      ],
+      "paw": [
+        15,
+        6
+      ],
+      "pet": [
+        21,
+        6
+      ]
+    },
+    "cell": [
+      140,
+      136
+    ],
+    "anchor": [
+      70,
+      108
+    ],
+    "pixelsPerUnit": 128
+  }
+}
