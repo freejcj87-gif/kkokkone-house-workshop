@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 from geometry import rgb, unit, write_model
 from export_kit import basis, validate_glb
 from studio_shapes import floor, wall, roof_unit, furniture, garden, material
+import studio_light
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -126,12 +127,16 @@ def save_item(ident,label,group,parts):
     glb=OUT/(ident+'.glb');write_model(glb,parts);transparent_glass(glb);nodes=validate_glb(glb)
     p=np.concatenate([t[0] for m in parts for t in m.triangles]);views=[];png_view=None
     for yaw in ((0,) if group=='material' else (0,90,180,270)):
-        raw,origin=render(parts,yaw,architecture=group in ('floor','wall','roof'))
+        if ident in studio_light.STUDIO:
+            raw,origin=studio_light.render(ident,parts,yaw,VIEW,PPU*3,raster,fit_projection)
+        else:
+            raw,origin=render(parts,yaw,architecture=group in ('floor','wall','roof'))
         if yaw==0:
             img,anchor=trimmed(raw,origin,1);img.save(OUT/(ident+'.png'),optimize=True)
             png_view=dict(width=img.width,height=img.height,anchor=anchor,pixelsPerUnit=PPU*3)
-        img,anchor=trimmed(raw,origin,3);name=f'{ident}-r{yaw}.webp';img.save(OUT/name,'WEBP',quality=90,method=5,alpha_quality=98,exact=True)
-        views.append(dict(yaw=yaw,file=name,width=img.width,height=img.height,anchor=anchor,pixelsPerUnit=PPU))
+        divisor=2 if ident in studio_light.STUDIO else 3
+        img,anchor=trimmed(raw,origin,divisor);name=f'{ident}-r{yaw}.webp';img.save(OUT/name,'WEBP',quality=92 if divisor==2 else 90,method=5,alpha_quality=98,exact=True)
+        views.append(dict(yaw=yaw,file=name,width=img.width,height=img.height,anchor=anchor,pixelsPerUnit=PPU*3//divisor))
     edge=group=='wall' or ident in {'fence-picket','gate-wood','hedge-flower'}
     placement='edge' if edge else 'inventory' if group=='material' else 'cell'
     return dict(id=ident,label=label,category=group,footprint=[1,1],placement=placement,model=glb.name,png=ident+'.png',pngView=png_view,views=views,triangles=sum(len(m.triangles) for m in parts),nodes=nodes,worldMin=p.min(axis=0).round(4).tolist(),worldMax=p.max(axis=0).round(4).tolist())

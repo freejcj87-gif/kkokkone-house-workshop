@@ -20,9 +20,7 @@ const HousePostcard=(()=>{
   const c=photo.getContext('2d');
   c.fillStyle='#fff7e4';c.fillRect(0,0,photo.width,photo.height);
   c.save();c.beginPath();c.rect(margin,margin,w,h);c.clip();
-  const cover=Math.max(w/background.naturalWidth,h/background.naturalHeight);
-  const bw=background.naturalWidth*cover,bh=background.naturalHeight*cover;
-  c.drawImage(background,margin+(w-bw)/2,margin+(h-bh)/2,bw,bh);
+  c.drawImage(background,margin,margin,w,h);
   c.drawImage(board,margin,margin,w,h);c.restore();
   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('.');
   c.fillStyle='#24493b';c.font='bold '+line+'px system-ui,sans-serif';c.fillText(title,margin,margin+h+line*1.24,w);
@@ -38,7 +36,7 @@ const HousePostcard=(()=>{
   dialog.showModal();
   try{
    draw();
-   await Promise.all([back.decode(),...Array.from(images.values(),entry=>entry.ready?null:entry.image.decode())]);
+   await Promise.all(Array.from(images.values(),entry=>entry.ready?null:entry.image.decode()));
    if(token!==generation)return;
    draw();const date=paint(back,board,title);
    download.href=photo.toDataURL('image/png');download.download='꼬꼬네-집엽서-'+date+'.png';

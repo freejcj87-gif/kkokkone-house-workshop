@@ -1389,46 +1389,46 @@
         {
           "yaw": 0,
           "file": "claw-tub-r0.webp",
-          "width": 92,
-          "height": 89,
+          "width": 134,
+          "height": 131,
           "anchor": [
-            46.0,
-            70.0
+            67.0,
+            104.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "claw-tub-r90.webp",
-          "width": 92,
-          "height": 85,
+          "width": 134,
+          "height": 125,
           "anchor": [
-            46.0,
-            66.0
+            67.0,
+            98.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "claw-tub-r180.webp",
-          "width": 92,
-          "height": 72,
+          "width": 134,
+          "height": 105,
           "anchor": [
-            46.0,
-            53.0
+            67.0,
+            78.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "claw-tub-r270.webp",
-          "width": 92,
-          "height": 72,
+          "width": 134,
+          "height": 105,
           "anchor": [
-            46.0,
-            53.0
+            67.0,
+            78.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 904,
@@ -1461,11 +1461,11 @@
       "model": "shower.glb",
       "png": "shower.png",
       "pngView": {
-        "width": 294,
-        "height": 394,
+        "width": 298,
+        "height": 389,
         "anchor": [
-          147.0,
-          321.0
+          149.0,
+          318.0
         ],
         "pixelsPerUnit": 384
       },
@@ -1473,50 +1473,50 @@
         {
           "yaw": 0,
           "file": "shower-r0.webp",
-          "width": 104,
-          "height": 138,
+          "width": 156,
+          "height": 201,
           "anchor": [
-            52.0,
-            110.0
+            78.0,
+            162.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "shower-r90.webp",
-          "width": 104,
-          "height": 138,
+          "width": 156,
+          "height": 201,
           "anchor": [
-            52.0,
-            110.0
+            78.0,
+            162.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "shower-r180.webp",
-          "width": 104,
-          "height": 138,
+          "width": 156,
+          "height": 201,
           "anchor": [
-            52.0,
-            110.0
+            78.0,
+            162.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "shower-r270.webp",
-          "width": 104,
-          "height": 138,
+          "width": 156,
+          "height": 201,
           "anchor": [
-            52.0,
-            110.0
+            78.0,
+            162.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 324,
-      "nodes": 1,
+      "triangles": 1696,
+      "nodes": 2,
       "worldMin": [
         -0.29,
         0.0015,
@@ -1524,7 +1524,7 @@
       ],
       "worldMax": [
         0.29,
-        0.763,
+        0.7635,
         0.26
       ],
       "cost": {
@@ -1545,10 +1545,10 @@
       "model": "washstand.glb",
       "png": "washstand.png",
       "pngView": {
-        "width": 194,
+        "width": 192,
         "height": 258,
         "anchor": [
-          97.0,
+          96.0,
           229.0
         ],
         "pixelsPerUnit": 384
@@ -1557,59 +1557,59 @@
         {
           "yaw": 0,
           "file": "washstand-r0.webp",
-          "width": 70,
-          "height": 92,
+          "width": 102,
+          "height": 135,
           "anchor": [
-            35.0,
-            79.0
+            51.0,
+            117.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "washstand-r90.webp",
-          "width": 70,
-          "height": 85,
+          "width": 102,
+          "height": 129,
           "anchor": [
-            35.0,
-            72.0
+            51.0,
+            111.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "washstand-r180.webp",
-          "width": 70,
-          "height": 85,
+          "width": 102,
+          "height": 129,
           "anchor": [
-            35.0,
-            72.0
+            51.0,
+            111.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "washstand-r270.webp",
-          "width": 70,
-          "height": 92,
+          "width": 102,
+          "height": 135,
           "anchor": [
-            35.0,
-            79.0
+            51.0,
+            117.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 264,
+      "triangles": 1212,
       "nodes": 1,
       "worldMin": [
-        -0.28,
+        -0.276,
         0.0,
-        -0.22
+        -0.214
       ],
       "worldMax": [
-        0.28,
+        0.276,
         0.6225,
-        0.22
+        0.214
       ],
       "cost": {
         "stone": 1,
@@ -2060,46 +2060,46 @@
         {
           "yaw": 0,
           "file": "toilet-r0.webp",
-          "width": 73,
-          "height": 97,
+          "width": 107,
+          "height": 144,
           "anchor": [
-            41.0,
-            85.0
+            61.0,
+            127.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "toilet-r90.webp",
-          "width": 73,
-          "height": 82,
+          "width": 107,
+          "height": 121,
           "anchor": [
-            41.0,
-            70.0
+            61.0,
+            104.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "toilet-r180.webp",
-          "width": 73,
-          "height": 82,
+          "width": 107,
+          "height": 121,
           "anchor": [
-            31.0,
-            70.0
+            46.0,
+            104.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "toilet-r270.webp",
-          "width": 73,
-          "height": 97,
+          "width": 107,
+          "height": 144,
           "anchor": [
-            31.0,
-            85.0
+            46.0,
+            127.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 318,
@@ -3233,46 +3233,46 @@
         {
           "yaw": 0,
           "file": "desk-r0.webp",
-          "width": 115,
-          "height": 123,
+          "width": 170,
+          "height": 181,
           "anchor": [
-            57.0,
-            95.0
+            85.0,
+            141.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "desk-r90.webp",
-          "width": 115,
-          "height": 113,
+          "width": 170,
+          "height": 166,
           "anchor": [
-            57.0,
-            85.0
+            85.0,
+            126.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "desk-r180.webp",
-          "width": 115,
-          "height": 112,
+          "width": 170,
+          "height": 166,
           "anchor": [
-            57.0,
-            84.0
+            85.0,
+            126.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "desk-r270.webp",
-          "width": 115,
-          "height": 112,
+          "width": 170,
+          "height": 166,
           "anchor": [
-            57.0,
-            84.0
+            85.0,
+            126.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 342,
@@ -3472,10 +3472,10 @@
       "png": "grand-piano.png",
       "pngView": {
         "width": 317,
-        "height": 272,
+        "height": 323,
         "anchor": [
           157.0,
-          216.0
+          272.0
         ],
         "pixelsPerUnit": 384
       },
@@ -3483,58 +3483,58 @@
         {
           "yaw": 0,
           "file": "grand-piano-r0.webp",
-          "width": 112,
-          "height": 97,
+          "width": 165,
+          "height": 168,
           "anchor": [
-            55.0,
-            75.0
+            82.0,
+            139.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "grand-piano-r90.webp",
-          "width": 95,
-          "height": 101,
+          "width": 140,
+          "height": 154,
           "anchor": [
-            38.0,
-            80.0
+            57.0,
+            127.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "grand-piano-r180.webp",
-          "width": 112,
-          "height": 89,
+          "width": 165,
+          "height": 170,
           "anchor": [
-            56.0,
-            80.0
+            83.0,
+            160.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "grand-piano-r270.webp",
-          "width": 95,
-          "height": 105,
+          "width": 140,
+          "height": 196,
           "anchor": [
-            56.0,
-            83.0
+            83.0,
+            167.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 748,
+      "triangles": 1904,
       "nodes": 1,
       "worldMin": [
         -0.32,
-        0.005,
+        0.004,
         -0.351
       ],
       "worldMax": [
         0.32,
-        0.572,
+        0.7846,
         0.3005
       ],
       "cost": {
@@ -4238,49 +4238,49 @@
         {
           "yaw": 0,
           "file": "rocking-horse-r0.webp",
-          "width": 88,
-          "height": 83,
+          "width": 128,
+          "height": 121,
           "anchor": [
-            44.0,
-            65.0
+            64.0,
+            96.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "rocking-horse-r90.webp",
-          "width": 88,
-          "height": 96,
+          "width": 128,
+          "height": 141,
           "anchor": [
-            44.0,
-            78.0
+            64.0,
+            116.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "rocking-horse-r180.webp",
-          "width": 87,
-          "height": 96,
+          "width": 128,
+          "height": 141,
           "anchor": [
-            43.0,
-            78.0
+            64.0,
+            116.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "rocking-horse-r270.webp",
-          "width": 87,
-          "height": 83,
+          "width": 128,
+          "height": 121,
           "anchor": [
-            43.0,
-            65.0
+            64.0,
+            96.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 784,
+      "triangles": 1784,
       "nodes": 1,
       "worldMin": [
         -0.141,
@@ -4392,11 +4392,11 @@
       "model": "globe.glb",
       "png": "globe.png",
       "pngView": {
-        "width": 149,
-        "height": 276,
+        "width": 156,
+        "height": 275,
         "anchor": [
-          75.0,
-          246.0
+          78.0,
+          244.0
         ],
         "pixelsPerUnit": 384
       },
@@ -4404,59 +4404,59 @@
         {
           "yaw": 0,
           "file": "globe-r0.webp",
-          "width": 56,
-          "height": 98,
+          "width": 84,
+          "height": 144,
           "anchor": [
-            28.0,
-            85.0
+            42.0,
+            125.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "globe-r90.webp",
-          "width": 57,
-          "height": 95,
+          "width": 84,
+          "height": 140,
           "anchor": [
-            28.0,
-            82.0
+            42.0,
+            121.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "globe-r180.webp",
-          "width": 56,
-          "height": 95,
+          "width": 84,
+          "height": 140,
           "anchor": [
-            28.0,
-            82.0
+            42.0,
+            121.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "globe-r270.webp",
-          "width": 57,
-          "height": 98,
+          "width": 84,
+          "height": 144,
           "anchor": [
-            29.0,
-            85.0
+            42.0,
+            125.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 882,
+      "triangles": 3340,
       "nodes": 1,
       "worldMin": [
-        -0.2397,
+        -0.24,
         0.005,
-        -0.194
+        -0.2
       ],
       "worldMax": [
-        0.2397,
-        0.7057,
-        0.194
+        0.24,
+        0.7,
+        0.2
       ],
       "cost": {
         "metal": 1,
@@ -5076,46 +5076,46 @@
         {
           "yaw": 0,
           "file": "space-rocket-r0.webp",
-          "width": 65,
-          "height": 90,
+          "width": 94,
+          "height": 135,
           "anchor": [
-            32.0,
-            76.0
+            46.0,
+            115.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "space-rocket-r90.webp",
-          "width": 59,
-          "height": 89,
+          "width": 86,
+          "height": 133,
           "anchor": [
-            23.0,
-            76.0
+            34.0,
+            115.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "space-rocket-r180.webp",
-          "width": 65,
-          "height": 85,
+          "width": 94,
+          "height": 127,
           "anchor": [
-            33.0,
-            76.0
+            48.0,
+            115.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "space-rocket-r270.webp",
-          "width": 60,
-          "height": 89,
+          "width": 86,
+          "height": 133,
           "anchor": [
-            36.0,
-            76.0
+            52.0,
+            115.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 360,
@@ -5149,10 +5149,10 @@
       "png": "carousel.png",
       "pngView": {
         "width": 302,
-        "height": 319,
+        "height": 323,
         "anchor": [
           151.0,
-          253.0
+          257.0
         ],
         "pixelsPerUnit": 384
       },
@@ -5160,49 +5160,49 @@
         {
           "yaw": 0,
           "file": "carousel-r0.webp",
-          "width": 107,
-          "height": 112,
+          "width": 158,
+          "height": 168,
           "anchor": [
-            53.0,
-            87.0
+            79.0,
+            132.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "carousel-r90.webp",
-          "width": 107,
-          "height": 112,
+          "width": 158,
+          "height": 168,
           "anchor": [
-            53.0,
-            87.0
+            79.0,
+            132.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "carousel-r180.webp",
-          "width": 107,
-          "height": 112,
+          "width": 158,
+          "height": 168,
           "anchor": [
-            53.0,
-            87.0
+            79.0,
+            132.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "carousel-r270.webp",
-          "width": 107,
-          "height": 112,
+          "width": 158,
+          "height": 168,
           "anchor": [
-            53.0,
-            87.0
+            79.0,
+            132.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 1212,
+      "triangles": 3420,
       "nodes": 1,
       "worldMin": [
         -0.39,
@@ -5211,7 +5211,7 @@
       ],
       "worldMax": [
         0.39,
-        0.748,
+        0.768,
         0.39
       ],
       "cost": {
@@ -5245,46 +5245,46 @@
         {
           "yaw": 0,
           "file": "planetarium-r0.webp",
-          "width": 93,
-          "height": 68,
+          "width": 137,
+          "height": 99,
           "anchor": [
-            42.0,
-            55.0
+            62.0,
+            81.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "planetarium-r90.webp",
-          "width": 63,
-          "height": 68,
+          "width": 91,
+          "height": 100,
           "anchor": [
-            24.0,
-            55.0
+            34.0,
+            82.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "planetarium-r180.webp",
-          "width": 92,
-          "height": 67,
+          "width": 137,
+          "height": 98,
           "anchor": [
-            50.0,
-            54.0
+            75.0,
+            80.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "planetarium-r270.webp",
-          "width": 63,
-          "height": 66,
+          "width": 91,
+          "height": 96,
           "anchor": [
-            39.0,
-            53.0
+            57.0,
+            78.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 736,
@@ -5329,46 +5329,46 @@
         {
           "yaw": 0,
           "file": "mobile-r0.webp",
-          "width": 60,
-          "height": 99,
+          "width": 87,
+          "height": 146,
           "anchor": [
-            30.0,
-            87.0
+            44.0,
+            129.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "mobile-r90.webp",
-          "width": 59,
-          "height": 99,
+          "width": 87,
+          "height": 146,
           "anchor": [
-            29.0,
-            87.0
+            43.0,
+            129.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "mobile-r180.webp",
-          "width": 59,
-          "height": 99,
+          "width": 86,
+          "height": 147,
           "anchor": [
-            29.0,
-            87.0
+            42.0,
+            130.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "mobile-r270.webp",
-          "width": 59,
-          "height": 99,
+          "width": 86,
+          "height": 147,
           "anchor": [
-            30.0,
-            87.0
+            44.0,
+            130.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 608,
@@ -5413,49 +5413,49 @@
         {
           "yaw": 0,
           "file": "puppet-theater-r0.webp",
-          "width": 100,
-          "height": 133,
+          "width": 148,
+          "height": 197,
           "anchor": [
-            50.0,
-            107.0
+            74.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "puppet-theater-r90.webp",
-          "width": 100,
-          "height": 133,
+          "width": 148,
+          "height": 197,
           "anchor": [
-            50.0,
-            107.0
+            74.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "puppet-theater-r180.webp",
-          "width": 100,
-          "height": 133,
+          "width": 148,
+          "height": 197,
           "anchor": [
-            50.0,
-            107.0
+            74.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "puppet-theater-r270.webp",
-          "width": 100,
-          "height": 133,
+          "width": 148,
+          "height": 197,
           "anchor": [
-            50.0,
-            107.0
+            74.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 824,
+      "triangles": 2196,
       "nodes": 1,
       "worldMin": [
         -0.3725,
@@ -5581,46 +5581,46 @@
         {
           "yaw": 0,
           "file": "grand-clock-r0.webp",
-          "width": 66,
-          "height": 130,
+          "width": 95,
+          "height": 192,
           "anchor": [
-            33.0,
-            113.0
+            48.0,
+            168.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "grand-clock-r90.webp",
-          "width": 66,
-          "height": 130,
+          "width": 95,
+          "height": 192,
           "anchor": [
-            33.0,
-            113.0
+            47.0,
+            168.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "grand-clock-r180.webp",
-          "width": 66,
-          "height": 130,
+          "width": 95,
+          "height": 192,
           "anchor": [
-            33.0,
-            113.0
+            48.0,
+            168.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "grand-clock-r270.webp",
-          "width": 66,
-          "height": 130,
+          "width": 95,
+          "height": 192,
           "anchor": [
-            33.0,
-            113.0
+            47.0,
+            168.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 272,
@@ -5665,46 +5665,46 @@
         {
           "yaw": 0,
           "file": "fireplace-r0.webp",
-          "width": 100,
-          "height": 111,
+          "width": 148,
+          "height": 165,
           "anchor": [
-            50.0,
-            84.0
+            74.0,
+            126.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "fireplace-r90.webp",
-          "width": 100,
-          "height": 111,
+          "width": 148,
+          "height": 165,
           "anchor": [
-            50.0,
-            84.0
+            74.0,
+            126.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "fireplace-r180.webp",
-          "width": 100,
-          "height": 111,
+          "width": 148,
+          "height": 165,
           "anchor": [
-            50.0,
-            84.0
+            74.0,
+            126.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "fireplace-r270.webp",
-          "width": 100,
-          "height": 111,
+          "width": 148,
+          "height": 165,
           "anchor": [
-            50.0,
-            84.0
+            74.0,
+            126.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 636,
@@ -6335,46 +6335,46 @@
         {
           "yaw": 0,
           "file": "books-cart-r0.webp",
-          "width": 88,
-          "height": 99,
+          "width": 128,
+          "height": 146,
           "anchor": [
-            44.0,
-            86.0
+            64.0,
+            129.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "books-cart-r90.webp",
-          "width": 88,
-          "height": 109,
+          "width": 128,
+          "height": 161,
           "anchor": [
-            44.0,
-            88.0
+            64.0,
+            132.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "books-cart-r180.webp",
-          "width": 88,
-          "height": 102,
+          "width": 128,
+          "height": 150,
           "anchor": [
-            44.0,
-            81.0
+            64.0,
+            121.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "books-cart-r270.webp",
-          "width": 88,
-          "height": 92,
+          "width": 128,
+          "height": 135,
           "anchor": [
-            44.0,
-            79.0
+            64.0,
+            118.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 988,
@@ -6835,46 +6835,46 @@
         {
           "yaw": 0,
           "file": "stairs-stone-r0.webp",
-          "width": 139,
-          "height": 148,
+          "width": 205,
+          "height": 218,
           "anchor": [
-            68.0,
-            111.0
+            101.0,
+            165.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "stairs-stone-r90.webp",
-          "width": 139,
-          "height": 120,
+          "width": 205,
+          "height": 176,
           "anchor": [
-            68.0,
-            84.0
+            101.0,
+            124.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "stairs-stone-r180.webp",
-          "width": 139,
-          "height": 120,
+          "width": 205,
+          "height": 176,
           "anchor": [
-            70.0,
-            84.0
+            104.0,
+            124.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "stairs-stone-r270.webp",
-          "width": 139,
-          "height": 148,
+          "width": 205,
+          "height": 218,
           "anchor": [
-            70.0,
-            111.0
+            104.0,
+            165.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 528,
@@ -6918,46 +6918,46 @@
         {
           "yaw": 0,
           "file": "balcony-r0.webp",
-          "width": 95,
-          "height": 100,
+          "width": 140,
+          "height": 147,
           "anchor": [
-            47.0,
-            74.0
+            70.0,
+            110.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "balcony-r90.webp",
-          "width": 95,
-          "height": 100,
+          "width": 140,
+          "height": 147,
           "anchor": [
-            47.0,
-            74.0
+            70.0,
+            110.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "balcony-r180.webp",
-          "width": 95,
-          "height": 100,
+          "width": 140,
+          "height": 147,
           "anchor": [
-            47.0,
-            74.0
+            70.0,
+            110.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "balcony-r270.webp",
-          "width": 95,
-          "height": 100,
+          "width": 140,
+          "height": 147,
           "anchor": [
-            47.0,
-            74.0
+            70.0,
+            110.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 2444,
@@ -7002,46 +7002,46 @@
         {
           "yaw": 0,
           "file": "arch-brick-r0.webp",
-          "width": 106,
-          "height": 120,
+          "width": 156,
+          "height": 177,
           "anchor": [
-            53.0,
-            93.0
+            78.0,
+            138.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "arch-brick-r90.webp",
-          "width": 106,
-          "height": 120,
+          "width": 156,
+          "height": 177,
           "anchor": [
-            53.0,
-            93.0
+            78.0,
+            138.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "arch-brick-r180.webp",
-          "width": 106,
-          "height": 120,
+          "width": 156,
+          "height": 177,
           "anchor": [
-            53.0,
-            93.0
+            78.0,
+            138.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "arch-brick-r270.webp",
-          "width": 106,
-          "height": 120,
+          "width": 156,
+          "height": 177,
           "anchor": [
-            53.0,
-            93.0
+            78.0,
+            138.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 356,
@@ -7074,11 +7074,11 @@
       "model": "wall-round.glb",
       "png": "wall-round.png",
       "pngView": {
-        "width": 292,
-        "height": 379,
+        "width": 304,
+        "height": 383,
         "anchor": [
-          146.0,
-          309.0
+          152.0,
+          311.0
         ],
         "pixelsPerUnit": 384
       },
@@ -7086,59 +7086,59 @@
         {
           "yaw": 0,
           "file": "wall-round-r0.webp",
-          "width": 104,
-          "height": 133,
+          "width": 158,
+          "height": 198,
           "anchor": [
-            52.0,
-            106.0
+            79.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "wall-round-r90.webp",
-          "width": 104,
-          "height": 133,
+          "width": 158,
+          "height": 198,
           "anchor": [
-            52.0,
-            106.0
+            79.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "wall-round-r180.webp",
-          "width": 104,
-          "height": 133,
+          "width": 158,
+          "height": 198,
           "anchor": [
-            52.0,
-            106.0
+            79.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "wall-round-r270.webp",
-          "width": 104,
-          "height": 133,
+          "width": 158,
+          "height": 198,
           "anchor": [
-            52.0,
-            106.0
+            79.0,
+            159.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
-      "triangles": 344,
+      "triangles": 2436,
       "nodes": 1,
       "worldMin": [
         -0.5,
         0.0,
-        -0.0835
+        -0.093
       ],
       "worldMax": [
         0.5,
-        0.7075,
-        0.0915
+        0.7125,
+        0.093
       ],
       "cost": {
         "wood": 1,
@@ -7170,46 +7170,46 @@
         {
           "yaw": 0,
           "file": "wall-shoji-r0.webp",
-          "width": 104,
-          "height": 133,
+          "width": 154,
+          "height": 197,
           "anchor": [
-            52.0,
-            106.0
+            77.0,
+            158.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "wall-shoji-r90.webp",
-          "width": 104,
-          "height": 133,
+          "width": 154,
+          "height": 197,
           "anchor": [
-            52.0,
-            106.0
+            77.0,
+            158.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "wall-shoji-r180.webp",
-          "width": 104,
-          "height": 133,
+          "width": 154,
+          "height": 197,
           "anchor": [
-            52.0,
-            106.0
+            77.0,
+            158.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "wall-shoji-r270.webp",
-          "width": 104,
-          "height": 133,
+          "width": 154,
+          "height": 197,
           "anchor": [
-            52.0,
-            106.0
+            77.0,
+            158.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 308,
@@ -7254,46 +7254,46 @@
         {
           "yaw": 0,
           "file": "wall-log-r0.webp",
-          "width": 107,
-          "height": 135,
+          "width": 158,
+          "height": 199,
           "anchor": [
-            53.0,
-            108.0
+            79.0,
+            161.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "wall-log-r90.webp",
-          "width": 107,
-          "height": 135,
+          "width": 158,
+          "height": 199,
           "anchor": [
-            53.0,
-            108.0
+            79.0,
+            161.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "wall-log-r180.webp",
-          "width": 107,
-          "height": 135,
+          "width": 158,
+          "height": 199,
           "anchor": [
-            53.0,
-            108.0
+            79.0,
+            161.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "wall-log-r270.webp",
-          "width": 107,
-          "height": 135,
+          "width": 158,
+          "height": 199,
           "anchor": [
-            53.0,
-            108.0
+            79.0,
+            161.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 504,
@@ -7421,46 +7421,46 @@
         {
           "yaw": 0,
           "file": "floor-hex-r0.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "floor-hex-r90.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "floor-hex-r180.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "floor-hex-r270.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 656,
@@ -7505,46 +7505,46 @@
         {
           "yaw": 0,
           "file": "floor-parquet-r0.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "floor-parquet-r90.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "floor-parquet-r180.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "floor-parquet-r270.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 348,
@@ -7588,46 +7588,46 @@
         {
           "yaw": 0,
           "file": "floor-flower-r0.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "floor-flower-r90.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "floor-flower-r180.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "floor-flower-r270.webp",
-          "width": 188,
-          "height": 104,
+          "width": 280,
+          "height": 154,
           "anchor": [
-            94.0,
-            48.0
+            140.0,
+            71.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 1368,
@@ -7672,46 +7672,46 @@
         {
           "yaw": 0,
           "file": "roof-dome-r0.webp",
-          "width": 187,
-          "height": 126,
+          "width": 278,
+          "height": 186,
           "anchor": [
-            93.0,
-            152.0
+            139.0,
+            227.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "roof-dome-r90.webp",
-          "width": 187,
-          "height": 126,
+          "width": 278,
+          "height": 186,
           "anchor": [
-            93.0,
-            152.0
+            139.0,
+            227.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "roof-dome-r180.webp",
-          "width": 187,
-          "height": 126,
+          "width": 278,
+          "height": 186,
           "anchor": [
-            93.0,
-            152.0
+            139.0,
+            227.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "roof-dome-r270.webp",
-          "width": 187,
-          "height": 126,
+          "width": 278,
+          "height": 186,
           "anchor": [
-            93.0,
-            152.0
+            139.0,
+            227.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 292,
@@ -7755,46 +7755,46 @@
         {
           "yaw": 0,
           "file": "roof-spire-r0.webp",
-          "width": 187,
-          "height": 139,
+          "width": 278,
+          "height": 205,
           "anchor": [
-            93.0,
-            165.0
+            139.0,
+            246.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "roof-spire-r90.webp",
-          "width": 187,
-          "height": 139,
+          "width": 278,
+          "height": 205,
           "anchor": [
-            93.0,
-            165.0
+            139.0,
+            246.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "roof-spire-r180.webp",
-          "width": 187,
-          "height": 139,
+          "width": 278,
+          "height": 205,
           "anchor": [
-            93.0,
-            165.0
+            139.0,
+            246.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "roof-spire-r270.webp",
-          "width": 187,
-          "height": 139,
+          "width": 278,
+          "height": 205,
           "anchor": [
-            93.0,
-            165.0
+            139.0,
+            246.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 72,
@@ -7838,46 +7838,46 @@
         {
           "yaw": 0,
           "file": "roof-barrel-r0.webp",
-          "width": 187,
-          "height": 122,
+          "width": 278,
+          "height": 180,
           "anchor": [
-            93.0,
-            148.0
+            139.0,
+            221.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "roof-barrel-r90.webp",
-          "width": 187,
-          "height": 122,
+          "width": 278,
+          "height": 180,
           "anchor": [
-            93.0,
-            148.0
+            139.0,
+            221.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "roof-barrel-r180.webp",
-          "width": 187,
-          "height": 122,
+          "width": 278,
+          "height": 180,
           "anchor": [
-            93.0,
-            148.0
+            139.0,
+            221.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "roof-barrel-r270.webp",
-          "width": 187,
-          "height": 122,
+          "width": 278,
+          "height": 180,
           "anchor": [
-            93.0,
-            148.0
+            139.0,
+            221.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 316,
@@ -7922,46 +7922,46 @@
         {
           "yaw": 0,
           "file": "pillar-r0.webp",
-          "width": 62,
-          "height": 115,
+          "width": 90,
+          "height": 169,
           "anchor": [
-            31.0,
-            98.0
+            45.0,
+            146.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 90,
           "file": "pillar-r90.webp",
-          "width": 62,
-          "height": 115,
+          "width": 90,
+          "height": 169,
           "anchor": [
-            31.0,
-            98.0
+            45.0,
+            146.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 180,
           "file": "pillar-r180.webp",
-          "width": 62,
-          "height": 115,
+          "width": 90,
+          "height": 169,
           "anchor": [
-            31.0,
-            98.0
+            45.0,
+            146.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         },
         {
           "yaw": 270,
           "file": "pillar-r270.webp",
-          "width": 62,
-          "height": 115,
+          "width": 90,
+          "height": 169,
           "anchor": [
-            31.0,
-            98.0
+            45.0,
+            146.0
           ],
-          "pixelsPerUnit": 128
+          "pixelsPerUnit": 192
         }
       ],
       "triangles": 152,

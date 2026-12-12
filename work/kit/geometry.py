@@ -44,6 +44,19 @@ class Part:
         ring = [(-w,-d),(w,-d),(w,d),(-w,d)] if not b else [(-w+b,-d),(w-b,-d),(w,-d+b),(w,d-b),(w-b,d),(-w+b,d),(-w,d-b),(-w,-d+b)]
         self.solid([[(pos[0]+x, pos[1]+y, pos[2]+z) for x,z in ring] for y in (-h,h)], paint)
 
+    def moulding(self, pos, size, paint, bevel):
+        """A routed edge with a narrow bevel around the top and bottom."""
+        w,h,d=np.array(size)/2
+        r=min(bevel,w*.35,h*.46,d*.35)
+        rings=[]
+        for y,inset in ((-h,r),(-h+r,0),(h-r,0),(h,r)):
+            a,b=w-inset,d-inset
+            corner=r*.42
+            edge=[(-a+corner,-b),(a-corner,-b),(a,-b+corner),(a,b-corner),
+                  (a-corner,b),(-a+corner,b),(-a,b-corner),(-a,-b+corner)]
+            rings.append([(pos[0]+x,pos[1]+y,pos[2]+z) for x,z in edge])
+        self.solid(rings,paint)
+
     def cylinder(self, a, b, r0, r1, paint, sides=10):
         a, b = np.array(a), np.array(b)
         axis = unit(b-a)

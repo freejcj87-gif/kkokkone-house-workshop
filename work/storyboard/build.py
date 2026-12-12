@@ -28,12 +28,19 @@ legacy=['house-floor','house-walls','house-roof','flower-pot','mailbox','meadow'
         'house-roof-teal','house-roof-honey','garden-bench','house-roof-floral','rose-arch','star-lantern',
         'material-wood','material-clay','material-stone']
 art={name:encode_image(args.assets/(name+'.png')) for name in legacy}
-scene_names=('studio-dawn','studio-dawn-portrait','studio-land','studio-study')
+scene_names=('studio-dawn','studio-dawn-portrait','studio-land','studio-study','valley-ground')
 for name in scene_names:
     path=args.assets/'scenes'/(name+'.webp')
     if path.is_file() or not args.draft:
         art[name]=encode_image(path)
 estate_scenes={}
+first_look=args.assets/'resident'/'first-look.webp'
+if first_look.is_file() or not args.draft:
+    art['resident-first-look']=encode_image(first_look)
+for shelf in ('clothes','hair','face','props','accessories','profile'):
+    icon=args.assets/'resident'/('closet-'+shelf+'.webp')
+    if icon.is_file() or not args.draft:
+        art['closet-'+shelf]=encode_image(icon)
 for name in ('estate-wide','estate-portrait','catalog','train','puppy','pond'):
     path=args.assets/'estate-scenes'/(name+'.webp')
     if path.is_file() or not args.draft:
@@ -81,7 +88,7 @@ template=(HERE/'chapter.html').read_text(encoding='utf-8')
 assert template.count('@@ASSETS@@')==1 and template.count('/*__GAME__*/')==1
 game=template.replace('@@ASSETS@@',compact(art))
 css=[]
-for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css','atelier.css','land.css'):
+for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css','atelier.css','land.css','pet_style.css','resident.css'):
     path=HERE/name
     if path.is_file() or not args.draft:
         css.append(path.read_text(encoding='utf-8'))
@@ -102,7 +109,7 @@ scripts=['const ESTATE_SCENES=window.ESTATE_SCENES='+compact(estate_scenes)+';',
          'const ESTATE_PRINTS='+compact(print_art)+';',
          'const STUDIO_ART='+compact({'items':items})+';',
          "for (const [k,v] of Object.entries(STUDIO_ART.items)) if (k.startsWith('material-')) ART[k]=v.views[0].src;"]
-for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','studio.js','crafting.js','parent_report.js','game.js'):
+for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','pet_style.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','room_light.js','resident_face.js','resident_art.js','resident_closet.js','resident_life.js','studio.js','crafting.js','parent_report.js','game.js'):
     path=HERE/name
     if args.draft and not path.exists():
         continue

@@ -15,6 +15,11 @@ class StaticFiles(SimpleHTTPRequestHandler):
         pass
 
 
+class PreviewServer(ThreadingHTTPServer):
+    # The catalog may request several dozen tiny thumbnails together on a cold cache.
+    request_queue_size = 128
+
+
 @contextmanager
 def game_url(args):
     if args.url:
@@ -26,7 +31,7 @@ def game_url(args):
     if not (site / "index.html").is_file():
         raise FileNotFoundError(site / "index.html")
     handler = partial(StaticFiles, directory=str(site.parent))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+    with PreviewServer(("127.0.0.1", 0), handler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:

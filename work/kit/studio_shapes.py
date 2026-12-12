@@ -36,10 +36,10 @@ def floor(kind):
                 m.box(((a+b)/2,-.007,(j-2)*.2),(b-a-.008,.014,.191),('#f2ca90','#d2a675','#e1b680','#e9c18b')[(k*2+j)%4],.004)
             for x in (-.442,.442): m.cylinder((x,-.002,(j-2)*.2+.064),(x,.0002,(j-2)*.2+.064),.008,.008,'#a17d59',6)
     elif kind=='stone':
-        shades=('#c0c0ae','#b6b6a8','#d3c7af','#abae9d','#c6c4ac')
+        shades=('#bac0b4','#afbaae','#c8c3ad','#a3ada5','#c1bda9')
         for j,edges in enumerate(([-.5,-.12,.22,.5],[-.5,-.29,.06,.5],[-.5,-.04,.24,.5])):
             for i,(a,b) in enumerate(zip(edges,edges[1:])):
-                m.box(((a+b)/2,-.008,(j-1)/3),(b-a-.012,.016,.323),shades[(i+j*3)%5],.024)
+                m.moulding(((a+b)/2,-.008,(j-1)/3),(b-a-.012,.016,.323),shades[(i+j*3)%5],.006)
     else:
         n=3 if kind=='tile' else 4
         for i in range(n):
@@ -67,10 +67,16 @@ def wall(kind):
             for i,(a,b) in enumerate(zip(edges,edges[1:])):
                 m.box(((a+b)/2,.07+j*.134,0),(b-a-.014,.119,.092),shades[(i+j*3)%5],.009)
     if kind=='timber':
-        for x in (-.454,.454,0):m.box((x,.356,0),(.073,.71,.11),OAK,.008)
+        for x in (-.454,.454,0):
+            m.moulding((x,.356,0),(.082,.71,.118),'#986b45',.010)
+            m.moulding((x,.085,0),(.094,.154,.126),'#8b684b',.008)
         for z in (-.061,.061):
-            for sign in (-1,1):m.beam((sign*.045,.16,z),(sign*.421,.58,z),.051,DARK,.022)
-        m.box((0,.148,0),(1,.060,.11),OAK)
+            for sign in (-1,1):
+                m.beam((sign*.045,.16,z),(sign*.421,.58,z),.060,DARK,.030)
+                for x,y in ((sign*.054,.172),(sign*.405,.565)):
+                    m.cylinder((x,y,z),(x,y,z*1.31),.012,.011,'#554a3a',9)
+        m.moulding((0,.148,0),(1,.060,.126),OAK,.006)
+        m.moulding((0,.662,0),(1,.062,.117),'#a07550',.008)
     if kind=='window':
         for x in (-.39,.39):m.box((x,.36,0),(.22,.72,thick),CREAM_WALL)
         m.box((0,.114,0),(.59,.228,thick),'#e4cfa5'); m.box((0,.655,0),(.59,.13,thick),CREAM_WALL)

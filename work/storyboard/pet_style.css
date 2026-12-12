@@ -1,0 +1,9 @@
+.pet-style{border-top:1px solid #d5cbae;padding-top:5px}
+.pet-style summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-weight:750}
+.pet-style[open]{display:grid;gap:7px}
+.pet-style canvas{width:100%;height:134px;object-fit:contain;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#f4dfa8,#faf2df 68%)}
+.pet-style-turn,.pet-shapes,.pet-swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#garden-life-dialog .pet-shapes .garden-btn,#garden-life-dialog .pet-swatches .garden-btn{padding:5px 8px;font-size:14px}
+.pet-swatches button::before{content:"";display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #0003;border-radius:50%;background:var(--swatch);vertical-align:-1px}
+.pet-swatches button:disabled{opacity:.48}
+.pet-style p{margin:0}.pet-style p:empty{display:none}

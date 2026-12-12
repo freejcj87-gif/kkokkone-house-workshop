@@ -264,7 +264,7 @@ window.GardenLife=(()=>{
    }
    const result=images.get(src);return result.complete&&result.naturalWidth?result:null;
  }
- function drawActor(ctx,env,id,pos,action='idle',phase=0,paint=null){
+ function drawActor(ctx,env,id,pos,action='idle',phase=0,paint=null,accessory=null){
    const item=STUDIO_ART.items[id];if(!item)return;
    let angle=pos.heading;
    if(env.orbit&&env.orient){
@@ -284,7 +284,11 @@ window.GardenLife=(()=>{
      const row=start+Math.floor(wrap(phase,1)*count);
      const i=row*sheet.directions+heading;
      ctx.drawImage(art,w*(i%sheet.columns),h*Math.floor(i/sheet.columns),w,h,x,y,w*scale,h*scale);
-   }else ctx.drawImage(art,x,y,source.naturalWidth*scale,source.naturalHeight*scale);
+     if(accessory)PetStyle.draw(ctx,id.slice(8),accessory,heading,action,(row-start)/count,base,scale);
+   }else{
+     ctx.drawImage(art,x,y,source.naturalWidth*scale,source.naturalHeight*scale);
+     if(accessory)PetStyle.draw(ctx,id.slice(8),accessory,wrap(Math.round(angle/(Math.PI/2)),4)*4,'idle',0,base,scale);
+   }
    ctx.restore();
  }
  function oval(c,x,y,w,h,fill){
@@ -371,7 +375,7 @@ window.GardenLife=(()=>{
        const gesture=recent&&['pet','feed','paw'].includes(dogBubble.action)?dogBubble.action:'idle';
        const action=motion&&pos.travel>0?'walk':gesture;
        const phase=action==='walk'?pos.travel/.375:reduced?.49:recent?(now-dogBubble.since)/(action==='paw'?940:720):0;
-       drawActor(c,env,'pet-dog-'+dog.breed,pos,action,phase);
+       drawActor(c,env,'pet-dog-'+dog.breed,pos,action,phase,null,dog.style);
        if(recent){
          if(dogBubble.action==='feed'){
            const a=env.point(pos.x+.39*Math.sin(pos.heading),pos.z+.39*Math.cos(pos.heading)),u=env.tw;
@@ -587,6 +591,20 @@ window.GardenLife=(()=>{
    body.append(row);
    if(count===4)body.append(control('garden-care-paw','손! 하이파이브',()=>careDog('paw'),'primary'));
    else body.append(el('p','garden-cost','네 가지 놀이를 해 보면 ‘손!’을 배워. '+count+' / 4'));
+   let previewVersion=0;
+   PetStyle.mount(body,dog,(canvas,draft,direction)=>{
+    const version=++previewVersion,id='pet-dog-'+dog.breed,sheet=GARDEN_MOTION[id];
+    const ctx=canvas.getContext('2d');
+    const paint=()=>{
+     if(version!==previewVersion||!canvas.isConnected)return;
+     ctx.clearRect(0,0,canvas.width,canvas.height);
+     drawActor(ctx,{tw:310,point:()=>({x:canvas.width/2,y:canvas.height*.80})},id,
+       {x:0,z:0,heading:direction*Math.PI/8},'idle',0,null,draft);
+    };
+    paint();
+    const pending=images.get(sheet?.src);
+    if(pending&&!pending.complete)pending.decode().then(paint).catch(()=>{});
+   },outfit=>{if(outfit.kind==='none')delete dog.style;else dog.style=outfit;save();refresh()});
  }
  function feedFish(p,inGarden=false){
    if(!p)return;

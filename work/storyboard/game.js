@@ -92,6 +92,28 @@ function render(msg=''){
  byId('action-slot').replaceChildren();byId('feedback').textContent=msg||(s.mode==='build'&&!s.studio.pieces.length&&!Studio.view.plan&&Studio.view.active==='floor-oak'&&Studio.view.mode==='add'?'마루를 놓고 싶은 칸을 눌러 줘.':'');
  if(s.mode==='build')Studio.panel();else renderGather();
  Crafting.renderPanel();
+ if(s.mode==='gather')showClosetMaterials();
+}
+function showClosetMaterials(){
+ const needed=ResidentCloset.wishNeeds();if(!needed)return;
+ const list=Object.entries(needed),ticket=ResidentCloset.wishTicket?.(),note=document.createElement('p');
+ note.className='closet-study-goal';note.setAttribute('role','status');
+ if(list.length){
+  note.textContent='내 차림에 더 필요한 재료 · '+list.map(([k,n])=>MATERIAL[k][0]+' '+n+'개').join(' · ');
+  for(const [k] of list){
+   const reward=byId('content').querySelector('[data-reward="'+k+'"]');
+   if(!reward)continue;
+   const label=document.createElement('small');label.className='closet-needed';label.textContent='옷장에 필요';reward.append(label);
+  }
+ }
+ if(ticket){
+  const stamps=ticket.subjects.map(j=>SUBJECT[j]).join('·');
+  const guide=ticket.readyToReturn?'집에 가면 꾸미기권을 받아.':stamps+' 도장을 모으면 꾸미기권을 받아.';
+  note.textContent+=(list.length?' / ':'')+guide;
+  for(const j of ticket.subjects){const b=byId('content').querySelector('[data-subject="'+j+'"]');if(b){b.classList.add('craft-subject');b.ariaLabel=SUBJECT[j]+' · 옷장에 필요한 도장'}}
+ }
+ if(!list.length&&!ticket)note.textContent='만들 재료를 다 모았어. 집으로 가져가자!';
+ byId('content').append(note);
 }
 function returnHome(){
  if(s.mode!=='gather')return;
@@ -100,10 +122,14 @@ function returnHome(){
  const issued=StudyBalance.settle(s.balance);
  s.bag=emptyBag();s.lastReward=null;s.mode='build';save();
  const message=(total?'꾸러미 속 재료 '+total+'개를 집으로 가져왔어.':'집으로 돌아왔어.')+(issued?' 도장 세트를 모아 꾸미기권 '+issued+'장을 받았어!':'');
+ if(s.studio.resident?.wardrobe?.wish){
+  if(!ResidentLife.active)byId('visit').click();
+  ResidentLife.wardrobe();return;
+ }
  if(!Crafting.equip(message))render(message);
  byId('to-build').focus({preventScroll:true});
 }
-function setMode(v){if(v==='build'&&s.mode==='gather'){returnHome();return}s.mode=v;if(v==='gather'&&!validAge(s.age)){openAge(false);return}save();render()}
+function setMode(v){if(v==='build'&&s.mode==='gather'){returnHome();return}if(v==='gather')Studio.exitTour();s.mode=v;if(v==='gather'&&!validAge(s.age)){openAge(false);return}save();render()}
 byId('to-build').onclick=()=>setMode('build');byId('to-gather').onclick=()=>setMode('gather');
 byId('return-home').onclick=returnHome;
 function lessonPractice(){

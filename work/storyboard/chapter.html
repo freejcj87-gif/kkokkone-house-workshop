@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visi
 .book{position:relative;min-height:0}
 .scene,#studio-board{position:relative;width:100%;height:100%;min-height:0}
 .scene{isolation:isolate;overflow:hidden;background:#aab77c}
-.lot-backdrop{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lot-backdrop{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
 #studio-board{position:absolute;inset:0}
 #lot-canvas{display:block;width:100%;height:100%;touch-action:none;outline-offset:-3px}
 .scene-toolbar,.book-caption{position:absolute;top:13px;z-index:3}
@@ -179,7 +179,6 @@ dialog::backdrop{background:#0d2a20a1}
  .top-tabs{gap:1px}.top-tabs #to-build{display:none}.top-tabs #to-gather{font-size:14px;padding:5px 9px}
  .scene-toolbar,.book-caption{top:7px}.play-chick,.stock-drawer summary{font-size:13px;min-height:45px}.play-chick{padding:5px 8px}.play-chick img{width:21px;height:22px}
  #board-tools{right:7px;bottom:6px;padding:2px;gap:0}.studio-tool{min-width:42px;min-height:44px;padding:4px 7px;font-size:14px}
- .lot-backdrop{object-position:9% center}
  .lesson{padding:8px 9px max(8px,env(safe-area-inset-bottom));border-top-width:3px}.studio-toolbar{gap:4px;margin-bottom:4px}
  .layout .lesson #content:has(>.studio-mode){grid-template-columns:minmax(0,1fr) auto;gap:4px}
  .studio-mode{grid-column:1;grid-row:1;border:0;padding:0}.studio-controls{grid-column:2;grid-row:1;margin:0}.studio-controls strong{font-size:14px}.studio-tabs{grid-column:1/-1;grid-row:2}.studio-catalog{grid-column:1/-1;grid-row:3}.studio-selection{grid-column:1/-1;grid-row:2/4}
@@ -234,7 +233,7 @@ dialog::backdrop{background:#0d2a20a1}
   <div class="layout">
     <figure class="book">
       <div class="scene" role="group" aria-label="자유롭게 짓는 내 집터" id="scene">
-        <img class="lot-backdrop" data-art="studio-land" alt="">
+        <canvas class="lot-backdrop" id="world-landscape" aria-hidden="true"></canvas>
         <div id="studio-board"><canvas id="lot-canvas" tabindex="0" role="application" aria-label="자유 건축 집터"></canvas></div>
         <div class="scene-toolbar"><button id="visit" type="button" class="play-chick"><img data-art="chick-guide" alt="">마당에서 놀기</button></div>
         <div id="board-tools" aria-label="집터 보기 도구"></div>

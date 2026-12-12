@@ -1,0 +1,81 @@
+.residing .layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important}
+.residing .layout .lesson{display:block!important;grid-area:2 / 1;padding:8px clamp(10px,3vw,40px);border-top:1px solid #beaf90;background:#fff9ed}
+.residing .layout .book{grid-area:1 / 1}
+.residing #content{display:block!important}
+.residing .lesson :is(.study-head,.bag,#feedback,#action-slot){display:none!important}
+.resident-dock{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;justify-content:center;color:#23473b}
+.resident-intro{display:grid;gap:2px;line-height:1.25;max-width:340px}
+.resident-intro strong{font-size:19px}.resident-intro span{font-size:14px;word-break:keep-all}
+.resident-buttons,.resident-activities{display:flex;align-items:center;gap:5px}
+.resident-dock button,.resident-closet button{border:1px solid #b7ad90;border-radius:10px;background:#fffaf0;color:#33513f;min-height:44px;padding:5px 11px;font-weight:750}
+#resident-dress,#closet-apply{background:#285d4a;border-color:#27513f;color:#fff9e9}
+#resident-auto[aria-pressed=true],.closet-choices button[aria-pressed=true]{background:#e3ecd8;box-shadow:inset 0 0 0 2px #4b7254;color:#234332}
+.resident-activities button{background:#f4ebd5}
+.closet-study-goal{margin:7px 0 0;padding:6px 10px;color:#31583e;border-left:3px solid #638764;background:#f0f4e8;font-size:15px;line-height:1.45}
+.closet-needed{display:block;font-size:12px;font-weight:750;color:#31583e}
+#resident-follow[aria-pressed=true]{background:#e3ecd8;box-shadow:inset 0 0 0 2px #4b7254;color:#234332}
+#resident-floor{border:1px solid #b7ad90;background:#fffaf0;color:#33513f;border-radius:10px;min-height:44px;font-weight:750;padding:4px 7px}
+@media(max-width:620px){.resident-buttons{flex-wrap:wrap}.resident-buttons #resident-floor{font-size:14px}}
+@media(max-width:620px){
+ .residing .layout .lesson{padding:5px 7px max(5px,env(safe-area-inset-bottom))}
+ .resident-dock{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-items:stretch}
+ .resident-intro{display:flex;gap:7px;align-items:baseline;max-width:none}.resident-intro strong{font-size:16px;white-space:nowrap}
+ .resident-intro span{font-size:13px}.resident-buttons,.resident-activities{overflow-x:auto;scrollbar-width:thin}
+ .resident-dock button{flex:none;white-space:nowrap;padding:4px 8px;font-size:14px}
+}
+
+.resident-closet[open]{display:flex;flex-direction:column;box-sizing:border-box;width:min(760px,calc(100vw - 16px));height:min(620px,calc(100dvh - 16px));padding:0;overflow:hidden;border:1px solid #b7ad91;border-radius:20px;box-shadow:0 12px 48px #243e3540;color:#284a39;background:#fff9eb}
+.resident-closet::backdrop{background:#1b2e2ab8}
+.resident-closet header,.resident-closet footer{flex:none;display:flex;justify-content:space-between;align-items:center}
+.resident-closet header{gap:10px;padding:8px 16px;border-bottom:1px solid #ded6bd}
+.resident-closet h2{margin:0;font-size:clamp(19px,3vw,25px)}
+.resident-closet .closet-body{display:grid;flex:1;min-height:0;grid-template-columns:minmax(155px,.55fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;overflow:hidden;padding:10px 14px}
+.resident-closet .resident-mirror{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden;padding:6px;border-radius:18px;box-shadow:inset 0 0 0 1px #d4cbb8;background:radial-gradient(ellipse at 48% 57%,#fff9e7 0,#f2e4cf 37%,#e6ebd8 72%,#d8e3ce)}
+.resident-closet #closet-mirror{width:min(100%,225px);max-height:70%;object-fit:contain;aspect-ratio:1;height:auto}
+.mirror-actions{display:grid;gap:4px;justify-items:stretch;max-width:100%}
+.mirror-actions button{white-space:normal;padding:4px 9px;background:#fffdf3e8}
+#closet-first-look{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px}
+#closet-first-look img{height:36px;width:27px;object-fit:contain}
+.closet-catalog{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;gap:7px}
+.closet-shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.closet-shelves button{display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 5px;background:#f6efdc;font-size:15px;line-height:1.1}
+.closet-shelves img{width:26px;height:26px;object-fit:contain;flex:none}
+.closet-shelves button[aria-pressed=true]{background:#325c48;color:#fffaf0;border-color:#325c48}
+.closet-options{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 4px 7px 1px;min-height:0}
+.closet-options fieldset{border:0;padding:0;min-width:0;margin:0 0 9px}
+.closet-options legend{margin-bottom:5px;padding:0 1px;font-size:15px;font-weight:800;color:#34523e}
+.closet-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.closet-choices button{box-sizing:border-box;min-width:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;align-content:center;gap:0;min-height:58px;padding:2px 3px 4px;line-height:1.2;background:#fffdf4}
+.closet-choices strong{font-size:14px;letter-spacing:-.02em}
+.closet-choices small{font-size:12px;font-weight:600;color:#4e5d4b;line-height:1.3}
+.closet-choices canvas{display:block;width:40px;height:40px}
+.closet-choices .closet-swatch{display:inline-block;width:23px;height:23px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #b7af95;margin:4px 0}
+.closet-options .resident-name{display:grid;gap:3px;margin:0 0 8px;font-size:15px;font-weight:800}
+.resident-name input{min-height:44px;width:100%;border:1px solid #b9af92;border-radius:8px;padding:4px 8px;background:white}
+.resident-closet footer{gap:10px;border-top:1px solid #d8d0b8;background:#f3edda;padding:8px 14px}
+.closet-receipt{display:grid;gap:2px;line-height:1.3;color:#294b37;min-width:0;word-break:keep-all}
+.closet-receipt strong{font-size:15px}.closet-receipt small{font-size:13px;color:#5b5140}
+.closet-material{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:middle}.closet-material img{height:20px;width:20px;object-fit:contain}
+.closet-receipt small:empty{display:none}
+.closet-checkout{display:flex;flex:none;gap:5px}.closet-checkout button{width:auto;white-space:nowrap;padding:5px 12px}
+#closet-apply:disabled{color:#625e50;background:#e0dbca;border-color:#c6bfab;cursor:not-allowed}
+#closet-study{background:#38624a;color:white}.resident-closet button[hidden]{display:none!important}
+.resident-closet button:focus-visible,.resident-closet input:focus-visible{outline:3px solid #926026;outline-offset:-3px}
+@media(max-width:620px) and (min-height:501px){
+ .resident-closet .closet-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:6px;padding:6px 9px}
+ .resident-closet .resident-mirror{flex-direction:row;gap:14px;padding:3px 7px}
+ .resident-closet #closet-mirror{height:min(17dvh,135px);width:auto;max-height:none}
+ .mirror-actions{gap:3px}.mirror-actions button{padding-block:2px}
+ .resident-closet header{padding:5px 10px}.resident-closet footer{padding:6px 9px;gap:5px}
+ .closet-checkout{flex-direction:column;gap:3px}.closet-checkout button{min-height:44px;padding:2px 7px;font-size:14px}
+ .closet-shelves button{font-size:14px}.closet-receipt strong{font-size:14px}
+}
+@media(max-width:380px){.closet-shelves img{width:22px;height:22px}.closet-shelves button{gap:2px;padding-inline:2px}}
+@media(max-height:500px){
+ .resident-closet .closet-body{grid-template-columns:minmax(112px,.42fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:4px 8px}
+ .resident-closet .resident-mirror{gap:1px}
+ .resident-closet #closet-mirror{max-height:calc(100% - 49px);width:auto;max-width:100%}
+ .mirror-actions{display:flex;gap:3px}.mirror-actions button{padding:2px 5px;font-size:12px}
+ #closet-first-look img{width:20px;height:25px}
+ .resident-closet header,.resident-closet footer{padding:2px 8px}.closet-catalog{gap:3px}
+}

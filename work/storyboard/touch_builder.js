@@ -204,7 +204,8 @@ window.TouchBuilder=(()=>{
   loupe.style.top=(pos.y>98?pos.y-94:Math.min(b.clientHeight-79,pos.y+24))+'px';
   const current=board.point(draft.target.x,draft.target.z),next=board.point(draft.target.x+1,draft.target.z),tile=Math.abs(next.x-current.x)*2;
   const ratio=b.width/b.clientWidth,side=Math.max(31,Math.min(84,tile*1.55)),cropX=(current.x-side/2)*ratio,cropY=(current.y-side*.79)*ratio;
-  preview.width=80;preview.height=68;const c=preview.getContext('2d');c.fillStyle='#e6e8bf';c.fillRect(0,0,80,68);c.drawImage(b,cropX,cropY,side*ratio,side*.85*ratio,0,0,80,68);
+  preview.width=80;preview.height=68;const c=preview.getContext('2d');c.fillStyle='#e6e8bf';c.fillRect(0,0,80,68);
+  for(const layer of [byId('world-landscape'),b])c.drawImage(layer,cropX,cropY,side*ratio,side*.85*ratio,0,0,80,68);
   caption.textContent=labelCell(draft.target);
  }
  function position(e){const b=board.canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
@@ -239,8 +240,8 @@ window.TouchBuilder=(()=>{
   if(contacts.size>1){
    if(contacts.size!==2||!pinch||v.overview||v.tour)return;
    const pair=pairs(),wanted=pinch.zoom*pair.distance/Math.max(1,pinch.distance);
-   if(Math.abs(wanted-v.zoom)>=.08)board.zoom(wanted-v.zoom,pair);
-   v.panX+=pair.x-pinch.x;v.panY+=pair.y-pinch.y;board.clampPan();board.frame();pinch.x=pair.x;pinch.y=pair.y;return;
+   board.zoom(wanted-v.zoom,{x:pinch.x,y:pinch.y},pair);
+   pinch.x=pair.x;pinch.y=pair.y;return;
   }
   const g=gesture;if(!g||g.id!==e.pointerId)return;
   if(!g.moved&&Math.hypot(pos.x-g.start.x,pos.y-g.start.y)<(g.touch?9:6))return;
