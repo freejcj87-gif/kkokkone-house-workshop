@@ -33,7 +33,8 @@ const LivingRig=(()=>{
   const id=g.kind,angle=(g.r||0)*PI/2;
   const bed=isBed(id),piano=id.includes('piano'),seat=/sofa|bench|armchair|chair|rocker|couch|chaise|stool/.test(id);
   if(!bed&&!piano&&!seat&&id!=='desk')return null;
-  const distance=bed?.05:piano?.478:id==='desk'?.446:.094;
+  // Keep the crown inside the headboard and the heels inside the foot rail.
+  const distance=bed?(id==='bed-quilt'?.146:id==='crib'?.073:.121):piano?.478:id==='desk'?.446:.094;
   return {x:g.x+sin(angle)*distance,z:g.z+cos(angle)*distance,yaw:angle+(piano||id==='desk'?PI:0),bed,piano,seat,
    height:({bunk:.688,canopy:.288,'bed-quilt':.375,rocker:.309,'sofa-mint':.312,'garden-bench':.257})[id]??(bed?.30:.258)};
  }
@@ -47,6 +48,12 @@ const LivingRig=(()=>{
   if(anchor){
    const step=smooth(k*1.45);
    p.x=mix(a.x,anchor.x,step);p.z=mix(a.z,anchor.z,step);
+   // If only the side of a desk is reachable, round the corner before sitting.
+   if(anchor.piano||g.kind==='desk'){
+    const dx=sin(anchor.yaw),dz=cos(anchor.yaw);
+    const arc=.205*sin(step*PI)*abs((a.x-g.x)*dz-(a.z-g.z)*dx);
+    p.x-=dx*arc;p.z-=dz*arc;
+   }
    p.heading=a.heading+delta(a.heading,anchor.yaw)*smooth(min(k*1.6,1));
    p.travel=step*hypot(a.x-anchor.x,a.z-anchor.z);
    p.walk=.68*sin(step*PI);
@@ -77,7 +84,8 @@ const LivingRig=(()=>{
   local('page',Y(PI*page));
   if(p.sleep>.44){
    const d=smooth((p.sleep-.44)/.56);
-   m.quilt=join(turn,T(0,p.mount-.069,.30*(1-d)),[1,0,0,0,0,d*(1+breath*3),0,0,0,0,d,0,0,0,0,1]);
+   const room=p.goal.kind==='crib'?.76:1;
+   m.quilt=join(turn,T(0,p.mount-.069,.245*(1-d)),[room,0,0,0,0,d*(1+breath*3),0,0,0,0,.815*d*room,0,0,0,0,1]);
   }
   m.seat=turn;
   for(const [sign,side] of [[-1,'L'],[1,'R']]){

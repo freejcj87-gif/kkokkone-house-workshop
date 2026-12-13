@@ -227,6 +227,22 @@ def exercise_wardrobe(page, url, shots):
     assert closet_state(page)==crafted, 'Purchased outfit or name lost on reload'
     page.locator('#resident-do-rest').tap()
     wait_world(page, outfit='dress', pose='rest', level=1)
+    if page.evaluate('window.__residentCanvasProbe.last.mesh===true'):
+        # The window plan has a rotated bed. The first close-up should face
+        # the sleeper, and choosing another angle must stay under touch control.
+        page.locator('#resident-orbit').tap()
+        page.wait_for_function("""()=>{
+          const view=document.querySelector('#orbit-room canvas')?.dataset;
+          const bed=ResidentLife.fixtures().find(f=>f.kind==='bed-quilt');
+          return view&&Math.cos(Number(view.angle)+(bed.r||0)*Math.PI/2)>.8&&Number(view.pitch)>.5
+        }""")
+        canvas=page.locator('#orbit-room canvas')
+        before=canvas.get_attribute('data-angle')
+        page.locator('#orbit-room [data-act=left]').tap()
+        settle(page)
+        assert canvas.get_attribute('data-angle')!=before
+        page.locator('#orbit-room [data-act=close]').tap()
+        settle(page)
     print('  Wardrobe tabs, free previews, cancel, first-try cloth, craft, re-equip, saved outfit and resting passed.',flush=True)
 
 

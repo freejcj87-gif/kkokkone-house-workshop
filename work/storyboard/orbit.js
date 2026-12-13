@@ -38,7 +38,7 @@ const HouseOrbit=(()=>{
   function choose(p){
    const ok=p&&ResidentLife.activity(p)?ResidentLife.perform(p):false;
    if(!ok){tip.textContent='가구 옆에 걸어갈 수 있는 빈칸이 필요해.';tip.hidden=false;return}
-   if(p.kind.includes('piano'))spin=1.33-(p.r||0)*Math.PI/2;
+   framed=null;
    tip.hidden=true;subject='kid';lifeMenu();request();
   }
   if(living){
@@ -68,7 +68,28 @@ const HouseOrbit=(()=>{
    target=p;find('edit').hidden=!p;
    if(p)find('edit').textContent=Studio.parts[p.kind].label+' 고치기';
   };
+  let framed=null,reframe=null,freeAngle=false;
+  function frameActivity(focus,now){
+   const g=focus?.goal;
+   if(g&&g.uid!==framed&&!freeAngle){
+    const dock=LivingRig.dock(g);
+    framed=g.uid;
+    if(dock){
+     const angle=(dock.piano?1.33:.48)-(g.r||0)*Math.PI/2;
+     const high=dock.bed&&g.kind!=='canopy'?.61:.395;
+     const shift=LivingRig.delta(spin,angle);
+     if(focus.still||focus.blend>.98){spin=angle;pitch=high;reframe=null}
+     else reframe={at:now,from:spin,tilt:pitch,shift,high};
+    }
+   }
+   if(!reframe)return;
+   const f=LivingRig.smooth((now-reframe.at)/560);
+   spin=reframe.from+reframe.shift*f;
+   pitch=reframe.tilt+(reframe.high-reframe.tilt)*f;
+   if(f<1)request();else reframe=null;
+  }
   function reset(){
+   freeAngle=false;framed=null;reframe=null;
    ride=false;previous=0;find('ride').textContent='기차 따라가기';find('ride').setAttribute('aria-pressed','false');
    spin=living?.48:Math.PI*.21;pitch=living?.395:.57;zoom=1;panX=0;panY=0;setTarget(null);request();
   }
@@ -95,15 +116,20 @@ const HouseOrbit=(()=>{
    if(pup&&!reduced&&!timerNeedsTrain())timer=setTimeout(request,pup.action==='idle'?95:34);
    function timerNeedsTrain(){return route&&(ride||train?.running&&!reduced)}
    const focus=subject==='dog'?pup:child?LivingRig.pose(child):null;
+   if(subject==='kid')frameActivity(focus,now);
    const ax=Math.cos(spin),az=Math.sin(spin),bx=-az*Math.sin(pitch),bz=ax*Math.sin(pitch),up=Math.cos(pitch);
    const visible=p=>{
     const item=Studio.parts[p.kind];
     if(!ceiling&&item.layer==='roof')return false;
     // Cut a narrow sight line through props, keeping the active fixture in place.
+    const edge=item.layer==='edge';
     if(cutaway&&focus&&p.uid!==focus.goal?.uid&&(p.level||1)===(focus.level||1)&&
-      (item.layer==='object'||item.layer==='legacy')){
-     const dx=p.x-focus.x,dz=p.z-focus.z,ahead=dz*ax-dx*az;
-     if(ahead>.34&&ahead<Math.min(3.4,1.35/Math.tan(pitch)+.65)&&Math.abs(dx*ax+dz*az)<.86)return false;
+      (edge||item.layer==='object'||item.layer==='legacy')){
+     // A recessed room can put the back of another wall in the sight line.
+     const r=p.r||0,dx=p.x-focus.x+(edge?[0,.5,0,-.5][r]:0);
+     const dz=p.z-focus.z+(edge?[-.5,0,.5,0][r]:0),ahead=dz*ax-dx*az;
+     const span=edge?.25+.5*Math.abs(r%2?az:ax):.86;
+     if(ahead>.28&&ahead<Math.min(3.4,1.35/Math.tan(pitch)+.65)&&Math.abs(dx*ax+dz*az)<span)return false;
     }
     if(!cutaway||item.layer!=='edge'||!['structure','wall'].includes(item.section))return true;
     return [-bz,bx,bz,-bx][p.r||0]<=.0001;
@@ -112,8 +138,9 @@ const HouseOrbit=(()=>{
    const xs=lot.map(p=>p.x),zs=lot.map(p=>p.z);
    const cx=focus?focus.x:ride?cars[0].x:xs.length?(Math.min(...xs)+Math.max(...xs))*.5:5,cz=focus?focus.z:ride?cars[0].z:zs.length?(Math.min(...zs)+Math.max(...zs))*.5:5;
    const diameter=xs.length?Math.hypot(Math.max(...xs)-Math.min(...xs)+1,Math.max(...zs)-Math.min(...zs)+1):4;
-   const height=focus?2*(focus.base||0)+(subject==='dog'?.43:focus.bed?.86+.4*focus.sleep:.81+.18*(focus.sit||0)):ride?.64:(level-1)*Construction.rise+1.2;
-   const scale=(focus?Math.min(w/2.45,h/1.97,340)*(subject==='dog'?1.33:1):ride?Math.min(w/4,h/3.2,180):Math.max(5,Math.min(172,(w-32)/(diameter+.55),(h-140)/(.56*diameter+height+.65))))*zoom;
+   const bedLift=focus?.bed?LivingRig.smooth(focus.blend*1.55)*(2*focus.mount-.52)-.32*focus.sleep:0;
+   const height=focus?2*(focus.base||0)+(subject==='dog'?.43:.81+bedLift+.18*(focus.sit||0)):ride?.64:(level-1)*Construction.rise+1.2;
+   const scale=(focus?Math.min(w/(w<h?1.63:2.45),h/1.97,340)*(subject==='dog'?1.33:1):ride?Math.min(w/4,h/3.2,180):Math.max(5,Math.min(172,(w-32)/(diameter+.55),(h-140)/(.56*diameter+height+.65))))*zoom;
    const point=(x,z,l=1)=>({x:w*.5+panX+scale*((x-cx)*ax+(z-cz)*az),
     y:h*.50+panY+scale*((x-cx)*bx+(z-cz)*bz+up*(height/2-(l-1)*Construction.rise))});
    model=GardenLandscape.draw({back,w,h,pw,ph,tw:scale*Math.SQRT2,elevation:scale*up,point,lot,
@@ -136,7 +163,7 @@ const HouseOrbit=(()=>{
    find('roof').textContent=ceiling?'지붕 열기':'지붕 닫기';
    find('wall').textContent=cutaway?'앞벽 닫기':'앞벽 열기';
   }
-  function turn(delta,vertical=0){spin+=delta;pitch=clamp(pitch+vertical,.31,1.36);request()}
+  function turn(delta,vertical=0){freeAngle=true;reframe=null;spin+=delta;pitch=clamp(pitch+vertical,.31,1.36);request()}
   function magnify(k){zoom=clamp(zoom*k,.46,5);request()}
   const actions={
    close:()=>dialog.close(),reset,left:()=>turn(-Math.PI/4),right:()=>turn(Math.PI/4),
