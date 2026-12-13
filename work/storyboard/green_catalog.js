@@ -82,7 +82,9 @@
   function family(key,name,group,layer,cost,subjects,forms,draw,makeName=(a,b)=>a+' '+b){
     const variants=[];
     subjects.forEach((subject,i)=>forms.forEach((form,j)=>variants.push({key:key+'-'+i+'-'+j,name:makeName(subject[0],form),i,j})));
-    families.push({key,name,group,layer,cost,variants,draw(v,angle=0){
+    families.push({key,name,group,layer,cost,variants,
+    model(v,pen){draw(pen,subjects[v.i],v.i,v.j);},
+    draw(v,angle=0){
       const s=scene(angle); draw(s,subjects[v.i],v.i,v.j); return s.finish();
     }});
   }

@@ -6,6 +6,8 @@
 
 - 도감에서 부품 1,130종을 그림으로 찾아보고 색을 고릅니다. ‘별시계 저택’ 서랍에 시계 지붕과 꽃창, 장미 현관, 벚나무 등 견본집의 새 부품이 모여 있습니다.
 - [별시계 정원 저택](https://freejcj87-gif.github.io/kkokkone-house-workshop/?house=show)에서 직접 지은 열 층을 열어 보고 시계탑과 기차 정원을 확대할 수 있습니다.
+- [3D로 견본집 둘러보기](https://freejcj87-gif.github.io/kkokkone-house-workshop/?house=show#3d)에서 손가락 하나로 돌리고 두 손가락으로 확대하거나 이동해 보세요. 층을 고르고 앞벽이나 지붕을 열어 실내를 봅니다. 기차 따라가기를 누르면 선로를 따라 움직입니다.
+- 기존 벽을 톡 눌러 창문이나 문을 대 보세요. 바꾸기를 확정할 때만 재료 차이가 반영됩니다. 되돌리기를 누르면 부품과 재료가 함께 돌아옵니다.
 - 24×24칸 집터에서 열 층까지 짓습니다. 집터 지도에서 원하는 자리로 이동하고, 집 전체 보기에서 90도씩 돌려 볼 수 있습니다. 정원에는 연못, 선로와 강아지를 둘 수 있습니다.
 - [견본집 정원](https://freejcj87-gif.github.io/kkokkone-house-workshop/?house=show#garden) 서쪽에는 개울과 나무다리, 동쪽 물가에는 수련과 기와 정자가 있습니다. 집을 옮기거나 부품을 놓으면 그 자리에 있던 풀과 나무가 비켜납니다.
 - 만들고 싶은 부품과 색을 고르면 공부방에서 필요한 재료를 알려 줍니다. 다 모아 집으로 돌아오면 고른 부품을 바로 놓을 수 있습니다.
@@ -41,4 +43,16 @@ python work/storyboard/build_web.py --input outputs/첫-집-체험-2026-12-08.ht
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python work/kit/garden_landscape.py
 blender -b outputs/assets/landscape/stream-garden.blend --python-exit-code 1 --python work/kit/garden_bake.py
+```
+
+집과 기차는 [부품 모형](../outputs/assets/landscape/house-kit.glb)과 도감의 입체 도형을 조합합니다. 지형과 같은 카메라와 깊이 정보를 써서 보이는 부품을 고릅니다. 보관용 [Blender 파일](../outputs/assets/landscape/house-kit.blend)에서 개별 메시를 살펴볼 수 있습니다. 모형 묶음은 저장소에 포함되어 있으므로 웹 빌드에 Blender가 필요하지 않습니다.
+
+원본 GLB가 있는 제작 환경에서 묶음을 갱신할 때는 NumPy와 Pillow를 설치하고 아래 순서로 실행합니다. `garden_house_qa.py`는 견본집, 기차 정원, 창문 교체와 되돌리기를 확인합니다.
+
+```sh
+python work/kit/garden_house_kit.py
+blender -b --factory-startup --python-exit-code 1 --python work/kit/garden_house_blender.py
+python work/storyboard/build.py
+python work/review/garden_house_qa.py outputs/첫-집-체험-2026-12-08.html --fallback
+python work/review/garden_house_qa.py outputs/첫-집-체험-2026-12-08.html --touch
 ```

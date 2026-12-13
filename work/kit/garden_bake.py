@@ -36,7 +36,9 @@ for ob in list(s.objects):
     radius=ob.get('clearance',0)
     if not radius:continue
     x,z=ob.location.x,-ob.location.y
-    if -.5-radius<=x<=23.5+radius and -.5-radius<=z<=23.5+radius:
+    # Include the approach to the lot. Crowns outside the fence can cover
+    # several cells when projected at the editor's 30-degree elevation.
+    if -6.5-radius<=x<=29.5+radius and -6.5-radius<=z<=29.5+radius:
         ob.hide_render=True
         portable[ob.data.name]=ob.data
 for turn in range(4):

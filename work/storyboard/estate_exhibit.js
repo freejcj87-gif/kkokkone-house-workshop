@@ -164,7 +164,7 @@ const EstateExhibit=(()=>{
   place(green('entrygate',3,1),7,11,1,2);
   for(const z of [6,7,8,9,10,11])place(whiteFence,11,z,1,1);
   world.overview=true;world.level=1;
-  world.gardenLife={train:{running:true,anchor:firstTrack,distance:2.5},
+  world.gardenLife={train:{running:true,anchor:firstTrack,distance:5.7},
    dog:{name:'두부',breed:'golden',x:9,z:9,r:0,care:{pet:0,feed:0,ball:0,walk:0}},fishFeeds:0};
   return record;
  }

@@ -108,3 +108,6 @@
 !/work/kit/garden_landscape.py
 !/work/kit/garden_bake.py
 !/work/review/garden_landscape_qa.py
+!/work/review/garden_house_qa.py
+!/work/kit/garden_house_kit.py
+!/work/kit/garden_house_blender.py

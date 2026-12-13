@@ -2,6 +2,7 @@
 import argparse
 import base64
 import hashlib
+import gzip
 from io import BytesIO
 import os
 from pathlib import Path
@@ -61,7 +62,13 @@ def build(source, output):
         raw = base64.b64decode(match["data"], validate=True)
         if raw[:8] != b"glTF\x02\x00\x00\x00" or int.from_bytes(raw[8:12], "little") != len(raw):
             raise ValueError("Invalid Blender glTF binary")
-        name = hashlib.sha256(raw).hexdigest() + ".glb"
+        suffix = ".glb"
+        if len(raw)>6_000_000:
+            raw = gzip.compress(raw, compresslevel=6, mtime=0)
+            # Deterministic gzip header on macOS, Linux and Windows.
+            raw = raw[:9]+b"\xff"+raw[10:]
+            suffix = ".gz"
+        name = hashlib.sha256(raw).hexdigest() + suffix
         assets[name] = raw
         return match["quote"] + "models/" + name + match["quote"]
     document = MODEL_URL.sub(extract_model, document)
@@ -79,7 +86,7 @@ def build(source, output):
     image_dir.mkdir(exist_ok=True)
     model_dir.mkdir(exist_ok=True)
     for name, raw in assets.items():
-        path = (model_dir if name.endswith(".glb") else image_dir) / name
+        path = (model_dir if name.endswith((".glb",".gz")) else image_dir) / name
         if path.is_symlink() or (path.exists() and path.read_bytes() != raw):
             raise FileExistsError(f"Existing asset does not match its content hash: {path}")
         if not path.exists():

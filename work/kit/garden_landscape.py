@@ -30,7 +30,7 @@ def stream(z):
     bend=1.15*sin((z+.8)*.33)+.46*sin(.70*z-.7)
     return -2.92+bend-.50*smooth((bend-.32)/1.08)
 def path_z(x): return 7.45+1.52*sin(x*.32+.43)+.52*sin(x*.7-.9)
-def path_x(z): return 15.0+1.8*sin(z*.26-1.3)+.72*cos(z*.61)
+def path_x(z): return 24.65+.45*sin(z*.4-1.3)+.22*cos(z*.61)
 def shore(x,z):
     # Rounded, uneven coast with a sheltered cove on the eastern shore.
     ax=abs(x-10.1)-17.6
@@ -50,20 +50,24 @@ def terrain(x,z):
     hill+=2.75*math.exp(-((x+6.9)/2.3)**2-((z-6.5)/4.8)**2)
     hill+=2.5*math.exp(-((x-16)/6.0)**2-((z+4.8)/2.8)**2)
     hill*=smooth(high/2.8)
-    inland=-.045+.021*sin(x*.81+z*.57)+hill
+    inland=-.008+smooth(high/1.3)*(-.037+.021*sin(x*.81+z*.57))+hill
     h=-1.05+.12*sin(x*1.2-z*.71)
     return h+(inland-h)*smooth((d+.66)/1.44)
 
 assert all(-.085<terrain(x/2,z/2)<0 for x in range(-1,48) for z in range(-1,48)), 'Uneven buildable land'
 def road(x,z):
-    main=abs(z-path_z(x))-.48
-    fork=abs(x-path_x(z))-.36
-    return min(main, fork if z>5.4 else 99)
+    # Paths lead TO the children's garden. No fixed path crosses a bedroom/rail.
+    bridge=max(abs(z-path_z(x))-.53,x+.58)
+    lane=abs(x-path_x(z))-.36
+    ridge=abs(z+1.32+.29*sin(x*.51))-.42
+    return min(bridge,lane,ridge)
 def ground_color(x,z,h):
     d=min(shore(x,z),stream_bank(x,z),cove(x,z))
     inland=smooth((d-.25)/.72)
     m=.50+.22*sin(.41*x+.15*z)+.16*sin(.70*z-.23*x)+.12*cos(1.8*z+.83*x)
-    lawn=mix(rgb('849e72'),rgb('b9c888'),clamp(m))
+    lawn=mix(rgb('78a579'),rgb('c3d98f'),clamp(m))
+    edge=min(x+.5,23.5-x,z+.5,23.5-z)
+    lawn=mix(lawn,rgb('679577'),.55*smooth((.6-edge+.2*sin(x+z))/1.45))
     # Valley-bottom grasses, the sunlit meadow and the cooler woodland understory.
     lawn=mix(lawn,rgb('849f7b'),.43*math.exp(-((x-1)/4.2)**2))
     lawn=mix(lawn,rgb('d0c28b'),.36*smooth((x-14)/7)*(.5+.5*cos(z*.42)))
@@ -196,7 +200,15 @@ place(sea.finish('Open lake'),'Open lake',0,0,0,group='Water and land')
 
 def crown(m,center,radius,col,species):
     cx,cy,cz=center;rx,ry,rz=radius
-    m.blob(center,radius,col,3,13,7,.115,True)
+    m.blob(center,(rx*.93,ry*.91,rz*.93),col,3,13,7,.167,True)
+    # Small tufts break up the larger volume along the silhouette.
+    state=R.getstate()
+    for j in range(14):
+        a=j*2.40;v=R.uniform(-.46,.94);u=math.sqrt(1-v*v)
+        at=(cx+.78*cos(a)*u*rx,cy+v*ry*.84,cz+.78*sin(a)*u*rz)
+        r=R.uniform(.23,.42)
+        m.blob(at,(rx*r,ry*r*.73,rz*r),tint(col,.95+v*.14+R.random()*.12),3,6,3,.18)
+    R.setstate(state)
     for _ in range(39 if species!='willow' else 30):
         a=R.uniform(0,2*pi);v=R.uniform(-.69,1)
         u=math.sqrt(1-v*v)
@@ -385,8 +397,10 @@ def scatter(key,x,z,s=1,clear=0):
     return place(species[key],key,x,terrain(x,z)-.016,z,R.uniform(0,2*pi),s,'Meadow and woodland',clear)
 
 # The bridge follows the path where it crosses the creek. Its approaches meet the turf.
-bz=path_z(-2.2);bx=stream(bz)
-place(bridge('Willow footbridge'),'Willow footbridge',bx,-.04,bz,-.11,1.10,'Landmarks')
+bz=path_z(-2.2);bx=stream(bz)-.29
+bridge_scale=.79
+assert bx+bridge_scale*2.34 < -.92
+place(bridge('Willow footbridge'),'Willow footbridge',bx,-.04,bz,-.11,bridge_scale,'Landmarks')
 # An irregular line of larger stones breaks the surface further upstream.
 for i in range(8):
     x=stream(16.5)-1.32+i*.39;z=16.5+.19*sin(i*.8)
@@ -397,17 +411,19 @@ def grove(key,x,z,count,spread,scale):
         angle=i*2.4+R.uniform(-.25,.25);r=math.sqrt(i/max(1,count-1))*spread
         a=x+cos(angle)*r;b=z+sin(angle)*r
         if terrain(a,b)<-.24 or (abs(a-bx)<2.9 and abs(b-bz)<1.6):continue
-        scatter(key,a,b,R.uniform(.78,1.18)*scale,1.55)
+        size=R.uniform(.78,1.18)*scale
+        if -.5-1.55*size<a<23.5+1.55*size and -.5-1.55*size<b<23.5+1.55*size:continue
+        scatter(key,a,b,size,1.55)
 
 for key,x,z,count,spread,sc in [
  ('willow',-1.1,2.0,3,2.6,1.03),('oak',-5.9,5.3,5,2.8,1.19),
  ('birch',3.1,-2.9,6,3.8,.95),('pine',11,-3.7,10,4.7,1.13),
- ('pine',22,-4.1,8,4.1,1.20),('blossom',19.5,1.8,4,2.4,.94),
+ ('pine',22,-4.1,8,4.1,1.20),('blossom',19.5,-2.4,4,2.4,.94),
  ('oak',26.9,3.5,5,3.7,1.13),('willow',25.5,12.2,4,2.5,1.05),
  ('birch',20.6,25,7,4.1,1.16),('oak',4.2,25.1,7,4.0,1.12),
  ('willow',-1.1,19.4,4,2.7,1.04),('pine',-6.7,18.5,8,4.6,1.04),
- ('blossom',3.0,12.4,2,1.8,.83),('birch',11.7,18.3,3,1.92,.88),
- ('oak',20.8,16.5,2,2.15,.87),('blossom',10.7,2.0,1,0,.81)]:
+ ('blossom',-5.4,11.4,4,1.8,.83),('birch',11.7,26.1,5,1.92,.88),
+ ('oak',26.8,15.5,2,1.85,.87),('blossom',7.7,-2.4,3,1.6,.81)]:
     grove(key,x,z,count,spread,sc)
 
 for i in range(115):
@@ -416,7 +432,7 @@ for i in range(115):
     if abs(z-bz)<.91 and abs(x-bx)<2.85:continue
     h=terrain(x,z)
     key='reeds' if -.70<h<-.2 and i%3!=1 else 'moss' if i%3 else 'rock'
-    if h>-.96:scatter(key,x,z,R.uniform(.45,1.32),.50)
+    if h>-.96 and x< -1.14:scatter(key,x,z,R.uniform(.45,1.32),.50)
 for i in range(65):
     a=R.uniform(0,2*pi);x=29.8+cos(a)*R.uniform(2.8,4.7);z=12.8+sin(a)*R.uniform(3.6,6.1)
     if -.82<terrain(x,z)<.4:scatter('reeds' if i%3 else 'rock',x,z,R.uniform(.55,1.14),.45)
@@ -432,8 +448,9 @@ for key,x,z,rx,rz,count in [
         if terrain(px,pz)>-.22 and road(px,pz)>.18:scatter(key,px,pz,R.uniform(.57,1.14),.45)
 for i in range(50):
     x=R.uniform(-7,29);z=path_z(x)+R.choice([-1,1])*R.uniform(.25,.74)
+    if x>-.9:z=-1.32-.29*sin(x*.51)+R.uniform(-.4,.4)
     if terrain(x,z)>-.19 and abs(x-bx)>2.6:scatter('steps',x,z,R.uniform(.39,.82),.43)
-for x,z in [(4,1),(7,14),(16,10),(22,4.5),(16,23.5),(4.3,19),(22,22),(10.9,-1.2)]:
+for x,z in [(4,-2.1),(-1.45,14),(25,10),(25,4.5),(16,24.8),(4.3,25),(24.7,22),(10.9,-2.2)]:
     scatter('moss',x,z,R.uniform(.72,1.3),.82)
     scatter('fern',x-.26,z+.29,.80,.57)
 

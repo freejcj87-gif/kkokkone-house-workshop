@@ -113,6 +113,13 @@ const Studio=(()=>{
   const layer=item.layer,others=lot.filter(o=>o.uid!==skipId&&floorOf(o)===level);
   const here=others.filter(o=>o.x===p.x&&o.z===p.z);
   const track=k=>k==='rail-straight'||k==='rail-curve';
+  // A segment owns its two exits, including the edge of the neighbouring cell.
+  // A fence beside the line is fine. A fence across either exit stops a train.
+  const crosses=GardenLife.crossesEdge;
+  if((track(p.kind)&&others.some(o=>parts[o.kind].layer==='edge'&&crosses(p,o)))||
+      (layer==='edge'&&others.some(o=>track(o.kind)&&crosses(o,p)))){
+   return '여기는 기차가 지나가. 벽이나 울타리를 옆으로 돌려 줘.';
+  }
   const coversRail=l=>['floor','object','legacy','roof'].includes(l);
   const tunnelFits=o=>((o.kind==='rail-tunnel'&&p.kind==='rail-straight')||(p.kind==='rail-tunnel'&&o.kind==='rail-straight'))&&o.r%2===p.r%2;
   for(const o of here){
@@ -186,7 +193,7 @@ const Studio=(()=>{
   view.notice=message;render(message);frame();
  }
  // Rendering and controls below share the same world coordinates and art anchors.
- let canvas,ctx,uiReady=false,scheduled=false,drawn=[],map={w:1,h:1,tw:1,cx:0,cy:0};
+ let canvas,ctx,uiReady=false,scheduled=false,drawn=[],meshPass=null,sample=null,map={w:1,h:1,tw:1,cx:0,cy:0};
  let renderLevel=1,drawingSupport=false,exhibitStop='house',exhibitFraming=null,exhibitStoreys=null,exhibitShade=null;
  let editCamera=null,residentFocus=null;
  view.orbit=0;
@@ -410,6 +417,10 @@ const Studio=(()=>{
   if(opacity===1)drawn.push({p,entry:cached,left,top,w,h});
  }
  function hit(px,py){
+  if(meshPass){
+   const item=meshPass.hit(px,py);
+   return item&&(view.overview||floorOf(item)===view.level)?item:null;
+  }
   for(let i=drawn.length-1;i>=0;i--){const h=drawn[i];
    if(h.roofFaces){if(JoinedRoofs.contains(h.roofFaces,px,py))return h.p;continue}
    if(opaqueAt(h.entry,h.left,h.top,h.w,h.h,px,py))return h.p;
@@ -470,8 +481,8 @@ const Studio=(()=>{
   for(const p of lower.sort((a,b)=>order(a)-order(b)))sprite(p,living?.94:.60);
   drawingSupport=false;
  }
- function openPosts(objects,level,lot){
-  if((!view.overview&&!window.TouchBuilder?.wholeHouse())||level>=TowerArt.maxLevel)return [];
+ function openPosts(objects,level,lot,full=false){
+  if((!full&&!view.overview&&!window.TouchBuilder?.wholeHouse())||level>=TowerArt.maxLevel)return [];
   const higher=new Set(lot.filter(p=>floorOf(p)===level+1&&parts[p.kind].layer==='floor').map(p=>p.x+','+p.z));
   const ends=new Set();
   const corners=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
@@ -494,8 +505,26 @@ const Studio=(()=>{
   ctx.fillStyle='#bc9265';ctx.beginPath();ctx.moveTo(a.x-w,bottom);ctx.lineTo(a.x,bottom+w*.5);ctx.lineTo(a.x,top);ctx.lineTo(a.x-w,top-w*.45);ctx.closePath();ctx.fill();
   ctx.fillStyle='#946d50';ctx.beginPath();ctx.moveTo(a.x,bottom+w*.5);ctx.lineTo(a.x+w,bottom);ctx.lineTo(a.x+w,top-w*.45);ctx.lineTo(a.x,top);ctx.closePath();ctx.fill();
  }
+ function structure(lot,limit,visible,proposed=null){
+  const objects=[],posts=[];
+  for(const p of lot){
+   if(floorOf(p)>limit||!visible(p)||p.uid===proposed?.uid)continue;
+   objects.push(!view.roofs&&p.kind==='legacy-house'?{...p,kind:'legacy-walls'}:p);
+  }
+  if(proposed)objects.push({...proposed,uid:proposed.uid??-1});
+  for(let level=1;level<limit;level++){
+   for(const post of openPosts(objects.filter(p=>floorOf(p)===level),level,objects,true))posts.push({...post,level});
+  }
+  const key=limit+':'+objects.map(p=>[p.uid,p.kind,p.x,p.z,p.r,floorOf(p),p.color,p.tone,p.floral].join(',')).join('|');
+  // This 2:1 map follows world coordinates even when the camera is turned.
+  return {objects,posts,key,lightLevel:limit,bake(c){
+   RoomLight.draw(c,objects.filter(p=>floorOf(p)===limit),limit,parts,variant,imageFor,()=>({x:16,y:192}),32);
+  }};
+ }
+ let visit3D=EstateExhibit.enabled&&location.hash==='#3d';
  function draw(){
   if(!canvas||s.mode!=='build'||canvas.clientWidth===0)return;
+  if(HouseOrbit.active){HouseOrbit.request();return}
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -514,14 +543,54 @@ const Studio=(()=>{
   if(view.tour&&residentFocus)updateResidentCamera(w,h,base);
   const showcase=scenic()&&s.studio.pieces.length>0;
   const turn=view.overview&&!showcase?view.orbit:0;
-  const world=window.TouchBuilder?.visibleLot()||s.studio.pieces;
+  const world=sample?s.studio.pieces.map(p=>p.uid===sample.uid?sample:p):window.TouchBuilder?.visibleLot()||s.studio.pieces;
   // Draw rotated copies; editing and undo always refer to the original UID and coordinates.
   const lot=turn?world.map(p=>({...p,...orient(p.x,p.z,turn),r:((p.r||0)+turn)%4})):world;
   map=showcase?sceneMap(w,h):view.overview?TowerArt.overviewMap(w,h,lot,anchor,n):{w,h,tw:base*view.zoom,cx:w/2+view.panX+(n-1-2*startCenter)*base*view.zoom/2,cy:h*.57+view.panY};
   drawn=[];const selected=byUid(view.selected);
   renderLevel=view.level;
-  GardenLandscape.draw({back:byId('world-landscape'),w,h,pw:canvas.width,ph:canvas.height,tw:map.tw,
-   point:worldPoint,lot:world,preview:window.TouchBuilder?.editing()?ghost():null,turn,imageFor,frame});
+  const proposed=ghost(),whole=view.overview||window.TouchBuilder?.wholeHouse();
+  const conflict=proposed&&blocked(proposed,view.mode==='move'?view.selected:null,world);
+  const building=(!view.tour||window.ResidentLife?.active)&&GardenLandscape.ready?structure(world,whole?TowerArt.maxLevel:view.level,
+    p=>shown(turn?{...p,r:((p.r||0)+turn)%4}:p)&&!(view.mode==='move'&&p.uid===view.selected),
+    conflict?null:proposed):null;
+  if(building&&!whole)building.groundLift=(view.level-1)*TowerArt.rise*map.tw;
+  meshPass=GardenLandscape.draw({back:byId('world-landscape'),w,h,pw:canvas.width,ph:canvas.height,tw:map.tw,
+   point:worldPoint,lot:world,preview:conflict?null:proposed,turn,imageFor,frame,building});
+  const spin=byId('house-orbit');if(spin)spin.hidden=!GardenLandscape.ready;
+  if(visit3D&&spin&&meshPass){
+   spin.dataset.fullHouse='true';visit3D=false;
+   requestAnimationFrame(()=>{if(spin.isConnected&&s.mode==='build')spin.click();delete spin.dataset.fullHouse});
+  }
+  if(meshPass){
+   groundGrid();
+   ctx.drawImage(meshPass.house,0,0,w,h);
+   if(!view.tour&&!whole&&view.level>1){
+    const built=new Set(world.filter(p=>floorOf(p)===view.level&&parts[p.kind].layer==='floor'||
+     floorOf(p)===view.level-1&&parts[p.kind].layer==='roof').map(p=>p.x+','+p.z));
+    for(const p of world)if(floorOf(p)===view.level-1&&parts[p.kind].layer==='floor'&&!built.has(p.x+','+p.z)){
+     diamond(p.x,p.z,'#fff0ca47','#466847',1.15);
+    }
+   }
+   if(!whole&&selected&&view.mode==='inspect')diamond(selected.x,selected.z,'#a9eabc33','#2f7759',2);
+   if(proposed)diamond(proposed.x,proposed.z,conflict?'#e5706730':'#f7ecac26',conflict?'#ad4034':'#297455',2);
+   const actors=[];
+   if((whole||view.level===1)&&window.GardenLife){
+    const cars=[];
+    actors.push(...GardenLife.actors({point:worldPoint,orient,orbit:turn,tw:map.tw,n,pieces:world.filter(p=>floorOf(p)===1),
+     frame,level:1,overview:view.overview&&!showcase,cars}));
+    meshPass.train(ctx,cars);
+   }
+   if(view.tour&&window.ResidentLife?.active){
+    const actor=ResidentLife.actor({point:worldPoint,tw:map.tw,level:view.level});
+    if(actor)actors.push(actor);
+   }
+   for(const actor of actors.sort((a,b)=>a.depth-b.depth)){
+    ctx.save();actor.draw(ctx);ctx.restore();
+    if(actor.pos?.pet||actor.sight)meshPass.foreground(ctx,actor.pos,worldPoint(actor.pos.x,actor.pos.z,view.level));
+   }
+   window.TouchBuilder?.markers(ctx,point,map.tw);return;
+  }
   if(showcase)castExhibitShadow(w,h,dpr);
   else{
    groundGrid();
@@ -535,7 +604,6 @@ const Studio=(()=>{
    if(selected&&view.mode==='inspect')diamond(selected.x,selected.z,'#a9eabc70','#2f7759',2);
    if(view.mode!=='inspect')diamond(view.cursor.x,view.cursor.z,'#f7ecac89','#297455',2);
   }
-  const proposed=ghost();
   if(view.walk){
    const t=Math.min(1,(performance.now()-view.walk.start)/view.walk.time),k=t*t*(3-2*t);
    view.bird=[view.walk.from[0]+(view.walk.to[0]-view.walk.from[0])*k,view.walk.from[1]+(view.walk.to[1]-view.walk.from[1])*k];
@@ -968,6 +1036,13 @@ const Studio=(()=>{
   const all=widget('tower-overview',view.overview?'층 꾸미기':'집 전체 보기',toggleOverview);
   all.setAttribute('aria-pressed',String(view.overview));
   floorTools.append(select);if(built.size||view.overview)floorTools.append(all);
+  if(built.size&&!view.tour){
+   const spin=widget('house-orbit','3D 둘러보기',()=>HouseOrbit.open({structure,frame,level:view.level,overview:view.overview||spin.dataset.fullHouse==='true',
+    pieces:s.studio.pieces,garden:s.studio.gardenLife,imageFor,roofs:view.roofs,frontOpen:view.frontOpen,edit(p){
+     setFloor(floorOf(p));view.cursor={x:p.x,z:p.z};inspect(p.uid);
+    }}));
+   spin.hidden=!GardenLandscape.ready;floorTools.append(spin);
+  }
   if((view.tour||view.overview)&&s.studio.pieces.length){
    tools.append(widget('postcard-open','집 사진 찍기',()=>HousePostcard.open(draw,cache)));
   }
@@ -1047,6 +1122,49 @@ const Studio=(()=>{
  function slot(p){return parts[p.kind].layer==='edge'?heading[p.r]+'쪽 경계':{floor:'바닥',roof:'지붕',ground:'바닥 장식',object:'물건',legacy:'예전 집'}[parts[p.kind].layer]}
  function tileLabel(p){return String.fromCharCode(65+p.x)+(p.z+1)}
  function toolButton(parent,label,id,fn,disabled=false){const b=button(label,'studio-action',fn);b.id=id;b.disabled=disabled;parent.append(b);return b}
+ function remodel(original){
+  const eligible=item=>item.layer==='edge'?['structure','wall'].includes(item.section):['floor','roof'].includes(item.layer);
+  const layer=parts[original.kind].layer;
+  const options=Object.values(parts).filter(p=>p.layer===layer&&eligible(p));
+  const dialog=document.createElement('dialog');dialog.id='remodel';dialog.setAttribute('aria-label','우리 집 부품 바꾸기');
+  dialog.innerHTML='<div class="remodel-options"></div><div class="remodel-actions"><p role="status"></p>'+
+    '<button id="remodel-back">그만 보기</button><button id="remodel-place">이걸로 바꾸기</button></div>';
+  const items=dialog.firstChild,place=dialog.querySelector('#remodel-place'),status=dialog.querySelector('p');
+  const old=value(original);
+  function preview(item){
+   sample={...original,kind:item.id};
+   if(item.id!==original.kind){delete sample.floral;delete sample.tone}
+   const next=value(sample),spend=[],refund=[],missing=[];
+   for(const k of materials){
+    const delta=(next.cost[k]||0)-(old.cost[k]||0);
+    if(delta>0)spend.push(MATERIAL[k][0]+' '+delta+'개');
+    if(delta<0)refund.push(MATERIAL[k][0]+' '+(-delta)+'개');
+    if(delta>s.stock[k])missing.push(MATERIAL[k][0]+' '+(delta-s.stock[k])+'개');
+   }
+   if(next.tickets<old.tickets)refund.push('꾸미기권 '+(old.tickets-next.tickets)+'장');
+   if(next.tickets>old.tickets)spend.push('꾸미기권 '+(next.tickets-old.tickets)+'장');
+   if(next.tickets>old.tickets+s.balance.tickets)missing.push('꾸미기권');
+   for(const b of items.children)b.setAttribute('aria-pressed',String(item.id===b.dataset.kind));
+   place.disabled=!!missing.length||item.id===original.kind;
+   status.textContent=original.kind===item.id?'지금 모습이야. 다른 모양을 눌러 봐.':
+    missing.length?missing.join(', ')+' 더 모으면 바꿀 수 있어.':
+    (spend.length?spend.join(', ')+' 사용':'더 필요한 재료 없음')+(refund.length?' · '+refund.join(', ')+' 돌려받기':'');
+   frame();
+  }
+  for(const item of options){
+   const b=button(item.label,'',()=>preview(item));b.dataset.kind=item.id;
+   const art=new Image();art.alt='';art.src=icon(item.id);b.prepend(art);items.append(b);
+  }
+  function close(){sample=null;dialog.close();dialog.remove();frame()}
+  dialog.oncancel=e=>{e.preventDefault();close()};
+  dialog.querySelector('#remodel-back').onclick=close;
+  place.onclick=()=>{
+   const next=sample;close();
+   if(next&&byUid(original.uid)===original)commit(original,next,'같은 자리에 새 부품을 끼웠어!');
+  };
+  document.body.append(dialog);dialog.showModal();preview(parts[original.kind]);
+  items.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+ }
  function panel(){
   const c=byId('content');c.replaceChildren();
   if(view.tour&&window.ResidentLife?.active){ResidentLife.panel(c);return}
@@ -1100,6 +1218,9 @@ const Studio=(()=>{
    description.textContent=floorOf(selected)+'층 · '+tileLabel(selected)+' · '+slot(selected)+(view.mode==='move'?' · 새 자리를 눌러 줘.':'');wrap.append(description);
    const actions=document.createElement('div');actions.className='studio-action-row';wrap.append(actions);
    if(view.mode==='move'){toolButton(actions,'이동 취소','cancel-move',()=>inspect(selected.uid));return}
+   const kind=parts[selected.kind];
+   if(['floor','roof'].includes(kind.layer)||kind.layer==='edge'&&['wall','structure'].includes(kind.section))
+    toolButton(actions,kind.layer==='edge'?'창·문·벽 바꾸기':kind.layer==='floor'?'바닥 바꾸기':'지붕 바꾸기','remodel-open',()=>remodel(selected));
    toolButton(actions,'옮기기','move',()=>{const dep=floorDependency(selected);if(dep){feedback(dep);return}if(window.TouchBuilder){window.TouchBuilder.movePiece(selected);return}view.mode='move';feedback('층과 자리를 고르면 옮길 수 있어.')});
    if(window.EstateUI)toolButton(actions,'색 고르기','estate-paint-open',()=>window.EstateUI.openPaint());
    if(!parts[selected.kind].fixed)toolButton(actions,'↻ 돌리기','rotate-piece',turn);

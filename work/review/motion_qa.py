@@ -30,6 +30,24 @@ def observe(page):
       const srcs=new Map(Object.entries(GARDEN_MOTION).map(([key,m])=>[m.src,key])), known=new WeakMap();
       const draw=CanvasRenderingContext2D.prototype.drawImage;
       window.motionSamples={};
+      // Observe the instanced engine and carriage in the WebGL editor as well
+      // as the sprite atlas on devices where WebGL is disabled.
+      if(window.WebGL2RenderingContext){
+        const gl=WebGL2RenderingContext.prototype,upload=gl.bufferData;
+        let vehicle=0;
+        gl.bufferData=function(target,data,usage){
+          if(usage===this.STREAM_DRAW&&data?.length===10){
+            const id=vehicle++%2?'rail-carriage':'rail-engine';
+            const program=this.getParameter(this.CURRENT_PROGRAM);
+            const basis=name=>this.getUniform(program,this.getUniformLocation(program,name))[0];
+            const yaw=Math.atan2(data[5],data[4])+Math.atan2(basis('basisZ'),basis('basisX'))-Math.PI/4;
+            const p=Studio.point(data[0],data[2],1);
+            (motionSamples[id]??=[]).push({angle:(Math.round(yaw*24/Math.PI)+96)%48,pose:0,
+              screenX:p.x,screenY:p.y,t:performance.now()});
+          }
+          return upload.apply(this,arguments);
+        };
+      }
       CanvasRenderingContext2D.prototype.drawImage=function(im,...args){
         if(this.canvas.id==='lot-canvas'&&args.length===8){
           if(!known.has(im))known.set(im,srcs.get(im.src));

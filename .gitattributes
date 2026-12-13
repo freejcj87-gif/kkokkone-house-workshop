@@ -8,5 +8,6 @@
 *.webp binary
 *.png binary
 *.glb binary
+*.gz binary
 *.blend binary
 *.jpg binary

@@ -8,7 +8,7 @@
     const id=[library.key,family.key,variant.key].join('-');
     const layer=variant.layer||family.layer||'object';
     const item={id,label:variant.name,section:family.group,layer,
-     cost:variant.cost||family.cost||{wood:1},
+     cost:variant.cost||family.cost||{wood:1},model:pen=>family.model(variant,pen),
      family:family.key,familyName:family.name,groundOnly:family.group!=='interior'};
     if(STUDIO_ART.items[id])throw new Error('Repeated part '+id);
     const views=Array.from({length:4},(_,angle)=>({

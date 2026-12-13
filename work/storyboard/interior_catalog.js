@@ -170,6 +170,11 @@
     types.forEach(([type,noun,extra],j)=>{
       const family={key:key+'-'+type,name:noun,group:'interior',cost:extra||baseCost,layer,
         variants:profiles.map(([id,label],i)=>({key:id,name:label+' '+noun,i})),
+        model(v,pen) {
+          const s=new Drawing(0);
+          s.face=pen.face;
+          draw(s,type,v.i,schemes[(v.i+3*j)%schemes.length]);
+        },
         draw(v,a) {const s=new Drawing(a),p=schemes[(v.i+3*j)%schemes.length];draw(s,type,v.i,p);return s.finish();}
       };
       families.push(family);

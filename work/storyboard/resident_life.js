@@ -155,7 +155,7 @@ window.ResidentLife=(()=>{
   const at=env.point(x,z),depth=z-x+(action==='rest'?.65:.12);
   const unit=env.tw/Math.SQRT2,bodyY=at.y-elevation*unit*.866;
   const sight=[[at.x,bodyY-unit*.58],[at.x-unit*.095,bodyY-unit*.44],[at.x+unit*.095,bodyY-unit*.44],[at.x,bodyY-unit*.30]];
-  return {depth,sight,draw(c){
+  return {depth,sight,pos:{x,z},draw(c){
    const img=ResidentArt.picture(style,heading,action,phase),u=env.tw/Math.SQRT2,w=u/.99;
    c.save();c.fillStyle='rgba(49,43,35,.20)';c.beginPath();c.ellipse(at.x,at.y-elevation*u*.866,u*.17,u*.052,-.08,0,2*Math.PI);c.fill();
    if(pianoSeat){

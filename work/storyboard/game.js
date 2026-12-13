@@ -319,7 +319,7 @@ if(EstateExhibit.enabled){
 ParentReport.connect();
 if(ParentReport.active()){ParentReport.open()}else if(EstateExhibit.enabled&&(validAge(s.age)||s.mode==='build')){
  const gardenLink=location.hash==='#garden';
- if(gardenLink)s.mode='build';
+ if(gardenLink||location.hash==='#3d')s.mode='build';
  showApp();
  if(gardenLink){
   Studio.focusGarden(7,7,window.innerWidth<600?12:17);

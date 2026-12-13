@@ -41,6 +41,8 @@ if not args.draft:
         assert 'landscape-valley-'+str(turn) in art
 model=landscape/'stream-garden.glb'
 model_url=('data:model/gltf-binary;base64,'+base64.b64encode(model.read_bytes()).decode('ascii')) if model.is_file() or not args.draft else ''
+kit=landscape/'house-kit.glb'
+kit_url=('data:model/gltf-binary;base64,'+base64.b64encode(kit.read_bytes()).decode('ascii')) if kit.is_file() or not args.draft else ''
 estate_scenes={}
 first_look=args.assets/'resident'/'first-look.webp'
 if first_look.is_file() or not args.draft:
@@ -113,6 +115,7 @@ if manifest.exists() or not args.draft:
         motion[actor]={**record,'src':encode_image(path)}
 scripts=['const ESTATE_SCENES=window.ESTATE_SCENES='+compact(estate_scenes)+';',
          'const GARDEN_SCENE='+compact(model_url)+';',
+         'const HOUSE_KIT='+compact(kit_url)+';',
          'const GARDEN_MOTION='+compact(motion)+';',
          'const HANDBOOK_BOUNDS='+compact(bounds)+';',
          'const ESTATE_PRINTS='+compact(print_art)+';',
@@ -120,6 +123,9 @@ scripts=['const ESTATE_SCENES=window.ESTATE_SCENES='+compact(estate_scenes)+';',
          "for (const [k,v] of Object.entries(STUDIO_ART.items)) if (k.startsWith('material-')) ART[k]=v.views[0].src;"]
 for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','pet_style.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','room_light.js','resident_face.js','resident_art.js','resident_closet.js','resident_life.js','landscape.js','studio.js','crafting.js','parent_report.js','game.js'):
     path=HERE/name
+    if name=='landscape.js':
+        scripts.append((HERE/'construction.js').read_text(encoding='utf-8'))
+        scripts.append((HERE/'orbit.js').read_text(encoding='utf-8'))
     if args.draft and not path.exists():
         continue
     scripts.append(path.read_text(encoding='utf-8'))

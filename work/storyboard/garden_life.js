@@ -26,6 +26,12 @@ window.GardenLife=(()=>{
    // The render camera rotates +Z to +X at 90 degrees, so N turns to W.
    return (p.kind==='rail-straight'?[0,2]:[0,1]).map(d=>wrap(d-(p.r||0),4));
  }
+ function crossesEdge(rail,edge){
+   const direction=edge.r||0;
+   const [dx,dz]=DIR[direction];
+   return (rail.x===edge.x&&rail.z===edge.z&&ports(rail).includes(direction))||
+    (rail.x===edge.x+dx&&rail.z===edge.z+dz&&ports(rail).includes((direction+2)%4));
+ }
  function railMap(pieces){
    const map=new Map();
    for(const p of pieces)if(floor(p)===1&&tracks.has(p.kind))map.set(key(p.x,p.z),p);
@@ -34,9 +40,18 @@ window.GardenLife=(()=>{
  function findRoutes(pieces){
    if(trackSource===pieces&&routeCache)return routeCache;
    const map=railMap(pieces),cycles=[],used=new Set();let ends=0;
+   // Old houses can have a fence across an exit. Keep the child's save intact
+   // and stop that line until they move the fence.
+   const closed=new Set();
+   for(const p of pieces)if(floor(p)===1&&Studio.parts[p.kind]?.layer==='edge'){
+     const [dx,dz]=DIR[p.r||0];
+     for(const rail of [map.get(key(p.x,p.z)),map.get(key(p.x+dx,p.z+dz))]){
+       if(rail&&crossesEdge(rail,p))closed.add(rail.uid);
+     }
+   }
    function neighbour(p,dir){
      const [dx,dz]=DIR[dir],next=map.get(key(p.x+dx,p.z+dz));
-     return next&&ports(next).includes((dir+2)%4)?next:null;
+     return next&&!closed.has(p.uid)&&!closed.has(next.uid)&&ports(next).includes((dir+2)%4)?next:null;
    }
    for(const track of map.values()){
      for(const d of ports(track))if(!neighbour(track,d))ends++;
@@ -80,9 +95,9 @@ window.GardenLife=(()=>{
  function carriagePose(route,distance){
    // Each pair of axles follows the rail. Their chord determines the coach's
    // rigid-body heading and brings its centre inward on tight bends.
-   const a=onRoute(route,distance-.224),b=onRoute(route,distance+.224);
+   const a=onRoute(route,distance-.151),b=onRoute(route,distance+.151);
    const heading=Math.atan2(b.x-a.x,b.z-a.z),dx=Math.sin(heading),dz=Math.cos(heading);
-   return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,dx,dz,heading,r:wrap(Math.round(heading/(Math.PI/2)),4)};
+   return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,dx,dz,heading,roll:distance/.078,r:wrap(Math.round(heading/(Math.PI/2)),4)};
  }
  function hitch(car,offset){return {x:car.x+car.dx*offset,z:car.z+car.dz*offset}}
  function consist(route,distance){
@@ -331,7 +346,7 @@ window.GardenLife=(()=>{
    const route=selectRoute(network,data.train);
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const depth=pos=>{const at=env.orient?env.orient(pos.x,pos.z):pos;return at.z-at.x};
-   const list=(pos,draw,extra=0)=>items.push({depth:depth(pos)+.065+extra,draw});
+   const list=(pos,draw,extra=0)=>items.push({pos,depth:depth(pos)+.065+extra,draw});
    if(!route){
      trainClock=null;trainSpeed=0;routeKey='';
      if(data.train.running){data.train.running=false;data.train.distance=0;save()}
@@ -341,7 +356,7 @@ window.GardenLife=(()=>{
      const tunnels=env.pieces.filter(p=>floor(p)===1&&p.kind==='rail-tunnel');
      const cars=consist(route,trainOffset),rear=hitch(cars[0],-.345),front=hitch(cars[1],.345);
      const socket={x:(front.x+rear.x)/2,z:(front.z+rear.z)/2};
-     if(!tunnels.some(p=>Math.abs(socket.x-p.x)<.44&&Math.abs(socket.z-p.z)<.44))list(socket,c=>{
+     if(!env.cars&&!tunnels.some(p=>Math.abs(socket.x-p.x)<.44&&Math.abs(socket.z-p.z)<.44))list(socket,c=>{
        const a=env.point(rear.x,rear.z),b=env.point(front.x,front.z),lift=env.tw*.067;
        c.save();c.lineCap='round';c.strokeStyle='#5f5542';c.lineWidth=Math.max(1,env.tw*.024);
        c.beginPath();c.moveTo(a.x,a.y-lift);c.lineTo(b.x,b.y-lift);c.stroke();c.restore();
@@ -350,6 +365,11 @@ window.GardenLife=(()=>{
        const pos=cars[i];
        trainHits.push(pos);
        const arch=tunnels.find(p=>Math.abs(pos.x-p.x)<.44&&Math.abs(pos.z-p.z)<.44);
+       if(env.cars){
+         env.cars.push({...pos,color:data.train.paint});
+         if(!i&&!arch&&live&&trainSpeed>.18&&!reduced)list(pos,c=>steam(c,env,route,now));
+         continue;
+       }
        const paint=c=>{
          drawActor(c,env,id,pos,'idle',0,data.train.paint);
          if(!i&&!arch&&live&&trainSpeed>.18&&!reduced)steam(c,env,route,now);
@@ -370,7 +390,7 @@ window.GardenLife=(()=>{
      }
      if(live&&!motion&&!reduced)roam(dog,now);
      lastDog=dogNow(dog,now);
-     const pos={...lastDog};list(pos,c=>{
+     const pos={...lastDog,pet:true};list(pos,c=>{
        const recent=dogBubble&&now>=dogBubble.since&&now<dogBubble.until;
        const gesture=recent&&['pet','feed','paw'].includes(dogBubble.action)?dogBubble.action:'idle';
        const action=motion&&pos.travel>0?'walk':gesture;
@@ -648,5 +668,6 @@ window.GardenLife=(()=>{
    save();
  });
  document.addEventListener('visibilitychange',()=>{trainClock=null;if(!document.hidden)refresh()});
- return {toolbar,actors,tap,open,findRoutes,onRoute,consist,ports};
+ return {toolbar,actors,tap,open,findRoutes,onRoute,consist,ports,crossesEdge,
+  showPet(c,env,dog){drawActor(c,env,'pet-dog-'+dog.breed,{...dog,heading:dog.heading??(dog.r||0)*Math.PI/2},'idle',0,null,dog.style)}};
 })();
