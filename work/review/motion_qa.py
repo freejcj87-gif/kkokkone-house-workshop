@@ -50,6 +50,11 @@ def observe(page):
       }
       CanvasRenderingContext2D.prototype.drawImage=function(im,...args){
         if(this.canvas.id==='lot-canvas'&&args.length===8){
+          for(const p of im.liveFrame||[])if(p.type==='dog'){
+            const id='pet-dog-'+p.breed,at=Studio.point(p.x,p.z,1);
+            (motionSamples[id]??=[]).push({action:p.action,phase:p.phase,angle:p.heading,
+              screenX:at.x,screenY:at.y,t:performance.now(),mesh:true});
+          }
           if(!known.has(im))known.set(im,srcs.get(im.src));
           const id=known.get(im);
           if(id){
@@ -128,13 +133,15 @@ def run(browser):
     for i in range(33):
         page.clock.run_for(80)
         if args.demo:frames.append(crop(page,*center,max(2.8,dist(start,end)*.7+1.35)))
-    gait=page.evaluate("Array.from(new Set(motionSamples['pet-dog-corgi'].map(q=>q.pose).filter(n=>n>=1&&n<=8)))")
+    gait=page.evaluate("""Array.from(new Set(motionSamples['pet-dog-corgi'].map(q=>
+      q.mesh ? (q.action==='walk'?1+Math.floor(8*(q.phase%1)):0) : q.pose).filter(n=>n>=1&&n<=8)))""")
     assert len(gait)>=7,gait
     for action in ('pet','feed','walk','paw'):
         panel(page,'puppy');click(page,'garden-care-'+action);page.clock.run_for(3500 if action=='walk' else 1200)
     assert page.evaluate("""['feed','paw','pet'].every(action=>{
       const [s,n]=GARDEN_MOTION['pet-dog-corgi'].poses[action];
-      return new Set(motionSamples['pet-dog-corgi'].filter(q=>q.pose>=s&&q.pose<s+n).map(q=>q.pose)).size>=4;
+      return new Set(motionSamples['pet-dog-corgi'].filter(q=>q.mesh?q.action===action:q.pose>=s&&q.pose<s+n)
+        .map(q=>q.mesh?Math.floor((q.phase%1)*n):q.pose)).size>=4;
     })""")
     dog=page.evaluate('s.studio.gardenLife.dog')
     page.reload();click(page,'resume-game');page.clock.run_for(90)
@@ -143,7 +150,7 @@ def run(browser):
     assert abs(park-after['train']['distance'])<.01,(park,after)
     page.emulate_media(reduced_motion='reduce')
     observe(page);panel(page,'puppy');click(page,'garden-care-walk');page.clock.run_for(400)
-    assert page.evaluate("motionSamples['pet-dog-corgi'].every(q=>q.pose===0)")
+    assert page.evaluate("motionSamples['pet-dog-corgi'].every(q=>q.mesh?q.action==='idle':q.pose===0)")
     click(page,'tower-overview');page.clock.run_for(100)
     direction=page.evaluate("motionSamples['rail-engine'].at(-1).angle")
     for quarter in range(1,5):

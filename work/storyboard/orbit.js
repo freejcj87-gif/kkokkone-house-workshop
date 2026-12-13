@@ -20,9 +20,47 @@ const HouseOrbit=(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ride=false,distance=train?.distance||0,previous=0,timer;
   find('ride').hidden=!route;
-  const top=Math.max(...game.pieces.map(p=>p.level||1));
-  floor.add(new Option('집 전체','all'));
-  for(let i=1;i<=top;i++)floor.add(new Option(i===1?'1층 · 정원':i+'층까지',i));
+  const top=Math.max(1,...game.pieces.map(p=>p.level||1)),living=!!game.living;
+  let subject=living?'kid':null;
+  const dog=game.garden?.dog;
+  const task=document.createElement('select'),tip=dialog.querySelector('.orbit-tip');
+  function lifeMenu(){
+   task.replaceChildren(new Option('뭐 할까?',''));
+   if(subject==='dog'){
+    for(const [k,label] of [['pet','쓰다듬기'],['feed','밥 주기'],['walk','산책'],['ball','공놀이']])task.add(new Option(label,k));
+    find('who').textContent='나 보기';
+   }else{
+    for(const p of ResidentLife.fixtures())task.add(new Option(Studio.parts[p.kind].label+' · '+ResidentLife.labels[ResidentLife.activity(p)],String(p.uid)));
+    find('who').textContent='강아지 보기';
+   }
+   task.disabled=task.options.length===1;
+  }
+  function choose(p){
+   const ok=p&&ResidentLife.activity(p)?ResidentLife.perform(p):false;
+   if(!ok){tip.textContent='가구 옆에 걸어갈 수 있는 빈칸이 필요해.';tip.hidden=false;return}
+   if(p.kind.includes('piano'))spin=1.33-(p.r||0)*Math.PI/2;
+   tip.hidden=true;subject='kid';lifeMenu();request();
+  }
+  if(living){
+   dialog.classList.add('life-camera');dialog.setAttribute('aria-label','3D 가까이 보기');
+   find('close').textContent='‹ 돌아가기';find('ride').hidden=true;find('roof').hidden=true;
+   task.setAttribute('aria-label','생활 고르기');find('wall').before(task);
+   const who=document.createElement('button');who.dataset.act='who';who.hidden=!dog;
+   find('reset').after(who);
+   who.onclick=()=>{
+    subject=subject==='dog'?'kid':'dog';
+    if(subject==='dog'&&maxLevel()!==1){floor.value='1';game.changeFloor(1)}
+    reset();lifeMenu();tip.hidden=true;
+   };
+   task.onchange=()=>{
+    const id=task.value;task.value='';if(!id)return;
+    if(subject==='dog'){GardenLife.careDog(id,true);tip.hidden=true;request()}
+    else choose(ResidentLife.fixtures().find(p=>p.uid===Number(id)));
+   };
+   tip.textContent='가구를 누르거나 위에서 하고 싶은 일을 골라 봐.';
+   find('reset').textContent='처음 각도';lifeMenu();
+  }else floor.add(new Option('집 전체','all'));
+  for(let i=1;i<=top;i++)floor.add(new Option(i===1?(living?'1층':'1층 · 정원'):i+(living?'층':'층까지'),i));
   floor.value=game.overview?'all':String(Math.min(game.level,top));
   let ceiling=game.roofs,cutaway=game.frontOpen,spin,pitch,zoom,panX,panY,queued=0,model=null,target=null,moved=false;
   const maxLevel=()=>floor.value==='all'?top:Number(floor.value);
@@ -32,7 +70,7 @@ const HouseOrbit=(()=>{
   };
   function reset(){
    ride=false;previous=0;find('ride').textContent='기차 따라가기';find('ride').setAttribute('aria-pressed','false');
-   spin=Math.PI*.21;pitch=.57;zoom=1;panX=0;panY=0;setTarget(null);request();
+   spin=living?.48:Math.PI*.21;pitch=living?.395:.57;zoom=1;panX=0;panY=0;setTarget(null);request();
   }
   function request(){
    if(!queued&&current===request)queued=requestAnimationFrame(paint);
@@ -52,19 +90,30 @@ const HouseOrbit=(()=>{
    if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
    ctx.setTransform(pw/w,0,0,ph/h,0,0);
    const level=maxLevel(),lot=game.pieces.filter(p=>(p.level||1)<=level);
+   const child=living?ResidentLife.actor({orbit:true,level})?.figure:null;
+   const pup=dog?GardenLife.dogModel(dog,now):null;
+   if(pup&&!reduced&&!timerNeedsTrain())timer=setTimeout(request,pup.action==='idle'?95:34);
+   function timerNeedsTrain(){return route&&(ride||train?.running&&!reduced)}
+   const focus=subject==='dog'?pup:child?LivingRig.pose(child):null;
    const ax=Math.cos(spin),az=Math.sin(spin),bx=-az*Math.sin(pitch),bz=ax*Math.sin(pitch),up=Math.cos(pitch);
    const visible=p=>{
     const item=Studio.parts[p.kind];
     if(!ceiling&&item.layer==='roof')return false;
+    // Cut a narrow sight line through props, keeping the active fixture in place.
+    if(cutaway&&focus&&p.uid!==focus.goal?.uid&&(p.level||1)===(focus.level||1)&&
+      (item.layer==='object'||item.layer==='legacy')){
+     const dx=p.x-focus.x,dz=p.z-focus.z,ahead=dz*ax-dx*az;
+     if(ahead>.34&&ahead<Math.min(3.4,1.35/Math.tan(pitch)+.65)&&Math.abs(dx*ax+dz*az)<.86)return false;
+    }
     if(!cutaway||item.layer!=='edge'||!['structure','wall'].includes(item.section))return true;
     return [-bz,bx,bz,-bx][p.r||0]<=.0001;
    };
    const b=game.structure(lot,level,visible);
    const xs=lot.map(p=>p.x),zs=lot.map(p=>p.z);
-   const cx=ride?cars[0].x:(Math.min(...xs)+Math.max(...xs))*.5,cz=ride?cars[0].z:(Math.min(...zs)+Math.max(...zs))*.5;
-   const diameter=Math.hypot(Math.max(...xs)-Math.min(...xs)+1,Math.max(...zs)-Math.min(...zs)+1);
-   const height=ride?.64:(level-1)*Construction.rise+1.2;
-   const scale=(ride?Math.min(w/4,h/3.2,180):Math.max(5,Math.min(172,(w-32)/(diameter+.55),(h-140)/(.56*diameter+height+.65))))*zoom;
+   const cx=focus?focus.x:ride?cars[0].x:xs.length?(Math.min(...xs)+Math.max(...xs))*.5:5,cz=focus?focus.z:ride?cars[0].z:zs.length?(Math.min(...zs)+Math.max(...zs))*.5:5;
+   const diameter=xs.length?Math.hypot(Math.max(...xs)-Math.min(...xs)+1,Math.max(...zs)-Math.min(...zs)+1):4;
+   const height=focus?2*(focus.base||0)+(subject==='dog'?.43:focus.bed?.86+.4*focus.sleep:.81+.18*(focus.sit||0)):ride?.64:(level-1)*Construction.rise+1.2;
+   const scale=(focus?Math.min(w/2.45,h/1.97,340)*(subject==='dog'?1.33:1):ride?Math.min(w/4,h/3.2,180):Math.max(5,Math.min(172,(w-32)/(diameter+.55),(h-140)/(.56*diameter+height+.65))))*zoom;
    const point=(x,z,l=1)=>({x:w*.5+panX+scale*((x-cx)*ax+(z-cz)*az),
     y:h*.50+panY+scale*((x-cx)*bx+(z-cz)*bz+up*(height/2-(l-1)*Construction.rise))});
    model=GardenLandscape.draw({back,w,h,pw,ph,tw:scale*Math.SQRT2,elevation:scale*up,point,lot,
@@ -72,9 +121,9 @@ const HouseOrbit=(()=>{
    ctx.drawImage(back,0,0,w,h);
    if(model){
     ctx.drawImage(model.house,0,0,w,h);
-    model.train(ctx,cars);
-    const dog=game.garden?.dog;
-    if(dog){
+    const rig=model.hasRig();
+    model.train(ctx,cars,rig?[child,pup].filter(Boolean):[]);
+    if(dog&&!rig){
      const a=Math.PI/4-spin;
      const orient=(x,z)=>({x:x*Math.cos(a)-z*Math.sin(a),z:x*Math.sin(a)+z*Math.cos(a)});
      GardenLife.showPet(ctx,{point,tw:scale*Math.SQRT2,orient,orbit:true},dog);
@@ -102,7 +151,10 @@ const HouseOrbit=(()=>{
    edit(){if(target){dialog.close();game.edit(target)}}
   };
   for(const [name,fn] of Object.entries(actions))find(name).onclick=fn;
-  floor.onchange=reset;
+  floor.onchange=()=>{
+   if(living){game.changeFloor(maxLevel());subject='kid';lifeMenu();tip.hidden=true}
+   reset();
+  };
   function info(){
    const [a,b]=Array.from(pointers.values());
    return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(4,Math.hypot(a.x-b.x,a.y-b.y))}:a;
@@ -127,7 +179,15 @@ const HouseOrbit=(()=>{
   canvas.onpointerup=e=>{
    if(!pointers.delete(e.pointerId)||moved||!model)return;
    const box=canvas.getBoundingClientRect();
-   setTarget(model.hit(e.clientX-box.left,e.clientY-box.top));
+   const hit=model.hit(e.clientX-box.left,e.clientY-box.top);
+   if(living){
+    if(hit&&(hit.level||1)===maxLevel()){
+     if(ResidentLife.activity(hit))choose(hit);
+     else if(Studio.parts[hit.kind]?.layer==='floor'){subject='kid';lifeMenu();ResidentLife.choose(null,hit);tip.hidden=true}
+    }
+    return;
+   }
+   setTarget(hit);
    dialog.querySelector('.orbit-tip').hidden=true;
   };
   canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
@@ -135,7 +195,7 @@ const HouseOrbit=(()=>{
   dialog.onkeydown=e=>{
    const keys={ArrowLeft:actions.left,ArrowRight:actions.right,ArrowUp:()=>turn(0,.1),ArrowDown:()=>turn(0,-.1),
      '+':actions.more,'=':actions.more,'-':actions.less,Home:reset};
-   if(e.target!==floor&&keys[e.key]){e.preventDefault();e.stopPropagation();keys[e.key]()}
+   if(e.target!==floor&&e.target!==task&&keys[e.key]){e.preventDefault();e.stopPropagation();keys[e.key]()}
   };
   const observer=new ResizeObserver(request);
   dialog.onclose=()=>{

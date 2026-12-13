@@ -72,6 +72,13 @@ def wardrobe(page,url,breed,shots):
       window.outfitPoses=[];const real=PetStyle.draw;PetStyle.draw=function(...a){
        if(a[0].canvas.id==='lot-canvas')outfitPoses.push([a[1],a[2].kind,a[4],a[5]]);
        return real.apply(this,a)};
+      const draw=CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+       if(this.canvas.id==='lot-canvas')for(const p of image.liveFrame||[]){
+        if(p.type==='dog')outfitPoses.push([p.breed,p.style.kind,p.action,p.phase]);
+       }
+       return draw.call(this,image,...args);
+      };
       Studio.frame();await new Promise(done=>setTimeout(done,180));return outfitPoses
     }""")
     assert any(row[:2]==[breed,'scarf'] for row in draws),draws

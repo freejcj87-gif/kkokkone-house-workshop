@@ -2,6 +2,24 @@
 
 [게임 열기](https://freejcj87-gif.github.io/kkokkone-house-workshop/)
 
+[견본집에서 3D 생활 체험하기](https://freejcj87-gif.github.io/kkokkone-house-workshop/?house=show#life)
+
+내 집에서는 **우리 집 생활 → 3D 가까이 보기**를 누르세요. 한 손가락으로 시점을 돌리고 두 손가락으로 확대할 수 있습니다. 가구를 누르거나 **뭐 할까?**에서 행동을 골라 보세요. 견본집은 1층 소파, 2층 책장과 이층침대, 4층 피아노를 추천합니다. **강아지 보기**에서는 밥을 주거나 공을 던질 수 있습니다. 견본집과 내 집은 별도로 저장합니다.
+
+캐릭터와 강아지는 옷장과 강아지 꾸미기에 저장한 모습으로 등장합니다. 입체 화면에는 WebGL 2가 필요합니다. 사용할 수 없으면 기본 생활 화면에서 계속 놀 수 있습니다.
+
+<details><summary>Blender 모델과 생활 동작을 수정하는 방법</summary>
+
+사람과 강아지의 뼈대, 부위별 메시, 의상과 장식은 `outputs/assets/landscape/living.blend`에 있습니다. `work/kit/garden_living.py`에서 형태를 바꾼 다음 아래 명령을 실행하면 Blender 원본과 게임용 `living.glb`를 함께 다시 만듭니다. 이 명령은 기존 두 파일을 덮어씁니다. GLB의 extras에 있는 관절과 착용 조건을 읽고 `work/storyboard/living.js`에서 실제 가구의 위치와 회전에 맞춰 자세를 계산합니다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python work/kit/garden_living.py
+python work/storyboard/build.py
+python work/storyboard/build_web.py --out docs
+python work/review/garden_living_qa.py outputs/첫-집-체험-2026-12-08.html
+```
+</details>
+
 한글·영어·수학 문제를 풀어 재료를 모으고, 내 집과 정원을 짓는 어린이용 브라우저 게임입니다. 첫 화면에서 한국나이를 고릅니다. 게임 중에는 설정에서 나이를 바꿀 수 있습니다.
 
 - 도감에서 부품 1,130종을 그림으로 찾아보고 색을 고릅니다. ‘별시계 저택’ 서랍에 시계 지붕과 꽃창, 장미 현관, 벚나무 등 견본집의 새 부품이 모여 있습니다.

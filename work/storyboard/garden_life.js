@@ -340,6 +340,21 @@ window.GardenLife=(()=>{
    ctx.save();ctx.translate(a.x,a.y-env.tw*.46);ctx.fillStyle='#d45155';ctx.beginPath();ctx.moveTo(0,u*.4);
    ctx.bezierCurveTo(-u*.83,-u*.05,-u*.39,-u*.63,0,-u*.25);ctx.bezierCurveTo(u*.39,-u*.63,u*.83,-u*.05,0,u*.4);ctx.fill();ctx.restore();
  }
+ function ballNow(now,reduced){
+   if(!ball||now>=ball.until)return null;
+   const t=reduced?1:Math.max(0,Math.min(1,(now-ball.since)/630)),ease=1-(1-t)**2;
+   const bounce=t<.7?.32*Math.sin(Math.PI*t/.7):.07*Math.sin(Math.PI*(t-.7)/.3);
+   return {x:ball.from.x+(ball.x-ball.from.x)*ease,z:ball.from.z+(ball.z-ball.from.z)*ease,
+    y:.068+1.41*bounce,spin:16*ease};
+ }
+ function dogModel(dog,now=performance.now(),pos=dogNow(dog,now)){
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const recent=dogBubble&&now>=dogBubble.since&&now<dogBubble.until;
+   const gesture=recent&&['pet','feed','paw'].includes(dogBubble.action)?dogBubble.action:'idle';
+   const action=motion&&pos.travel>0?'walk':gesture;
+   const phase=action==='walk'?pos.travel/.375:reduced?.49:recent?(now-dogBubble.since)/(action==='paw'?940:720):0;
+   return {...pos,type:'dog',breed:dog.breed,style:dog.style||{},action,phase,ball:ballNow(now,reduced),still:reduced,time:reduced?0:now/1000,left:recent&&!reduced?(dogBubble.until-now)/1000:1};
+ }
  function actors(env){
    trainHits=[];if(env.level!==1)return [];
    const data=state(),now=performance.now(),items=[],network=findRoutes(tiles()),live=!env.overview;
@@ -390,14 +405,13 @@ window.GardenLife=(()=>{
      }
      if(live&&!motion&&!reduced)roam(dog,now);
      lastDog=dogNow(dog,now);
-     const pos={...lastDog,pet:true};list(pos,c=>{
+     const pos={...lastDog,pet:true},model=dogModel(dog,now,pos);
+     if(env.figures)env.figures.push(model);
+     list(pos,c=>{
        const recent=dogBubble&&now>=dogBubble.since&&now<dogBubble.until;
-       const gesture=recent&&['pet','feed','paw'].includes(dogBubble.action)?dogBubble.action:'idle';
-       const action=motion&&pos.travel>0?'walk':gesture;
-       const phase=action==='walk'?pos.travel/.375:reduced?.49:recent?(now-dogBubble.since)/(action==='paw'?940:720):0;
-       drawActor(c,env,'pet-dog-'+dog.breed,pos,action,phase,null,dog.style);
+       if(!env.figures)drawActor(c,env,'pet-dog-'+dog.breed,pos,model.action,model.phase,null,dog.style);
        if(recent){
-         if(dogBubble.action==='feed'){
+         if(dogBubble.action==='feed'&&!env.figures){
            const a=env.point(pos.x+.39*Math.sin(pos.heading),pos.z+.39*Math.cos(pos.heading)),u=env.tw;
            oval(c,a.x,a.y-u*.012,u*.071,u*.035,'#a65b43');oval(c,a.x,a.y-u*.027,u*.057,u*.022,'#d9a376');
            for(let i=0;i<4;i++)oval(c,a.x+(i-1.5)*u*.018,a.y-u*(.028+i%2*.012),u*.012,u*.008,'#735438');
@@ -405,17 +419,15 @@ window.GardenLife=(()=>{
          heart(c,env,pos);
        }
      });
-     if(ball&&now<ball.until){
-       const t=reduced?1:Math.min(1,(now-ball.since)/630),ease=1-(1-t)**2;
-       const at={x:ball.from.x+(ball.x-ball.from.x)*ease,z:ball.from.z+(ball.z-ball.from.z)*ease};
-       const bounce=t<.7?.32*Math.sin(Math.PI*t/.7):.07*Math.sin(Math.PI*(t-.7)/.3);
+     if(model.ball&&!env.figures){
+       const at=model.ball,bounce=(at.y-.068)/1.41;
        list(at,c=>{
          const a=env.point(at.x,at.z),u=env.tw,cy=a.y-u*(.04+bounce);
          oval(c,a.x,a.y,u*.036,u*.014,'#61502e40');oval(c,a.x,cy,u*.042,u*.04,'#d76d40');
          oval(c,a.x-u*.012,cy-u*.014,u*.012,u*.009,'#fff0b5');
        },.09);
      }
-     if(live&&!reduced)schedule(motion||dogBubble&&now<dogBubble.until?32:900);
+     if(live&&!reduced)schedule(motion||dogBubble&&now<dogBubble.until?32:env.figures?95:900);
      else if(live&&dogBubble&&now<dogBubble.until)schedule(dogBubble.until-now+10);
    }
    for(const p of env.pieces.filter(pond)){
@@ -617,6 +629,7 @@ window.GardenLife=(()=>{
     const ctx=canvas.getContext('2d');
     const paint=()=>{
      if(version!==previewVersion||!canvas.isConnected)return;
+     if(LivingModels.mirror(canvas,{type:'dog',breed:dog.breed,style:{...draft}},direction*Math.PI/8-.37))return;
      ctx.clearRect(0,0,canvas.width,canvas.height);
      drawActor(ctx,{tw:310,point:()=>({x:canvas.width/2,y:canvas.height*.80})},id,
        {x:0,z:0,heading:direction*Math.PI/8},'idle',0,null,draft);
@@ -668,6 +681,6 @@ window.GardenLife=(()=>{
    save();
  });
  document.addEventListener('visibilitychange',()=>{trainClock=null;if(!document.hidden)refresh()});
- return {toolbar,actors,tap,open,findRoutes,onRoute,consist,ports,crossesEdge,
+ return {toolbar,actors,tap,open,findRoutes,onRoute,consist,ports,crossesEdge,dogModel,careDog,
   showPet(c,env,dog){drawActor(c,env,'pet-dog-'+dog.breed,{...dog,heading:dog.heading??(dog.r||0)*Math.PI/2},'idle',0,null,dog.style)}};
 })();

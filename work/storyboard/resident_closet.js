@@ -123,6 +123,9 @@ const ResidentCloset=(()=>{
   dialog.append(header,body,footer);
   function paint(){
    const c=picture.getContext('2d'),size=picture.width;c.clearRect(0,0,size,size);
+   const detail=['hair','face','accessories','profile'].includes(active);
+   picture.setAttribute('aria-label',detail?'선택한 머리와 얼굴 크게 보기':'선택한 차림 전신 보기');
+   if(LivingModels.mirror(picture,{type:'kid',style:{...draft}},angle+Math.PI/4,detail))return;
    const sprite=ResidentArt.picture(draft,angle,'idle',0,size,'mirror');
    if(['hair','face','accessories','profile'].includes(active)){
     const side=size*(active==='face'?.44:.56);
@@ -138,6 +141,7 @@ const ResidentCloset=(()=>{
    if(pigment){const chip=node('i','closet-swatch');chip.style.backgroundColor=pigment;return chip}
    const cv=node('canvas');cv.width=cv.height=54;cv.ariaHidden='true';
    const view=prop==='prop'&&value==='backpack'?Math.PI/2:-Math.PI/4;
+   if(LivingModels.mirror(cv,{type:'kid',style:{...draft,[prop]:value}},view+Math.PI/4,['accessory','makeup','hair'].includes(prop)))return cv;
    const pic=ResidentArt.picture({...draft,[prop]:value},view,'idle',0,80,'mirror');
    if(['accessory','makeup','hair'].includes(prop))cv.getContext('2d').drawImage(pic,18,2,45,47,0,0,54,54);
    else cv.getContext('2d').drawImage(pic,16,20,48,54,0,0,54,54);

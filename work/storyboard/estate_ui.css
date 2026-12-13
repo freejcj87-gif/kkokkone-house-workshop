@@ -61,6 +61,11 @@ body[data-touch-tool] #house-orbit,#orbit-room [hidden],#house-orbit[hidden]{dis
 #orbit-room canvas:active{cursor:grabbing}
 #orbit-room .orbit-top,#orbit-room .orbit-bottom,#orbit-room .orbit-tip{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:#173f38ed;padding:6px;border:1px solid #ffffff45;box-shadow:0 3px 14px #1d342a38;border-radius:20px;width:max-content;max-width:calc(100% - 16px);justify-content:center;flex-wrap:wrap}
 #orbit-room .orbit-top{top:max(10px,env(safe-area-inset-top))}
+#orbit-room [hidden],#resident-orbit[hidden]{display:none!important}
+#orbit-room.life-camera .orbit-top select[aria-label="생활 고르기"]{width:min(29vw,205px);text-overflow:ellipsis}
+#orbit-room.life-camera .orbit-bottom button{min-width:42px}
+@media(max-width:475px){#orbit-room.life-camera :is(.orbit-bottom,.orbit-top){gap:2px;padding:4px}#orbit-room.life-camera .orbit-bottom button{padding:3px}#orbit-room.life-camera .orbit-top button{padding:4px}}
+@media(max-height:500px){#orbit-room.life-camera .orbit-tip{display:none}}
 #orbit-room .orbit-bottom{bottom:max(12px,env(safe-area-inset-bottom))}
 #orbit-room .orbit-tip{pointer-events:none;bottom:86px;color:#fffbe9;text-align:center;font-size:14px;padding:9px 14px}
 #orbit-room button,#orbit-room select{min-width:46px;min-height:46px;padding:5px 12px;background:#fff9e6;color:#244637;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:800;white-space:nowrap;touch-action:manipulation}

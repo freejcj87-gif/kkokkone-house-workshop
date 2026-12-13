@@ -319,8 +319,13 @@ if(EstateExhibit.enabled){
 ParentReport.connect();
 if(ParentReport.active()){ParentReport.open()}else if(EstateExhibit.enabled&&(validAge(s.age)||s.mode==='build')){
  const gardenLink=location.hash==='#garden';
- if(gardenLink||location.hash==='#3d')s.mode='build';
+ if(gardenLink||location.hash==='#3d'||location.hash==='#life')s.mode='build';
  showApp();
+ if(location.hash==='#life'){
+  Studio.setFloor(1);byId('visit').click();
+  const couch=ResidentLife.fixtures().find(p=>p.kind==='sofa-mint');
+  if(couch)ResidentLife.perform(couch);
+ }
  if(gardenLink){
   Studio.focusGarden(7,7,window.innerWidth<600?12:17);
   Studio.view.mode='inspect';render();

@@ -27,6 +27,10 @@ def observe_world(page):
       };
       CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
         const result=draw.call(this,image,...args),model=images.get(image);
+        const mesh=image.liveFrame?.find(p=>p.type==='kid');
+        if(mesh&&this.canvas.id==='lot-canvas'){
+          probe.last={style:mesh.style,pose:mesh.action,level:mesh.level,mesh:true};
+        }
         if(model && this.canvas.id==='lot-canvas'){
           probe.last={...model,level:Studio.view.level};
         }
@@ -47,11 +51,29 @@ def wait_world(page, outfit=None, pose=None, level=None):
 
 
 def foreground_coverage(page):
-    """Fraction of the doll's painted pixels covered by opaque foreground sprites."""
+    """Measure visible vs full silhouette in the live depth pass or sprite stack."""
     return page.evaluate("""async()=>{
-      const probe=window.__residentCanvasProbe;probe.calls=[];Studio.frame();
-      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const probe=window.__residentCanvasProbe;probe.calls=[];
+      const gl=window.WebGL2RenderingContext?.prototype,draw=gl?.drawElements;
+      let coverage=null;
+      if(gl)gl.drawElements=function(...args){
+        const res=draw.apply(this,args),pr=this.getParameter(this.CURRENT_PROGRAM);
+        if(coverage!==null||!this.isEnabled(this.SCISSOR_TEST)||!this.getUniformLocation(pr,'bones[0]'))return res;
+        const [x,y,w,h]=this.getParameter(this.SCISSOR_BOX),a=new Uint8Array(w*h*4);
+        const pixels=()=>{
+          this.readPixels(x,y,w,h,this.RGBA,this.UNSIGNED_BYTE,a);
+          let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>150)n++;return n;
+        };
+        const seen=pixels();
+        this.disable(this.DEPTH_TEST);
+        try{draw.apply(this,args);const total=pixels();coverage=total?1-seen/total:1}
+        finally{this.enable(this.DEPTH_TEST)}
+        return res;
+      };
+      try{Studio.frame();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
+      finally{if(gl)gl.drawElements=draw}
       const calls=probe.calls;probe.calls=null;
+      if(coverage!==null)return coverage;
       const index=calls.findLastIndex(c=>c.model),actor=calls[index];
       const [x,y,w,h]=actor.bounds;
       function pixels(image){

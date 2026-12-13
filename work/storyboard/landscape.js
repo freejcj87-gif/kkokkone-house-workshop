@@ -165,6 +165,8 @@ const GardenLandscape=(()=>{
    try{
     device=makeDevice(scene,redraw);
     if(device){
+     read(LIVING_KIT).then(data=>{LivingModels.install(data);revision++;redraw()})
+      .catch(e=>console.warn('Using illustrated residents',String(e)));
      revision++;redraw();
      kit=await read(HOUSE_KIT);
      device?.attach(kit);
@@ -356,19 +358,28 @@ const GardenLandscape=(()=>{
     gl.bindVertexArray(null);
    }
   }
-  function train(ctx,cars){
-   if(!active||!cars?.length)return;
+  let rig=null;
+  function hasRig(){return !!(active&&(rig||(rig=LivingModels.attach(gl))))}
+  function train(ctx,cars,figures=[]){
+   surface.liveFrame=null;
+   if(!active||!cars?.length&&!figures.length)return;
    const {w,h,pw,ph,origin,dx,dz,tw}=projection;
-   const xs=cars.map(p=>origin.x+dx.x*p.x+dz.x*p.z),ys=cars.map(p=>origin.y+dx.y*p.x+dz.y*p.z);
-   const x=Math.max(0,Math.floor((Math.min(...xs)-tw*.56)*pw/w)),y=Math.max(0,Math.floor((Math.min(...ys)-tw)*ph/h));
-   const sw=Math.min(pw,Math.ceil((Math.max(...xs)+tw*.56)*pw/w))-x,sh=Math.min(ph,Math.ceil((Math.max(...ys)+tw*.48)*ph/h))-y;
+   const points=[...cars,...figures.map(p=>p.type==='kid'?LivingRig.pose(p):p)];
+   for(const f of figures)if(f.ball)points.push(f.ball);
+   const xs=points.map(p=>origin.x+dx.x*p.x+dz.x*p.z),ys=points.map(p=>origin.y+dx.y*p.x+dz.y*p.z-projection.elevation*(p.base||0));
+   const x=Math.max(0,Math.floor((Math.min(...xs)-tw*.62)*pw/w)),y=Math.max(0,Math.floor((Math.min(...ys)-tw*1.21)*ph/h));
+   const sw=Math.min(pw,Math.ceil((Math.max(...xs)+tw*.62)*pw/w))-x,sh=Math.min(ph,Math.ceil((Math.max(...ys)+tw*.59)*ph/h))-y;
    if(sw<=0||sh<=0)return;
-   // Restore depth only under the two moving vehicles. The rest of the map
+   // Restore depth only under moving vehicles, actors and toys. The rest of the map
    // never needs a new shadow or camera pass just because a wheel moved.
    gl.enable(gl.SCISSOR_TEST);gl.scissor(x,ph-y-sh,sw,sh);
    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.colorMask(false,false,false,false);builder.draw(u.surface);
    gl.colorMask(true,true,true,true);builder.train(u.surface,cars);
+   if(figures.length&&hasRig()){
+    surface.liveFrame=rig(figures,projection);
+    gl.useProgram(program);
+   }
    gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);
    ctx.drawImage(surface,x,y,sw,sh,x*w/pw,y*h/ph,sw*w/pw,sh*h/ph);
   }
@@ -385,7 +396,7 @@ const GardenLandscape=(()=>{
    gl.uniform4f(u.cut,0,0,0,0);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);
    ctx.drawImage(surface,x,y,sw,sh,x*w/pw,y*h/ph,sw*w/pw,sh*h/ph);
   }
-  return {draw,hit,train,house,foreground,attach(data){builder=Construction.build(data,gl)},get ready(){return !!builder},get count(){return builder?.count||0}};
+  return {draw,hit,train,house,foreground,hasRig,attach(data){builder=Construction.build(data,gl)},get ready(){return !!builder},get count(){return builder?.count||0}};
  }
 
  function layout(lot,preview,dx,dz,tw,elevation){

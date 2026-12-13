@@ -16,8 +16,8 @@ window.ResidentLife=(()=>{
   const id=p.kind;
   if(/piano|harp|violin|drum|xylophone|guitar|music|gramophone/.test(id))return 'music';
   if(/bookshelf|bookcase|books-cart|books-|book-|desk|reading/.test(id))return 'read';
-  if(/bed-|bunk|canopy|sofa|chaise|couch|armchair|rocker$|bench|pillow|inside-bed/.test(id))return 'rest';
-  if(/table|dining|kitchen|fridge|baker|stove|teapot|teacart/.test(id))return 'eat';
+  if(id!=='bed-table'&&/bed-|bunk|canopy|sofa|chaise|couch|armchair|rocker$|bench|pillow|inside-bed|chair/.test(id))return 'rest';
+  if(/table|dining|kitchen|fridge|baker|stove|teapot|teacart|teaset/.test(id))return 'eat';
   if(/toy|puppet|carousel|rocking-horse|globe|dollhouse|teddy|play-|planetarium|telescope|swing|slide/.test(id))return 'play';
   return null;
  }
@@ -44,19 +44,23 @@ window.ResidentLife=(()=>{
   const {cells,walls}=run.space,origin=nearest(cells,run.pos);
   if(!origin)return null;
   const start=key(origin.x,origin.z),to=key(target.x,target.z),queue=[origin],prev=new Map([[start,null]]);
+  let nextBest=null;
+  const dock=fixture&&LivingRig.dock(target);
+  const front=dock&&!dock.bed?directions[(2-(target.r||0)+4)%4]:null;
   for(let i=0;i<queue.length;i++){
    const a=queue[i],here=key(a.x,a.z);
    const reached=fixture?Math.abs(a.x-target.x)+Math.abs(a.z-target.z)===1&&!walls.has(seam(here,to)):here===to;
    if(reached){
     const path=[];for(let k=here;k!==null;k=prev.get(k))path.unshift(cells.get(k));
-    return path;
+    if(!front||a.x===target.x+front[0]&&a.z===target.z+front[1])return path;
+    nextBest??=path;
    }
    for(const [dx,dz] of directions){
     const next=key(a.x+dx,a.z+dz);
     if(cells.has(next)&&!prev.has(next)&&!walls.has(seam(here,next))){prev.set(next,here);queue.push(cells.get(next))}
    }
   }
-  return null;
+  return nextBest;
  }
  function notify(msg){
   status=msg;const out=document.getElementById('resident-status');if(out&&out.textContent!==msg)out.textContent=msg;
@@ -80,24 +84,48 @@ window.ResidentLife=(()=>{
  }
  function schedule(ms){if(timer||!run||document.hidden)return;timer=setTimeout(()=>{timer=0;Studio.frame()},ms)}
  function arrive(now){
-  const goal=run.goal;run.path=[];run.start=now;
+  const goal=run.goal;run.path=[];run.start=now;run.enterYaw=run.heading;
   if(goal){
-   run.heading=Math.atan2(goal.x-run.pos.x,goal.z-run.pos.z);run.action=activity(goal)||'idle';
+   run.action=activity(goal)||'idle';
+   run.heading=LivingRig.dock(goal)?.yaw??Math.atan2(goal.x-run.pos.x,goal.z-run.pos.z);
+   if(run.action==='read'&&goal.kind!=='desk')run.heading=-Math.PI*.22;
    notify(Studio.parts[goal.kind].label+'에서 '+(doing[run.action]||'구경하고 있어.'));run.lastUid=goal.uid;
   }else{run.action='idle';notify('도착했어.')}
   run.until=now+(goal?5500:3400);remember();
  }
+ // Round corners inside the current free tile. The sampled arc length drives
+ // step phase, so changes in frame rate cannot alter the number of steps.
+ function curve(points){
+  if(points.length<3)return points;
+  const out=[points[0]],lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
+  for(let i=1;i<points.length-1;i++){
+   const a=points[i-1],b=points[i],c=points[i+1];
+   const d=Math.min(.24,.32*Math.hypot(a.x-b.x,a.z-b.z),.32*Math.hypot(c.x-b.x,c.z-b.z));
+   if(Math.abs((a.x-b.x)*(c.z-b.z)-(a.z-b.z)*(c.x-b.x))<.001){out.push(b);continue}
+   const u=lerp(b,a,d/Math.hypot(a.x-b.x,a.z-b.z)),v=lerp(b,c,d/Math.hypot(c.x-b.x,c.z-b.z));
+   for(let n=0;n<=6;n++){const f=n/6;out.push(lerp(lerp(u,b,f),lerp(b,v,f),f))}
+  }
+  out.push(points.at(-1));return out;
+ }
  function startPath(target,fixture){
   if(!run?.pos||!target)return false;
   const path=routeTo(target,fixture);if(!path)return false;
-  const points=[{...run.pos},...path].filter((p,i,all)=>!i||Math.hypot(p.x-all[i-1].x,p.z-all[i-1].z)>.01);
-  const now=performance.now();run.path=points;run.length=0;
+  const points=curve([{...run.pos},...path.map(p=>({...p}))].filter((p,i,all)=>!i||Math.hypot(p.x-all[i-1].x,p.z-all[i-1].z)>.01));
+  const now=performance.now();
+  if(!reduced()&&run.action!=='walk'&&run.goal&&run.last?.blend>0){
+   run.exit={pose:run.last,at:now,duration:Math.max(220,run.last.blend*710)};
+  }
+  run.path=points;run.length=0;run.fromYaw=run.heading;
   for(let i=1;i<points.length;i++){
    const d=Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);run.length+=d;points[i].end=run.length;points[i].span=d;
   }
-  run.goal=fixture;run.start=now;run.action='walk';
+  run.goal=fixture;run.start=run.exit?run.exit.at+run.exit.duration:now;run.action='walk';
+  const first=points[1]||points[0];
+  run.turn=LivingRig.delta(run.heading,Math.atan2(first.x-points[0].x,first.z-points[0].z));
+  run.pivot=Math.abs(run.turn)*.118;
+  run.ramp=Math.min(.29,run.length/1.24);run.duration=run.length/1.24+run.ramp;
   notify(fixture?Studio.parts[fixture.kind].label+' 쪽으로 가는 중이야.':'걸어가는 중이야.');
-  if(points.length<2||reduced()){run.pos={...points[points.length-1]};arrive(now)}
+  if(reduced()||points.length<2&&!run.exit){run.exit=null;run.pos={...points[points.length-1]};arrive(now)}
   Studio.frame();return true;
  }
  function choose(p,cell){
@@ -119,27 +147,37 @@ window.ResidentLife=(()=>{
  function freeze(pause){
   if(!run)return;
   if(pause&&!run.pausedAt)run.pausedAt=performance.now();
-  if(!pause&&run.pausedAt){const elapsed=performance.now()-run.pausedAt;run.start+=elapsed;run.until+=elapsed;run.pausedAt=0;Studio.frame()}
+  if(!pause&&run.pausedAt){const elapsed=performance.now()-run.pausedAt;run.start+=elapsed;run.until+=elapsed;if(run.exit)run.exit.at+=elapsed;run.pausedAt=0;Studio.frame()}
  }
  document.addEventListener('visibilitychange',()=>freeze(document.hidden||!!closet?.open));
  window.addEventListener('pagehide',remember);
  function actor(env){
   if(!run||run.world!==s.studio||s.mode!=='build'||env.level!==run.level||!run.pos)return null;
   const now=run.pausedAt||performance.now();
-  let phase=0;
-  if(run.action==='walk'&&run.path.length>1){
-   const length=Math.min(run.length,Math.max(0,(now-run.start)/660)),path=run.path;
+  let phase=0,walk=0,travel=0;
+  const still=reduced();
+  if(run.exit&&now>=run.start)run.exit=null;
+  if(run.action==='walk'&&!run.exit&&run.path.length<2)arrive(now);
+  if(run.action==='walk'&&!run.exit&&run.path.length>1){
+   const {path,ramp,duration,pivot}=run;
+   const t=still?duration:Math.min(duration,(now-run.start)/1000-pivot);
+   const length=t<=0?0:t<ramp?.62*t*t/ramp:t>duration-ramp?run.length-.62*(duration-t)**2/ramp:1.24*(t-ramp*.5);
+   travel=length;walk=Math.max(0,Math.min(1,t/ramp,(duration-t)/ramp));
    const i=path.findIndex((p,i)=>i&&p.end>=length);
    if(i>0){
     const a=path[i-1],b=path[i],f=1-(b.end-length)/b.span;
     run.pos={x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f};
-    run.heading=Math.atan2(b.x-a.x,b.z-a.z);phase=Math.floor(length*14)%8;
+    const angle=Math.atan2(b.x-a.x,b.z-a.z),next=path[i+1];
+    run.heading=t<0?run.fromYaw+LivingRig.smooth(1+t/pivot)*run.turn:angle;
+    if(t>=0&&next)run.heading+=LivingRig.delta(angle,Math.atan2(next.x-b.x,next.z-b.z))*f;
+    phase=Math.floor(length*14)%8;
    }
-   if(length>=run.length)arrive(now);
+   if(t>=duration){run.pos={...path.at(-1)};arrive(now)}
   }
   if(!run.pausedAt){
    if(run.action!=='walk'&&record().auto!==false&&now>=run.until)automatic(now);
-   if(run.action==='walk'||(!reduced()&&['music','eat','play'].includes(run.action)))schedule(55);
+   if(run.action==='walk'||!still&&run.action!=='idle')schedule(run.action==='rest'&&now-run.start>1400?90:33);
+   else if(!still)schedule(100);
    else if(record().auto!==false)schedule(Math.min(1000,Math.max(50,run.until-now)));
   }
   const {action,pos,goal,heading}=run,style=record().style||looks;
@@ -151,11 +189,23 @@ window.ResidentLife=(()=>{
   }
   const pianoSeat=action==='music'&&goal?.kind.includes('piano');
   if(pianoSeat){x+=(goal.x-x)*.39;z+=(goal.z-z)*.39}
-  if(record().follow!==false)Studio.followResident(x,z);
+  const clock=still?0:Math.max(0,(now-run.start)/1000);
+  let figure={type:'kid',action,style:{...looks,...style},x:pos.x,z:pos.z,base:(run.level-1)*Construction.rise+.006,level:run.level,
+   time:clock,travel,walk,goal:action==='walk'?null:goal,heading,still,blend:still?1:LivingRig.smooth(clock/(action==='rest'?1.32:.86))};
+  if(run.exit){
+   const a=run.exit,f=LivingRig.smooth((now-a.at)/a.duration);
+   figure={...a.pose,blend:a.pose.blend*(1-f),style:figure.style};
+  }else if(goal&&action!=='walk'&&!still){
+   figure.heading=run.enterYaw+LivingRig.delta(run.enterYaw,heading)*LivingRig.smooth(clock/.38);
+  }
+  run.last=figure;
+  const current=LivingRig.pose(figure);
+  if(!env.orbit&&record().follow!==false)Studio.followResident(current.x,current.z);
+  if(env.orbit)return {figure};
   const at=env.point(x,z),depth=z-x+(action==='rest'?.65:.12);
   const unit=env.tw/Math.SQRT2,bodyY=at.y-elevation*unit*.866;
   const sight=[[at.x,bodyY-unit*.58],[at.x-unit*.095,bodyY-unit*.44],[at.x+unit*.095,bodyY-unit*.44],[at.x,bodyY-unit*.30]];
-  return {depth,sight,pos:{x,z},draw(c){
+  return {depth,sight,pos:{x,z},figure,draw(c){
    const img=ResidentArt.picture(style,heading,action,phase),u=env.tw/Math.SQRT2,w=u/.99;
    c.save();c.fillStyle='rgba(49,43,35,.20)';c.beginPath();c.ellipse(at.x,at.y-elevation*u*.866,u*.17,u*.052,-.08,0,2*Math.PI);c.fill();
    if(pianoSeat){
@@ -187,6 +237,8 @@ window.ResidentLife=(()=>{
   msg.id='resident-status';msg.setAttribute('role','status');intro.append(h,msg);dock.append(intro);
   const controls=el('div','resident-buttons');
   controls.append(button('resident-dress','내 캐릭터 꾸미기',wardrobe));
+  const zoom=button('resident-orbit','3D 가까이 보기',()=>Studio.lifeCamera());
+  zoom.hidden=!GardenLandscape.ready||!LivingModels.ready;controls.append(zoom);
   const levels=[...new Set([1,run.level,...s.studio.pieces.filter(p=>Studio.parts[p.kind]?.layer==='floor').map(p=>TowerArt.level(p))])].sort((a,b)=>a-b);
   if(levels.length>1){
    const floor=el('select');floor.id='resident-floor';floor.setAttribute('aria-label','생활할 층 고르기');
@@ -210,5 +262,8 @@ window.ResidentLife=(()=>{
   }
   dock.append(controls);if(activities.children.length)dock.append(activities);c.append(dock);
  }
- return {begin,leave,choose,actor,panel,wardrobe,get active(){return !!run&&!suppressed}};
+ return {begin,leave,choose,actor,panel,wardrobe,fixtures,activity,labels,perform(p){
+   if(!startPath(p,p)){notify('가구 옆까지 걸어갈 수 있게 길을 열어 줘.');return false}
+   return true;
+ },get active(){return !!run&&!suppressed}};
 })();
