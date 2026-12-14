@@ -1,7 +1,7 @@
 // Blender glTF plus an orthographic Cycles rendering for devices without WebGL2.
 // The editor supplies its projection so a world unit always remains one building cell.
 const GardenLandscape=(()=>{
- const types={Meadow:0,Water:1,Rock:2,Foliage:3,Wood:4,Flowers:5};
+ const types={Meadow:0,Water:1,Rock:2,Foliage:3,Wood:4,Flowers:5,Glow:-1,Cloud:-2};
  const isoHeight=Math.sqrt(3/8);
  let scene,kit,device,started=false,modelFailed=false,revision=0,lastPaint='',lastLayout='';
  let layoutVersion=0,groups=[],portable=[],hiddenCount=0;
@@ -78,12 +78,13 @@ const GardenLandscape=(()=>{
    vec3 light=vec3(.52,.60,.64)+(.52+.13*max(N.y,0.))*vec3(1.17,1.04,.83)*lambert*mix(.15,1.,shadow);
    vec3 base=albedo;
    if(surface==0){
-     float broad=noise2(p*.91),grain=noise2(p*12.);
-     base*=.88+.17*broad+.066*grain;
-     // Small alternating grass tufts and grit follow the soil in world units.
-     vec2 turf=p*9.;vec2 f=fract(turf)-.5;float seed=hash(floor(turf));
-     float blade=1.-smoothstep(.018,.14+fwidth(turf.x)*.5,abs(f.x+f.y*.55));
-     base*=1.-.14*blade*smoothstep(.38,.97,seed)*step(abs(f.y),.24);
+     float flake=noise2(p*17.),drift=noise2(p*.48+noise2(p*1.5));
+     light=mix(vec3(.55,.65,.88),vec3(1.055,.979,.951),shadow*lambert*1.31);
+     light*=.82+.18*max(0.,N.y);
+     base*=.935+.065*drift+.032*flake;
+     vec2 crystal=p*5.;
+     float sparkle=(1.-smoothstep(.01,.14+fwidth(crystal.x)*.25,length(fract(crystal)-.5)))*step(.94,hash(floor(crystal)));
+     base+=sparkle*.21;
      if(all(greaterThanEqual(p,vec2(-.5)))&&all(lessThan(p,vec2(23.5)))){
       vec2 cell=floor(p+.5);
       vec3 contact=texture(footprints,(cell+.5)/24.).rgb;
@@ -102,6 +103,8 @@ const GardenLandscape=(()=>{
    }else if(surface==2){base*=.93+.14*noise2(p*8.+world.y*2.);}
    else if(surface==3){light+=vec3(.09,.11,.045)*max(0.,N.y);base*=.95+.08*noise2(p*9.+world.y);}
    else if(surface==4){base*=.92+.12*noise2(vec2((p.x+p.y)*12.,world.y*1.5));}
+   if(surface==-1)light=vec3(1.6,1.48,1.24);
+   if(surface==-2)light=mix(vec3(.58,.64,.92),vec3(1.08,.93,.89),.48+.33*N.y+.19*lambert);
    if(surface==5)light=mix(light,vec3(1),.30);
    if(surface>=6){
      float sky=.50+.28*N.y;
@@ -118,6 +121,18 @@ const GardenLandscape=(()=>{
        light=mix(light,illumination.rgb*illumination.rgb,illumination.a*.90);
       }
      }
+   }
+   if(surface==13){
+    if(base.g>.82&&base.b>.98&&base.r>.79){
+     float roll=noise2(p*4.1+noise2(p*2.))+noise2(p*17.)*.21;
+     base=mix(vec3(.79,.872,1.),vec3(1.,.972,.945),roll*.49);
+     light=mix(vec3(.60,.72,.98),vec3(1.14,.99,.93),lambert*mix(.24,1.,shadow));
+    }else if(abs(base.r-1.)<.004&&abs(base.g-.616)<.01&&abs(base.b-.091)<.01){
+     light=vec3(1.25,1.32,2.15);
+    }
+   }
+   if(surface==12&&base.b>base.r*1.33&&base.b>.18&&base.g>base.r*1.25){
+     base=vec3(1.,.65,.24);light=vec3(1.5,1.19,1.29);
    }
    vec3 linear=base*light;
    pixel=vec4(mix(12.92*linear,1.055*pow(max(linear,0.),vec3(1./2.4))-.055,step(vec3(.0031308),linear)),1.);
@@ -324,7 +339,7 @@ const GardenLandscape=(()=>{
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     uploaded=version;
    }
-   gl.viewport(0,0,pw,ph);gl.clearColor(.32,.55,.57,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.viewport(0,0,pw,ph);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.bindTexture(gl.TEXTURE_2D,depth);gl.uniform1i(u.shadows,0);gl.uniform1i(u.shadowPass,0);
    gl.uniform2f(u.origin,origin.x,origin.y);gl.uniform2f(u.basisX,dx.x,dx.y);gl.uniform2f(u.basisZ,dz.x,dz.y);
    gl.uniform2f(u.size,w,h);gl.uniform1f(u.elevation,elevation);
@@ -399,7 +414,9 @@ const GardenLandscape=(()=>{
   return {draw,hit,train,house,foreground,hasRig,attach(data){builder=Construction.build(data,gl)},get ready(){return !!builder},get count(){return builder?.count||0}};
  }
 
- function layout(lot,preview,dx,dz,tw,elevation){
+ // The initial 12-cell clearing has a permanent origin. Its far sides extend as
+ // the player explores the map. Changing the frame never rescales the house.
+ function layout(lot,preview,dx,dz,tw,elevation,span){
   if(!scene)return;
   const ax=dx.x/tw,az=dz.x/tw,bx=dx.y/tw,bz=dz.y/tw,up=elevation/tw;
   const cells=new Set(),rails=new Set();
@@ -408,7 +425,7 @@ const GardenLandscape=(()=>{
    cells.add(k);
    if(p.kind==='rail-straight'||p.kind==='rail-curve')rails.add(k);
   }
-  const key=[ax,az,bx,bz,up].map(v=>v.toFixed(5)).join('/')+'|'+[...cells]+'|'+[...rails];
+  const key=[span,ax,az,bx,bz,up].map(v=>v.toFixed(5)).join('/')+'|'+[...cells]+'|'+[...rails];
   if(key===lastLayout)return;
   lastLayout=key;
   // Flood only the unoccupied exterior. A tiny railway loop must keep its
@@ -430,10 +447,15 @@ const GardenLandscape=(()=>{
    const x=k%24,z=Math.floor(k/24);
    return {x,z,u:x*ax+z*az,v:x*bx+z*bz,rail:rails.has(k)};
   });
-  const hidden=[];
+  const hidden=[],ratio=(span+3.18)/15.18,mid=(span-1)*.5;
+  const nodes=span===12?scene.nodes:scene.nodes.map(n=>{
+   const fixed=n.removable;
+   return {...n,x:mid+(n.x-5.5)*ratio,z:mid+(n.z-5.5)*ratio,
+     y:fixed?n.y:n.y*ratio,scale:fixed?n.scale:n.scale*ratio};
+  });
   const du=(Math.abs(ax)+Math.abs(az))*.5,dv=(Math.abs(bx)+Math.abs(bz))*.5;
   const altitude=Math.hypot(bx,bz);
-  for(const node of scene.nodes){
+  for(const node of nodes){
    if(!node.removable)continue;
    const {x,z,y,reach,radius,height}=node,u=x*ax+z*az,v=x*bx+z*bz;
    const rad=Math.max(radius,reach*1.06);
@@ -446,12 +468,12 @@ const GardenLandscape=(()=>{
     return v+altitude*rad>=p.v-dv-pad&&v-altitude*rad-up*(height+y)<=p.v+dv+pad;
    }))hidden.push(node);
   }
-  const signature=hidden.map(n=>n.x+','+n.z).join('/');
+  const signature=span+'|'+hidden.map(n=>n.x+','+n.z).join('/');
   if(groups.length&&signature===layout.signature)return;
   layout.signature=signature;layoutVersion++;
   const skip=new Set(hidden);
   groups=scene.doc.meshes.map(()=>[]);portable=[];hiddenCount=hidden.length;
-  for(const node of scene.nodes){
+  for(const node of nodes){
    if(skip.has(node))continue;
    const {x,y,z,scale,cos,sin,mesh}=node;
    if(node.removable)portable.push(node);
@@ -460,39 +482,41 @@ const GardenLandscape=(()=>{
  }
 
  let renderTarget=null;
- function draw({back,w,h,pw,ph,tw,point,lot,preview,turn,imageFor,frame,building,elevation=tw*isoHeight}){
+ function draw({back,w,h,pw,ph,tw,point,lot,preview,turn,imageFor,frame,building,extent=12,elevation=tw*isoHeight}){
   if(!started)load(frame);
   const o=point(0,0,1),ex=point(1,0,1),ez=point(0,1,1);
   const dx={x:ex.x-o.x,y:ex.y-o.y},dz={x:ez.x-o.x,y:ez.y-o.y};
-  layout(lot,preview,dx,dz,tw,elevation);
+  let span=extent;
+  for(const p of lot)span=Math.max(span,p.x+1,p.z+1);
+  if(preview)span=Math.max(span,preview.x+1,preview.z+1);
+  span=Math.min(24,Math.max(12,span));
+  layout(lot,preview,dx,dz,tw,elevation,span);
+  back.dataset.skySpan=String(span);
+  const sky=imageFor(ART['winter-clouds']);
   const use=!!(device?.ready&&building);
   if(use&&building.groundLift)o.y+=building.groundLift;
   let plate=null,thumbs=[];
   if(!device){
-   plate=imageFor(ART['landscape-valley-'+turn]);
-   if(scene)thumbs=scene.doc.meshes.map(m=>imageFor(ART['landscape-'+m.name.toLowerCase().replaceAll(' ','-')]));
+   plate=imageFor(ART['landscape-winter-'+turn]);
+   if(scene)thumbs=scene.doc.meshes.map(m=>imageFor(ART['landscape-winter-'+m.name.toLowerCase().replaceAll(' ','-')]));
   }
-  const key=[pw,ph,o.x,o.y,dx.x,dx.y,dz.x,dz.y,tw,turn,revision,layoutVersion,plate?.ready,thumbs.filter(v=>v?.ready).length,use?building.key:''].join('/');
+  const key=[pw,ph,o.x,o.y,dx.x,dx.y,dz.x,dz.y,tw,turn,span,sky?.ready,revision,layoutVersion,plate?.ready,thumbs.filter(v=>v?.ready).length,use?building.key:''].join('/');
   if(lastPaint===key&&renderTarget===back)return use?device:null;
   lastPaint=key;renderTarget=back;
   if(back.width!==pw||back.height!==ph){back.width=pw;back.height=ph}
   const c=back.getContext('2d');c.setTransform(pw/w,0,0,ph/h,0,0);
+  c.fillStyle='#a7bce6';c.fillRect(0,0,w,h);
+  if(sky?.ready){
+   const im=sky.image,scale=Math.max(w/im.naturalWidth,h/im.naturalHeight)*1.09;
+   const sw=im.naturalWidth*scale,sh=im.naturalHeight*scale,at=point(5.5,5.5,1);
+   const parallax=(x,u)=>Math.tanh(x/u)*u*.04;
+   c.drawImage(im,(w-sw)/2+parallax(at.x-w/2,w),(h-sh)/2+parallax(at.y-h/2,h),sw,sh);
+  }
   if(device){device.draw(c,w,h,pw,ph,o,dx,dz,tw,elevation,use?building:null)}
   else{
-   c.fillStyle=plate?.ready?'#69989a':'#a9bd78';c.fillRect(0,0,w,h);
    if(plate?.ready){
-    const im=plate.image,mid=point(11.5,11.5,1),width=62*tw/Math.SQRT2,height=width*im.naturalHeight/im.naturalWidth;
-    const l=mid.x-width/2,t=mid.y-height/2,r=l+width,b=t+height;
-    const iw=im.naturalWidth,ih=im.naturalHeight;
-    // At the widest camera setting, carry the distant water to every screen edge.
-    if(l>0)c.drawImage(im,0,0,1,ih,0,t,l+1,height);
-    if(r<w)c.drawImage(im,iw-1,0,1,ih,r-1,t,w-r+1,height);
-    if(t>0)c.drawImage(im,0,0,iw,1,l,0,width,t+1);
-    if(b<h)c.drawImage(im,0,ih-1,iw,1,l,b-1,width,h-b+1);
-    for(const [left,top,cw,ch,sx,sy] of [[0,0,l,t,0,0],[r,0,w-r,t,iw-1,0],[0,b,l,h-b,0,ih-1],[r,b,w-r,h-b,iw-1,ih-1]]){
-     if(cw>0&&ch>0)c.drawImage(im,sx,sy,1,1,left,top,cw,ch);
-    }
-    c.drawImage(im,l,t,width,height);
+    const im=plate.image,mid=point((span-1)/2,(span-1)/2,1),width=43*(span+3.18)/15.18*tw/Math.SQRT2,height=width*im.naturalHeight/im.naturalWidth;
+    c.drawImage(im,mid.x-width/2,mid.y-height/2,width,height);
     const near=portable.map(n=>({n,p:point(n.x,n.z,1)})).sort((a,b)=>a.p.y-b.p.y);
     for(const {n,p} of near){
      const im=thumbs[n.mesh];if(!im?.ready)continue;

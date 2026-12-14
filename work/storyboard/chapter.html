@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173e36">
+<meta name="theme-color" content="#203965">
 <title>꼬꼬네 집공방</title>
 <style>
 :root {
@@ -235,8 +235,10 @@ dialog::backdrop{background:#0d2a20a1}
       <div class="scene" role="group" aria-label="자유롭게 짓는 내 집터" id="scene">
         <canvas class="lot-backdrop" id="world-landscape" aria-hidden="true"></canvas>
         <div id="studio-board"><canvas id="lot-canvas" tabindex="0" role="application" aria-label="자유 건축 집터"></canvas></div>
+        <div class="snow-air" aria-hidden="true"></div>
         <div class="scene-toolbar"><button id="visit" type="button" class="play-chick"><img data-art="chick-guide" alt="">마당에서 놀기</button></div>
         <div id="board-tools" aria-label="집터 보기 도구"></div>
+        <button type="button" id="winter-visit" aria-label="10층 견본집 구경"><img data-art="action-house" alt=""><span>견본집 구경</span></button>
       </div>
       <figcaption class="book-caption">
         <details class="stock-drawer">
@@ -249,7 +251,7 @@ dialog::backdrop{background:#0d2a20a1}
       </figcaption>
     </figure>
     <section class="lesson" id="lesson" aria-label="집 짓기 놀이">
-      <div class="study-head"><img data-art="studio-study" alt=""><h2>공부방</h2></div>
+      <div class="study-head"><img data-art="studio-dawn" alt=""><h2>공부방</h2></div>
       <div id="content"></div><p class="feedback" id="feedback" aria-live="polite"></p><div class="action-slot" id="action-slot"></div>
       <aside class="bag" aria-label="모은 재료와 도장">
         <div class="satchel-head"><h3>이번 꾸러미</h3></div><div class="chips" id="bag-count"></div>
@@ -262,8 +264,30 @@ dialog::backdrop{background:#0d2a20a1}
 </main>
 <dialog id="age-dialog" aria-labelledby="age-heading" aria-describedby="age-help">
   <div class="age-layout">
+    <div class="snow-air" aria-hidden="true"></div>
     <div class="age-art" aria-hidden="true"><img class="title-wide" data-art="studio-dawn" alt=""><img class="title-tall" data-art="studio-dawn-portrait" alt=""></div>
-    <h1 class="game-wordmark"><span>꼬꼬네</span><strong>집공방</strong></h1>
+    <h1 class="game-wordmark"><span class="visually-hidden">꼬꼬네 집공방</span>
+      <svg viewBox="0 0 394 166" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <path id="kko" d="M0 0h16v19M30 0h15v19M23 26v14M-2 41h50"/>
+          <g id="friends"><use href="#kko" transform="translate(104 15) rotate(-6)"/><use href="#kko" transform="translate(170 11)"/><path d="M239 13v33l17-2M269 11v42m-10-21h10m14-19v44"/></g>
+          <g id="workshop">
+            <path d="M35 80h50M60 81q-3 17-27 29M55 94l26 15m22-34v36M44 127v24h58v-24M45 137h57"/>
+            <path d="M166 74h55v21M187 92v16m-32 1h80M215 138a23 14 0 1 1-46 0 23 14 0 1 1 46 0"/>
+            <path d="M277 79v31h40V79m-38 15h36m26-17v40m0-20h14M340 139a24 14 0 1 1-48 0 24 14 0 1 1 48 0"/>
+          </g>
+        </defs>
+        <g stroke="#193762" transform="translate(0 4)"><use href="#friends" stroke-width="19"/><use href="#workshop" stroke-width="26"/></g>
+        <g stroke="#fffdf3"><use href="#friends" stroke-width="19"/><use href="#workshop" stroke-width="26"/></g>
+        <use href="#friends" stroke="#13635c" stroke-width="10"/>
+        <use href="#workshop" stroke="#ba253e" stroke-width="14"/>
+        <g fill="#ffda70" stroke="#fff9d5" stroke-width="3"><path id="twinkle" d="M64 18q3 16 15 17-13 2-15 18-2-16-15-18 13-1 15-17Z"/><use href="#twinkle" transform="translate(265 8) scale(.85)"/></g>
+        <path d="M30 72q0-7 9-6l23-2q18-1 26 5l3 4q-15-1-25 2-10 4-17 0-6-3-19-3M158 68q6-8 14-7l31 1q17 0 23 6l-7 3-19-2q-7 4-17 2l-17 1Z" fill="white"/>
+        <circle cx="328" cy="61" r="6" fill="#e44255" stroke="white" stroke-width="2"/>
+        <path d="M323 62q-22 3-20-13 17-1 20 13M330 56q-7-12 7-20 9 15-7 20" fill="#249171" stroke="#fffae8" stroke-width="2"/>
+      </svg>
+      <small>하늘 정원의 크리스마스</small>
+    </h1>
     <div class="age-panel" id="age-picker"><h2 id="age-heading" tabindex="-1">몇 살이야?</h2>
     <p id="age-help"><strong>한국나이(세는나이)</strong>를 골라 줘.</p>
     <div class="age-grid" role="group" aria-label="한국나이 선택">
@@ -280,6 +304,7 @@ dialog::backdrop{background:#0d2a20a1}
 <dialog id="settings-dialog" class="small-dialog" aria-labelledby="settings-heading">
   <div class="settings-head"><h2 id="settings-heading">설정</h2><button type="button" id="settings-close" class="quiet-button">닫기</button></div>
   <div class="settings-age-block"><div class="settings-age-label">한국나이(세는나이)</div><div class="settings-age-row"><strong id="settings-age-value"></strong><button type="button" id="settings-change-age" class="quiet-button">나이 바꾸기</button></div><p>바꾼 나이에 맞춰 문제를 골라 줄게.</p></div>
+  <button type="button" id="winter-weather" aria-pressed="true">눈 내리기</button>
   <a id="parent-study-link" class="parent-study-link" href="?view=parent">부모용 학습 기록 <span aria-hidden="true">→</span></a>
   <button id="restart" class="reset-setting" type="button">새 집터에서 처음부터</button>
 </dialog>

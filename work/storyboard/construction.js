@@ -95,7 +95,10 @@ const Construction=(()=>{
   };
   const at=(x,z,d=0)=>pt(x,z,.72+Math.min(1.28,.18+.28*h)*(1-Math.abs(z-mid)/(mid+.068))+d);
   function sheet(x0,x1,z0,z1,d,c,thick){
-   const panel=y=>[at(x0,z0,y),at(x0,z1,y),at(x1,z1,y),at(x1,z0,y)];
+   const panel=y=>{
+    const pts=[at(x0,z0,y),at(x0,z1,y),at(x1,z1,y),at(x1,z0,y)];
+    return group.alongX?pts:pts.reverse();
+   };
    g.rings(panel(d-thick),panel(d),c);
   }
   for(const [a,b] of [[first,Math.min(mid,last)],[Math.max(first,mid),last]]){
@@ -106,14 +109,44 @@ const Construction=(()=>{
     const p=pal.far;
     sheet(l+(r-l)*j/4+.003,l+(r-l)*(j+1)/4-.003,a+(b-a)*i/rows+.004,a+(b-a)*(i+1)/rows-.004,.021,p[(j+u+3*i)%p.length],.025);
    }
+   // Frosted ridges and a small overhang. Keep the coloured trim and tiles
+   // visible along the eaves. Floral finishes are left completely exposed.
+   {
+    const left=l-(l<0?.028:0),right=r+(r>w?.028:0);
+    const trim=group.color?Math.min(.24,h*.135):.042;
+    const near=a+(a<0?trim:0),far=b-(b>h?trim:0);
+    sheet(left,right,near,far,.09,'#eef3ff',.064);
+    if(a<0||b>h){
+     const z=a<0?near:far;
+     for(let j=0;j<5;j++){
+      const x=left+(right-left)*(j+.5)/5;
+      const outset=.013+.023*(1+Math.sin((u*5+j)*2.78));
+      const ring=(y,d)=>loop(6,a=>at(x+.036*d*Math.cos(a),z+.026*d*Math.sin(a),y));
+      g.rings(ring(-outset,.16),ring(.047,1),'#d6e6ff');
+     }
+     // A real drooping cable, recessed sockets and warm lamps along the eaves.
+     const cable=t=>pt(l+(r-l)*t,a<0?first-.026:last+.026,.674-.047*Math.sin(Math.PI*t));
+     const cord=t=>loop(5,i=>{
+      const q=cable(t);q[1]+=.009*Math.sin(i);q[group.alongX?2:0]+=.009*Math.cos(i);return q;
+     });
+     for(let j=0;j<4;j++){
+      g.rings(cord(j/4),cord((j+1)/4),'#653b33');
+      const bulb=(dy,r)=>loop(7,i=>{
+       const q=cable((j+.5)/4);q[0]+=r*Math.cos(i);q[2]+=r*Math.sin(i);q[1]-=dy;return q;
+      });
+      g.rings(bulb(.009,.019),bulb(.038,.032),'#ffce55');
+      g.rings(bulb(.038,.032),bulb(.068,.011),'#ffce55');
+     }
+    }
+   }
    for(const x of [l,r])if(x<0||x>w){
     g.face([pt(x,a,.657),pt(x,b,.657),at(x,b,-.035),at(x,a,-.035)],'#f8d9a1');
     sheet(x-.012,x+.012,a,b,.026,pal.ridge,.085);
    }
   }
   if(first<=mid&&last>mid){
-   const ring=x=>loop(10,a=>{const p=at(x,mid,.013+.049*Math.sin(a));p[group.alongX?2:0]+=.053*Math.cos(a);return p});
-   g.rings(ring(l),ring(r),pal.ridge);
+   const ring=x=>loop(10,a=>{const p=at(x,mid,.054+.057*Math.sin(a));p[group.alongX?2:0]+=.053*Math.cos(a);return p});
+   g.rings(ring(l),ring(r),'#f4f9ff');
   }
   return g.finish();
  }
@@ -147,7 +180,7 @@ const Construction=(()=>{
    }
    gl.bindVertexArray(null);
    const m={key,vao,buffers,instance,length:a.idx.length,type:a.idx instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,
-    material:key==='floor-oak'?7:key.startsWith('floor-')?10:key.startsWith('wall-')||key.startsWith('manor-')?8:key.startsWith('rail-')?9:6};
+    material:key.startsWith('roof-')&&key.includes('/')?13:/^(wall-.*window|manor-(glass|window|bakery|door))$/.test(key)?12:key==='floor-oak'?7:key.startsWith('floor-')?10:key.startsWith('wall-')||key.startsWith('manor-')?8:key.startsWith('rail-')?9:6};
    meshes.set(key,m);return m;
   }
   function update(b){
@@ -173,7 +206,7 @@ const Construction=(()=>{
     let angle=(edge?-r:r)*quarter,scale=1,key=id,make=()=>item.model?catalogue(item):raw(id);
     if(group){
      const u=group.alongX?p.x-group.x:p.z-group.z,t=group.alongX?p.z-group.z:p.x-group.x;
-     key=[id,p.color,group.w,group.h,group.alongX,u,t].join('/');make=()=>roof(group,u,t);angle=0;
+     key=[id,p.color,group.w,group.h,group.alongX,u,t].join('/');make=()=>roof({...group,color:p.color},u,t);angle=0;
     }else if(item.fixed&&!item.model&&!id.startsWith('manor-')&&library.has(id)){
      const bounds=doc.accessors[library.get(id).attributes.POSITION];
      const size=Math.max(...[0,2].map(i=>bounds.max[i]-bounds.min[i]));

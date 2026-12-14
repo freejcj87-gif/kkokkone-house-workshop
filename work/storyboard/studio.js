@@ -225,7 +225,7 @@ const Studio=(()=>{
    if(exhibitStop==='house'){
     const offset=(exhibitSize-n)/2;
     exhibitFraming.left=Math.min(exhibitFraming.left,offset-exhibitSize*.5);exhibitFraming.right=Math.max(exhibitFraming.right,offset+exhibitSize*.5);
-    exhibitFraming.bottom=Math.max(exhibitFraming.bottom,exhibitSize*.25+.09);
+    exhibitFraming.bottom=Math.max(exhibitFraming.bottom,exhibitSize*.25+1.20);
    }
   }
   return TowerArt.exhibitMap(w,h,exhibitFraming,exhibitStop!=='house');
@@ -284,7 +284,7 @@ const Studio=(()=>{
   return x>=0&&x<n&&z>=0&&z<n?{x,z}:null;
  }
  // Camera scale is independent of the number of buildable tiles.
- const tileWidth=(w,h)=>Math.max(1,Math.min(86,Math.max(48,w/12),h/5));
+ const tileWidth=(w,h)=>Math.max(1,Math.min(89,Math.max(47,w/17.7),Math.max(42,h/9.6)));
  function minZoom(w=canvas.clientWidth,h=canvas.clientHeight){
   const fitWidth=w*.90/n,fitHeight=h*.73/(n/2+1);
   return Math.max(.035,Math.min(.62,fitWidth/tileWidth(w,h),fitHeight/tileWidth(w,h)));
@@ -334,20 +334,20 @@ const Studio=(()=>{
  let previousBase=0,fitLot=false,pendingFloor=null;
  function groundGrid(){
   if(view.tour||view.overview)return;
-  const end=n-.5,u=map.tw;
+  const end=Number(byId('world-landscape').dataset.skySpan||n)-.5,u=map.tw;
   ctx.save();ctx.lineJoin='round';ctx.lineWidth=Math.max(.55,Math.min(1,u*.011));
   const target=ghost();
   if(target&&view.level===1){
    const x0=Math.max(-.5,target.x-2.5),x1=Math.min(end,target.x+2.5);
    const z0=Math.max(-.5,target.z-2.5),z1=Math.min(end,target.z+2.5);
-   ctx.strokeStyle='rgba(253,250,227,.48)';ctx.beginPath();
+   ctx.strokeStyle='rgba(93,124,175,.42)';ctx.beginPath();
    for(let x=x0;x<=x1;x++){const a=point(x,z0,1),b=point(x,z1,1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
    for(let z=z0;z<=z1;z++){const a=point(x0,z,1),b=point(x1,z,1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
    ctx.stroke();
   }
   const corners=[point(-.5,-.5,1),point(end,-.5,1),point(end,end,1),point(-.5,end,1)];
   ctx.lineWidth=Math.max(1,Math.min(2,u*.027));ctx.setLineDash([Math.max(4,u*.12),Math.max(3,u*.08)]);
-  ctx.strokeStyle='rgba(67,84,48,.26)';ctx.stroke(pathThrough(corners));ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(75,104,160,.27)';ctx.stroke(pathThrough(corners));ctx.setLineDash([]);
   // Four short survey pegs mark the usable plot without a raised tabletop edge.
   for(const p of corners){
    const radius=Math.max(2.3,u*.043),height=radius*3.0;
@@ -561,7 +561,10 @@ const Studio=(()=>{
     p=>shown(turn?{...p,r:((p.r||0)+turn)%4}:p)&&!(view.mode==='move'&&p.uid===view.selected),
     conflict?null:proposed):null;
   if(building&&!whole)building.groundLift=(view.level-1)*TowerArt.rise*map.tw;
-  meshPass=GardenLandscape.draw({back:byId('world-landscape'),w,h,pw:canvas.width,ph:canvas.height,tw:map.tw,
+  const aim=cameraCell();
+  // Entering a distant part of the plot extends the snow bed before placing.
+  const extent=fitLot?24:whole||view.tour?12:Math.max(12,Math.ceil(Math.max(aim.x,aim.z)+5));
+  meshPass=GardenLandscape.draw({extent,back:byId('world-landscape'),w,h,pw:canvas.width,ph:canvas.height,tw:map.tw,
    point:worldPoint,lot:world,preview:conflict?null:proposed,turn,imageFor,frame,building});
   const spin=byId('house-orbit');if(spin)spin.hidden=!GardenLandscape.ready;
   const closeBy=byId('resident-orbit');
@@ -1252,7 +1255,11 @@ const Studio=(()=>{
   }
   const tabs=document.createElement('div');tabs.className='studio-tabs';tabs.setAttribute('role','group');tabs.ariaLabel='부품 종류';
   for(const [k,label]of Object.entries(sections)){
-   const b=button(label,'',()=>{view.category=k;view.active=null;view.notice='';render();tabs.focus?.()});b.dataset.category=k;b.setAttribute('aria-pressed',String(view.category===k));tabs.append(b)
+   const b=button(label,'',()=>{view.category=k;view.active=null;view.notice='';render();tabs.focus?.()});b.dataset.category=k;
+   const samples={first:'star-lantern',floor:'floor-oak',wall:'wall-door',roof:'roof-tile',inside:'bed-quilt',garden:'tree-apple',special:'rail-straight'};
+   const sample=icon(samples[k]);
+   if(sample){const img=new Image();img.src=sample;img.alt='';img.className='section-art';b.prepend(img)}
+   b.setAttribute('aria-pressed',String(view.category===k));tabs.append(b)
   }c.append(tabs);
   if(view.category==='first'&&!s.studio.pieces.length&&view.level===1)planCards(c);
   const ids=view.category==='first'?[...first]:Object.keys(parts).filter(k=>parts[k].section===view.category);

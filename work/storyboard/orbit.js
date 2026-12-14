@@ -7,7 +7,7 @@ const HouseOrbit=(()=>{
   const dialog=document.createElement('dialog');
   dialog.id='orbit-room';dialog.setAttribute('aria-label','우리 집 3D 둘러보기');
   dialog.innerHTML='<canvas tabindex="0" aria-label="손가락으로 돌리고 두 손가락으로 확대해 봐."></canvas>'+
-   '<div class="orbit-top"><button data-act="close">‹ 꾸미기로</button><select aria-label="어디까지 볼까?"></select>'+
+   '<div class="snow-air" aria-hidden="true"></div><div class="orbit-top"><button data-act="close">‹ 꾸미기로</button><select aria-label="어디까지 볼까?"></select>'+
    '<button data-act="roof"></button><button data-act="wall"></button></div>'+
    '<div class="orbit-tip">한 손으로 돌리고, 두 손으로 크기를 바꿔 봐. 물건을 톡 누르면 고칠 수 있어!</div>'+
    '<div class="orbit-bottom"><button data-act="left" aria-label="왼쪽으로 돌리기">↶</button><button data-act="right" aria-label="오른쪽으로 돌리기">↷</button>'+

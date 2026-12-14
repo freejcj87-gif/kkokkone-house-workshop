@@ -1,0 +1,366 @@
+/* White Christmas · snow, warm window light and midnight blue */
+:root{
+ --pine:#203b62;--pine-dark:#162b4d;--green:#136658;--cream:#fffdf6;
+ --paper:#f9fbff;--ink:#203556;--muted:#52637b;--edge:#baccdf;
+ --gold:#ffcf70;--ruby:#ba3049;--ice:#e8f3ff;--aqua:#12685e;
+ --frost:0 3px 0 #a1b2cd,0 6px 16px #16285226;
+ --float:0 5px 14px #142a5521,0 2px 0 #8c9aba73;
+}
+#age-dialog,#age-dialog::backdrop{background:#213c79}
+#age-dialog .age-layout{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:4vh 60% 4vh 4%;margin:0;min-height:100dvh;gap:clamp(16px,3.8vh,44px);
+}
+#age-dialog .age-art{background:#4264a3}
+#age-dialog .age-art img{object-position:50% center;mask-image:none;height:100%}
+#age-dialog .age-art::after{background:linear-gradient(90deg,#1c397333 0%,transparent 46%)}
+#age-dialog .game-wordmark{display:grid;place-items:center;align-self:center;margin:0;width:min(94%,440px,49vh);letter-spacing:0;
+ transform:rotate(-3deg);gap:6px;filter:drop-shadow(0 6px 6px #1b31596b)}
+.game-wordmark .visually-hidden{position:absolute}
+.game-wordmark svg{display:block;width:100%;height:auto;overflow:visible}
+.game-wordmark small{
+ color:#fff4c8;font-weight:900;letter-spacing:.066em;line-height:1.45;
+ font-size:clamp(15px,1.32vw,23px);text-align:center;text-shadow:0 2px 0 #183a69;
+}
+.game-wordmark small::before,.game-wordmark small::after{content:"✦";padding:0 .6em;color:#ffda75}
+#age-dialog .age-panel{
+ padding:clamp(23px,2.3vw,36px) clamp(23px,2.2vw,42px) 15px;
+ border-radius:32px;background:linear-gradient(142deg,#fffef7 10%,#f4f9ff 90%);border:3px solid #fff;
+ box-shadow:0 6px 0 #c9d5ec,0 9px 0 #fff9,0 18px 35px #192c5c4d;
+ width:min(100%,425px);text-align:center;color:#213b61;z-index:1
+}
+#age-dialog .age-panel::before{inset:7px;border:1.6px dashed #b8c8e0;border-radius:24px}
+#age-dialog .age-panel h2{color:#22365e;margin-bottom:6px;font-size:clamp(29px,2.6vw,44px);letter-spacing:-.06em}
+#age-dialog #age-help{font-size:clamp(15px,1.35vw,18px);color:#475977;margin-bottom:18px}
+#age-dialog #age-help strong{color:#11675c}
+#age-dialog .age-grid{gap:12px 10px}
+#age-dialog .age-grid button{
+ border:1.6px solid #b6d1e9;background:linear-gradient(#f9fdff,#dcedfe);box-shadow:0 4px #9cbbd8,inset 0 1px 1px #fff;
+ color:#254877;border-radius:18px;padding:8px 0;min-height:clamp(52px,7.2vh,68px);
+ align-items:center;transition:transform .14s ease;
+}
+#age-dialog .age-grid strong{font-size:clamp(26px,2.7vw,36px);line-height:1.12;letter-spacing:-.04em}
+#age-dialog .age-grid button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background:#c3374d;box-shadow:0 4px #8f263f;border-color:#ba203a;transform:translateY(-2px)}
+#age-dialog .age-grid button:active{transform:translateY(3px);box-shadow:none}
+#age-dialog .age-links{justify-content:center;gap:24px;margin-top:12px}
+#age-dialog .text-button{min-height:40px;color:#455e85;text-decoration-color:#8ea9c7}
+#age-dialog #resume-age{color:#2c4160;font-size:18px}
+#age-dialog #resume-panel{padding-bottom:26px}
+#age-dialog #resume-game{border-radius:18px}
+#age-dialog #age-custom-wrap{position:relative;padding:9px 0 6px}
+#age-dialog #age-custom-wrap input{border:2px solid #a7b7d5;background:#fff}
+@media(min-aspect-ratio:19/20) and (max-aspect-ratio:13/10){
+ #age-dialog .age-layout{padding:5vh 53% 5vh 3%}
+ #age-dialog .age-art img{object-position:46% center}
+}
+@media(max-aspect-ratio:19/20){
+ #age-dialog .age-art .title-wide{display:none}
+ #age-dialog .age-art .title-tall{display:block}
+ #age-dialog .age-layout{padding:max(2.1dvh,env(safe-area-inset-top)) 5% max(3.8dvh,env(safe-area-inset-bottom));justify-content:space-between}
+ #age-dialog .age-art::after{background:linear-gradient(0deg,#3d4e983b,transparent 50%)}
+ #age-dialog .age-art img{object-position:center 35%}
+ #age-dialog .game-wordmark{gap:2px;width:min(71vw,31dvh);transform:rotate(-2deg)}
+ .game-wordmark small{font-size:clamp(13px,1.85dvh,19px);letter-spacing:.035em}
+ #age-dialog .age-panel{width:min(100%,480px);padding:19px 22px 9px}
+ #age-dialog .age-panel h2{font-size:clamp(24px,3.6vh,32px);margin-bottom:3px}
+ #age-dialog #age-help{margin-bottom:12px;font-size:15px}
+ #age-dialog .age-grid{gap:10px}
+ #age-dialog .age-grid button{min-height:clamp(44px,6.5vh,60px);padding:4px 0;border-radius:15px}
+ #age-dialog .age-links{margin-top:8px}
+}
+@media(max-height:625px) and (min-aspect-ratio:4/5){
+ #age-dialog .age-layout{padding:13px 57% 13px 3%;gap:12px}
+ #age-dialog .game-wordmark{width:min(76%,44vh)}
+ #age-dialog .game-wordmark small{display:none}
+ #age-dialog .age-panel{border-radius:23px;padding:14px 17px 7px}
+ #age-dialog .age-panel::before{inset:5px;border-radius:17px}
+ #age-dialog .age-panel h2{font-size:23px;margin:0}
+ #age-dialog #age-help{margin-bottom:7px;font-size:14px}
+ #age-dialog .age-grid{gap:7px}
+ #age-dialog .age-grid button{padding:2px;min-height:44px;border-radius:12px}
+ #age-dialog .age-grid strong{font-size:23px}
+ #age-dialog .age-links{margin-top:6px}
+ #age-dialog .text-button{min-height:34px}
+}
+@media(max-height:400px){#age-dialog .game-wordmark{width:36vh}}
+/* Two transparent layers keep the snow independent of picking and atlas snapshots. */
+.snow-air{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;contain:strict}
+#age-dialog .snow-air{z-index:-1}
+.snow-air::before,.snow-air::after{
+ content:"";position:absolute;inset:-280px -68px 0;opacity:.78;
+ background-image:radial-gradient(circle at 5% 5%,#fff 1px,transparent 2px),radial-gradient(circle at 46% 35%,#fffe 1px,transparent 1.7px),radial-gradient(circle at 72% 84%,#fffd 1px,transparent 3px),radial-gradient(circle at 85% 12%,#ffff 1.8px,transparent 2.5px),radial-gradient(circle at 24% 68%,white 1.5px,transparent 2px);
+ background-size:231px 280px;animation:sky-flurry 11s linear infinite;
+}
+.snow-air::after{background-size:308px 280px;opacity:.65;animation:sky-flurry 6.4s -2s linear infinite}
+@keyframes sky-flurry{0%{transform:translate(0,0)}38%{transform:translate(-28px,106.4px)}76%{transform:translate(13px,212.8px)}100%{transform:translate(0,280px)}}
+.snow-off .snow-air,body:has(#orbit-room[open]) #scene .snow-air,body:has(#age-dialog[open]) #scene .snow-air{display:none}
+@media(prefers-reduced-motion:reduce){.snow-air::before,.snow-air::after{animation:none}#age-dialog .age-grid button{transition:none}}
+#winter-weather{display:flex;width:100%;justify-content:space-between;align-items:center;padding:9px 15px;min-height:48px;border-radius:16px;background:var(--ice);margin-bottom:10px}
+#winter-weather::after{content:"";height:25px;width:44px;border-radius:18px;background:radial-gradient(circle at 30% 50%,white 9px,transparent 10px),#8191ab}
+#winter-weather[aria-pressed=true]::after{background:radial-gradient(circle at 70% 50%,white 9px,transparent 10px),var(--aqua)}
+/* The mast, camera tools and work tray have separate contrast levels. */
+body:not(.parent-view){background:#213763}
+#app-shell .mast{
+ color:#fff;min-width:0;border:0;box-shadow:0 3px 12px #15265230;
+ background:radial-gradient(ellipse at 38% 115%,#42599755,transparent 56%),linear-gradient(105deg,#152950,#253e78 66%,#233863);
+}
+#app-shell .mark{align-items:center}
+#app-shell .mark img{filter:drop-shadow(0 2px 2px #10234d);transform:rotate(-5deg)}
+#app-shell .mark h1{color:#fffdf5;letter-spacing:-.055em;font-size:clamp(19px,1.95vw,29px)}
+@media(min-width:960px) and (min-height:600px){
+ body:not(.exhibit-world) .mark::after{content:'❄  하늘 정원의 크리스마스';color:#ffdf9d;padding-left:14px;margin-left:6px;border-left:1px solid #fffb;font-size:15px;font-weight:750;letter-spacing:-.035em}
+ .mast{min-height:68px}
+}
+#app-shell .mast :is(.mast-button,#exhibit-back,.top-tabs button){border-radius:21px;color:white;border:1px solid #a6bfde78;background:#ffffff12;box-shadow:none}
+#app-shell .mast .top-tabs #to-build{background:transparent;border-color:transparent;color:#f2f7ff}
+#app-shell .mast .top-tabs #to-gather{
+ color:#fffdf8;background:linear-gradient(#d94558,#b92440);box-shadow:inset 0 2px 0 #ffffff38,0 3px #741931;
+ border-color:#f2808b;min-width:0
+}
+#app-shell .mast button:enabled:hover{filter:brightness(1.095)}
+#scene{background:var(--winter-sky) center/cover no-repeat}
+#scene .scene-toolbar{gap:8px}
+#scene .scene-toolbar button,.book .stock-drawer summary,#scene #floor-tools,#scene #winter-visit{
+ border:1px solid #fff;background:linear-gradient(#fff,#f2f6ffff);box-shadow:var(--float);
+ color:#1c375c;border-radius:20px;font-weight:800;letter-spacing:-.035em
+}
+#scene .scene-toolbar button:first-child::before{
+ content:"";display:inline-block;flex:none;width:27px;height:29px;background:var(--art-puppy) center/contain no-repeat
+}
+.book .stock-drawer[open]{background:#f9fcff;border-radius:23px;border:1px solid #d5e0f3;box-shadow:var(--float)}
+.book .stock-drawer[open] summary{box-shadow:none;border:0;background:#e2ecfa}
+.book .stock-drawer .bag-interior{color:var(--ink);background:#f9fcff;border-radius:0 0 20px 20px}
+.book .stock-drawer .bag-glyph{color:#953c48;border-color:#8a3b43;background:#e96767}
+.book .stock-drawer .bag-glyph::before{border-color:#8a3b43}
+#scene #floor-tools{border-radius:18px;padding:3px}
+#floor-tools:is(nav) :is(select,button){color:#233d65;background:transparent;border-color:transparent;border-radius:15px}
+#floor-tools:is(nav) select{background:#e8f0fe}
+#floor-tools:is(nav) button:is([aria-pressed=true],#house-orbit),#scene .scene-toolbar button[aria-pressed=true]{background:var(--aqua);color:white;border:1px solid transparent}
+#scene #board-tools,#orbit-room :is(.orbit-top,.orbit-bottom){
+ background:#172f5af2;border:1px solid #d2e1ffad;color:white;border-radius:22px;box-shadow:0 4px 12px #12234e25
+}
+#scene #board-tools button{border-radius:16px;color:white;font-weight:750}
+#scene #board-tools button:disabled{color:#b4c2d6}
+#scene #board-tools :is(#zoom-in,#zoom-out){font:800 22px/1.1 var(--sans);background:#f2f7ff22}
+#scene #board-tools :is(#undo-edit,#plot-map-open){color:#ffe8a7}
+#scene #board-tools button:is(:hover,[aria-pressed=true]):enabled{background:#446390}
+#scene #winter-visit{
+ display:none;position:absolute;bottom:12px;left:clamp(10px,2vw,26px);z-index:2;
+ padding:5px 16px 5px 8px;gap:6px;align-items:center;justify-content:center;min-height:48px;
+ color:#8a2734;background:#fff6e1;border:2px solid #fff;
+}
+body:not(.exhibit-world,.touring):has(.first-lot-actions) #scene #winter-visit{display:flex}
+#scene #winter-visit img{width:34px;height:34px;object-fit:contain}
+#scene #winter-visit:hover{background:white}
+#orbit-room button,#orbit-room select{border-radius:16px;border:0;background:#f5f8ff;color:#213c61}
+#orbit-room button:is([data-act=close],[data-act=edit]){background:#b72d49;color:#fff}
+#orbit-room .orbit-tip{background:#192f58ed;border-radius:20px;color:white}
+#orbit-room .orbit-top,#orbit-room .orbit-bottom,#orbit-room .orbit-tip{z-index:2}
+#app-shell .layout #lesson{
+ background:linear-gradient(176deg,#fff 0%,#f0f6ff 100%);color:var(--ink);
+ border-color:#d0dff0;box-shadow:0 -4px 20px #21345924;border-top:2px solid #fff
+}
+#lesson #content :is(.studio-tabs,.studio-mode,.studio-controls,.studio-selection,.studio-action-row) button,
+#lesson .quiet-button,#lesson .plan-card,#exhibit-controls #board-tools button,#lesson .exhibit-stops button{
+ border:1px solid #ccd9ea;color:#28436b;background:#fff;border-radius:15px;box-shadow:0 2px #b6c9e04f;
+}
+#lesson #content :is(.studio-tabs,.studio-mode) button{background:transparent;border-color:transparent;box-shadow:none}
+#lesson #content .studio-tabs button{font-weight:750;color:#415576;padding-inline:10px;gap:4px}
+#lesson #content .studio-tabs,.exhibit-stops{border-radius:18px;background:#e7eefa;padding:2px;gap:1px}
+#lesson .section-art{height:28px;width:28px;object-fit:contain;flex:none}
+#lesson #content :is(.studio-mode,.studio-plans){border-color:#cddbee}
+#lesson #content :is(.studio-tabs,.studio-mode) button[aria-pressed=true],#lesson #content #estate-catalog-open,
+#lesson .exhibit-stops button[aria-pressed=true],#lesson #content #apply-plan{
+ border-color:#11645b;background:var(--aqua);box-shadow:0 2px #0b4c46;color:white;
+}
+#lesson #content .studio-tabs button[aria-pressed=true]{color:#21365c;background:#fff;border-color:#ccd9ef;box-shadow:0 2px 5px #2a477526}
+#lesson #content .studio-mode #first-rose{color:#963749;background:#fff2f3;border-color:#efc7cd}
+#lesson #content #estate-paint-open::before{content:"";width:18px;height:18px;border-radius:50%;background:conic-gradient(#ef686a,#f6c447,#3abb9b,#4e91ce,#915dcb,#ef686a)}
+#lesson #content :is(.studio-mode,.studio-controls,.studio-tabs,.studio-selection) button:hover:enabled{box-shadow:inset 0 0 0 2px #7293bd}
+#lesson #content .studio-catalog{scrollbar-color:#9ab2d6 transparent;gap:9px}
+#lesson #content .studio-item{
+ border:1px solid #ccdaea;background:#fff;color:#173658;border-radius:18px;box-shadow:0 2px #b5c9e288;
+}
+#lesson #content .studio-item.limited{border-style:dashed;background:#f7faff}
+#lesson #content .studio-item small{color:#576986}
+#lesson #content .studio-item.selected,#lesson #content .studio-item:hover,#lesson .plan-card:hover{border:1px solid #118073;box-shadow:inset 0 0 0 1.5px #128374,0 3px #bbdbd8;background:#e4f6f2}
+#lesson .studio-item img,#lesson .plan-card canvas{filter:drop-shadow(0 3px 2px #253f6821)}
+#lesson #content .studio-controls strong,#lesson .studio-hint,#lesson .feedback{color:#415777}
+#lesson #content .studio-plans>strong{font-size:14px}
+#lesson .exhibit-gallery h2{color:#19365c}
+#lesson .exhibit-stops button:not([aria-pressed=true]){background:none;border-color:transparent;box-shadow:none}
+.exhibit-overview #scene[data-camera=house] #exhibit-scene-name{color:white;text-shadow:0 2px 8px #20356d}
+#lesson .plan-preview{border-color:#c9d9ed;color:#274368;background:#f9fbff;border-radius:18px}
+@media(min-width:1001px) and (min-height:521px){
+ #app-shell .layout .lesson #content:has(>.studio-mode){gap:8px 13px}
+ #lesson #content .studio-plans .plan-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #lesson #content .studio-plans .plan-card{font-size:13px;white-space:nowrap}
+ #lesson #content .studio-plans .plan-card canvas{height:52px}
+ #lesson .studio-catalog{align-self:stretch;align-items:stretch}
+ #lesson .studio-item img{width:63px;height:66px}
+ #lesson .studio-item small{font-size:13px}
+}
+@media(max-width:1440px){
+ #lesson #content .studio-tabs button{padding-inline:8px;font-size:14px}
+ #lesson .section-art{height:23px;width:23px}
+}
+@media(max-width:1320px){
+ #lesson .section-art{display:none}
+}
+@media(max-width:800px){
+ #lesson #content .studio-tabs button{padding-inline:8px}
+ #app-shell .mast .top-tabs #to-gather{padding-inline:9px}
+ #scene #winter-visit{bottom:8px;left:7px;font-size:13px;padding:2px 8px;gap:3px}
+ #scene #winter-visit img{width:24px;height:24px}
+ #scene #board-tools,#scene .scene-toolbar button,.book .stock-drawer summary,#scene #floor-tools{border-radius:16px}
+ #scene .scene-toolbar{gap:4px}
+ #scene .scene-toolbar button:first-child::before{display:none}
+ #scene .scene-toolbar button{padding-inline:7px}
+ #scene #board-tools button{font-size:13px}
+ #lesson #content .studio-item{border-radius:14px}
+ #lesson .plan-card{border-radius:13px}
+}
+@media(max-width:380px),(max-height:520px){
+ #scene #winter-visit{bottom:67px;padding:3px 7px}
+ #app-shell .mast .top-tabs #to-gather{padding-inline:6px;font-size:13px}
+ #app-shell .mark h1{font-size:18px}
+}
+@media(max-height:520px) and (min-aspect-ratio:6/5){
+ #scene .scene-toolbar button:first-child::before{display:none}
+ #app-shell .layout #lesson{border-top:0;border-left:2px solid #fff}
+ #lesson #content .studio-tabs button{padding-inline:7px}
+ #lesson #content .studio-mode button{padding-inline:6px}
+}
+/* A quiet study table with one strong action at the end. */
+body.studying{background:#6f82ba var(--winter-sky) center/cover fixed}
+body.studying #app-shell .layout #lesson{
+ border:2px solid #fff;border-radius:28px;box-shadow:0 5px #b7c9e5,0 16px 36px #1a326142;
+ background:linear-gradient(145deg,#fff,#f6f9ff)
+}
+.studying .study-head{background:#3665a0}
+.studying .study-head img{object-position:50% 58%}
+.studying .study-head::after{background:linear-gradient(95deg,#142e61 0%,#1c397ecc 28%,transparent 72%)}
+.studying .study-head h2{color:#fff}
+.studying .subjects{gap:7px}
+.studying .subjects button{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ background:#eef3fc;color:#304670;border:1px solid #d3e0f1;border-radius:17px;
+}
+.studying .subjects button::before{display:grid;place-items:center;line-height:1;width:28px;height:28px;border-radius:11px;color:white;font-weight:900;font-size:15px}
+.studying .subjects button:nth-child(1)::before{content:'가';background:#c33851}
+.studying .subjects button:nth-child(2)::before{content:'A';background:#3d67bf}
+.studying .subjects button:nth-child(3)::before{content:'3';background:#157869}
+.studying .subjects button[aria-pressed=true]{background:#203963;color:white;border-color:#203963;box-shadow:0 3px #adc2df}
+.studying .subjects button[aria-pressed=true]::before{background:#fff;color:#1d3c68}
+.studying #lesson .bag{background:#e9f3ff;color:#1d3e64;border-color:#c7d9f0;border-radius:20px}
+.studying .bag h3,.studying .instr,.studying .directions{color:#435777}
+.studying .study-wallet{border-color:#c2d2e9}
+.studying #lesson .reading-passage{color:#23456c;border-radius:0 14px 14px 0;border-color:#5a8fd5;background:#eaf4ff}
+.studying #lesson .choices{gap:10px}
+.studying #lesson .choice:enabled{
+ border:2px solid #c6d8ef;border-radius:17px;background:white;color:#1e365b;box-shadow:0 3px #d4e4f7;
+}
+.studying #lesson .choice:enabled:is(:hover,:focus-visible){border-color:#337cbd;background:#f2f8ff}
+.studying #lesson .choice:active:enabled{transform:translateY(2px);box-shadow:none}
+.studying #lesson .choice.explained-choice{background:#e5f6f1;color:#135b4f;border-color:#146557}
+.studying #lesson .audio-row .hint-btn{color:#37639c;background:none;box-shadow:none;border:0}
+body #lesson .action,body dialog .action,body .resident-dock #resident-dress,body .resident-closet #closet-apply{
+ background:linear-gradient(#18796d,#115d54);border:1px solid #0e5a51;box-shadow:0 3px #0c4842;border-radius:15px;color:white
+}
+body #lesson #return-home,#age-dialog .action{background:linear-gradient(#d64558,#b82443);box-shadow:0 3px #861937;border-color:#a21d37;color:white}
+.studying #lesson .study-wallet,.studying #lesson .satchel-head{border-color:#bacde6}
+.studying #lesson .chip{background:white;border-color:#becfe7;color:var(--ink)}
+@media(max-width:400px){
+ .studying .subjects button{gap:5px;padding-inline:5px;font-size:15px}
+ .studying .subjects button::before{width:23px;height:23px;border-radius:8px}
+ .studying #lesson .choices{gap:7px}
+}
+/* Storage, wardrobe and play dialogs share the same navigation language. */
+body dialog:is(.small-dialog,.cabinet,.paintbox,.garden-dialog,.resident-closet,#plot-map,#restart-dialog){
+ --book-ink:#1e395e;--book-line:#c7d5e9;--book-paper:#f5f8ff;
+ color:#213a61;background:#f7fbff;border:2px solid white;border-radius:26px;box-shadow:0 5px #b5c7df,0 22px 70px #13294942;
+}
+body dialog:not(#age-dialog)::backdrop{background:#10214798;backdrop-filter:blur(5px)}
+.small-dialog .settings-age-block,.small-dialog .settings-age-row,.small-dialog .parent-study-link{border-color:#cad9ee;border-radius:14px;color:#24456c;background:#e9f3ff}
+.small-dialog .parent-study-link{display:flex;align-items:center;justify-content:space-between;background:#fff}
+body dialog.small-dialog .quiet-button{color:#28476f;background:white;border:1px solid #afc5de;border-radius:15px}
+body dialog.small-dialog .reset-setting{color:#962f4b}
+#estate-cabinet :is(.cab-groups,.cab-detail,.cab-preview,.cab-searchbar){border-color:#cad7ee;background:#eaf1fc}
+#estate-cabinet :is(.cab-card,.cab-searchbar input,.cab-searchbar button,.cab-groups button),.resident-buttons button,.resident-activities button,#garden-life-dialog .garden-tabs button{
+ color:var(--ink);border-color:#c1d2ec;background:#fff;border-radius:15px;
+}
+#estate-cabinet .cab-card{border:1px solid #cfdaed;box-shadow:0 2px 0 #dee8f6}
+#estate-cabinet .cab-card:is(:hover,[aria-pressed=true]){border-color:#238475;box-shadow:inset 0 0 0 1px #238475;background:#e0f4f2}
+#estate-cabinet :is(.cab-results-title,.cab-card small,.cab-detail h3){color:#385473}
+#estate-cabinet .cab-groups button[aria-pressed=true],#estate-cabinet .cab-searchbar button[aria-pressed=true],#garden-life-dialog .garden-tabs button[aria-pressed=true],#lesson #resident-auto[aria-pressed=true]{
+ background:#23406b;color:white;box-shadow:none;border-color:#23406b
+}
+#estate-cabinet .cab-groups button[aria-pressed=true] small{color:#eee}
+#estate-cabinet .cab-header::after{background:linear-gradient(90deg,#173363e8,transparent)}
+#estate-cabinet .cab-heading{color:white}
+#estate-cabinet .cab-results,#estate-cabinet .cab-pager{background:#f7fbff;border-color:#d3deef}
+#garden-life-dialog .garden-dialog-head{background-color:#243f6a;color:white}
+#estate-cabinet .cab-exhibit{color:#892439;border-color:#f4c6cd;background:#fff0f1}
+#lesson .resident-dock{color:#223f68}
+#lesson .resident-buttons button,#lesson .resident-activities button{border-radius:16px}
+#lesson .resident-dock button:not(#resident-dress,[aria-pressed=true]){border-color:#bacee9;color:#253e64;background:white}
+@media(max-width:500px){body dialog:is(.garden-dialog,.resident-closet,.cabinet){border-radius:18px}}
+@media(prefers-reduced-motion:no-preference){
+ #lesson button,.scene-toolbar button,#scene #board-tools button,.mast button{transition:transform .14s ease,box-shadow .14s ease,background-color .16s ease}
+ #lesson button:enabled:active,.scene-toolbar button:active,.mast button:active{transform:translateY(2px)}
+}
+/* Keep the two catalogue destinations on separate hit areas in landscape. */
+#estate-cabinet #cab-close{color:#1d385f;border-color:#b8cbe4;background:white;min-height:44px}
+@media(min-width:721px){
+ #estate-cabinet #cab-close{right:14px;top:50%;transform:translateY(-50%)}
+ #estate-cabinet #cab-exhibit{right:110px;top:50%;bottom:auto;transform:translateY(-50%)}
+}
+@media(max-width:720px){
+ #estate-cabinet .cab-header{min-height:101px;align-items:center;padding-right:136px}
+ #estate-cabinet .cab-heading h2{font-size:clamp(17px,5.15vw,25px)}
+ #estate-cabinet .cab-heading p{font-size:12px}
+ #estate-cabinet #cab-close{right:8px;top:4px}
+ #estate-cabinet #cab-exhibit{top:auto;bottom:4px;font-size:12px}
+}
+@media(min-width:761px) and (max-width:1320px) and (min-height:521px){
+ #app-shell .layout #lesson #content:has(>.studio-mode){grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}
+ #lesson #content .studio-mode{grid-area:1/1;border:0}
+ #lesson #content .studio-controls{grid-area:1/2}
+ #lesson #content .studio-tabs{grid-area:2/1/3/-1;display:flex;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+ #lesson #content .studio-tabs button{flex:1;white-space:nowrap}
+ #lesson #content .section-art{display:inline-block}
+ #lesson #content .studio-catalog{grid-area:3/1/4/-1;min-width:0}
+ #lesson #content .studio-plans{grid-area:3/1/4/-1;display:flex;gap:9px;align-items:center;border:0;padding:0}
+ #lesson #content .studio-plans>.plan-grid{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #lesson #content .studio-plans .plan-card{flex-direction:row;padding:0 8px;gap:4px}
+ #lesson #content .studio-plans .plan-card canvas{height:49px;width:74px}
+ #lesson #content:has(>.studio-plans)>.studio-catalog{grid-area:4/1/5/-1}
+ #lesson #content .studio-selection{grid-area:2/1/3/-1}
+ #lesson #content .studio-mode button{font-size:14px;padding-inline:9px}
+}
+@media(min-width:1321px) and (max-width:1530px){#lesson #content .studio-mode:not(.first-lot-actions)~.studio-tabs .section-art{display:none}}
+@media(max-width:510px){
+ .exhibit-overview #lesson #exhibit-controls{display:grid;grid-template-columns:1fr;gap:5px}
+ #exhibit-controls #floor-tools,#exhibit-controls #board-tools{display:flex;gap:5px;max-width:100%;width:100%}
+ #exhibit-controls #floor-tools :is(button,select),#exhibit-controls #board-tools .studio-tool{flex:1 1 0;min-width:0}
+ #exhibit-controls #board-tools .studio-tool{padding-inline:2px;font-size:13px}
+}
+@media(max-width:375px){#app-shell .mast .mark{gap:1px}#app-shell .mast{padding-inline:6px;gap:4px}}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:19/20){
+ #age-dialog .age-art img{object-position:center 29%}
+ #age-dialog .game-wordmark{width:28vh}
+}
+@media(max-width:355px){
+ .book .stock-drawer summary{padding-inline:7px;gap:4px}
+ .book .stock-drawer summary .bag-glyph,#scene #garden-open::before{display:none}
+ #scene #winter-visit{left:6px;bottom:7px;padding-inline:5px;font-size:12px}
+ #scene #winter-visit img{display:none}
+ #scene #board-tools button{padding-inline:5px}
+ #scene #floor-tools :is(button,select){font-size:12px;padding-inline:5px}
+ #scene #floor-tools{max-width:calc(100% - 12px)}
+}
+@media(max-width:355px) and (max-height:650px){
+ #scene #winter-visit span{font-size:0}
+ #scene #winter-visit span::after{content:'견본집';font-size:13px}
+ #scene #winter-visit{min-width:51px}
+}

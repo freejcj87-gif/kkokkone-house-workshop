@@ -28,18 +28,18 @@ legacy=['house-floor','house-walls','house-roof','flower-pot','mailbox','meadow'
         'house-roof-teal','house-roof-honey','garden-bench','house-roof-floral','rose-arch','star-lantern',
         'material-wood','material-clay','material-stone']
 art={name:encode_image(args.assets/(name+'.png')) for name in legacy}
-scene_names=('studio-dawn','studio-dawn-portrait','studio-land','studio-study')
+scene_names=('studio-study','winter-clouds')
 for name in scene_names:
     path=args.assets/'scenes'/(name+'.webp')
     if path.is_file() or not args.draft:
         art[name]=encode_image(path)
 landscape=args.assets/'landscape'
-for path in sorted(landscape.glob('*.webp')):
+for path in sorted(landscape.glob('winter-*.webp')):
     art['landscape-'+path.stem]=encode_image(path)
 if not args.draft:
     for turn in range(4):
-        assert 'landscape-valley-'+str(turn) in art
-model=landscape/'stream-garden.glb'
+        assert 'landscape-winter-'+str(turn) in art
+model=landscape/'sky-garden.glb'
 model_url=('data:model/gltf-binary;base64,'+base64.b64encode(model.read_bytes()).decode('ascii')) if model.is_file() or not args.draft else ''
 kit=landscape/'house-kit.glb'
 kit_url=('data:model/gltf-binary;base64,'+base64.b64encode(kit.read_bytes()).decode('ascii')) if kit.is_file() or not args.draft else ''
@@ -53,13 +53,12 @@ for shelf in ('clothes','hair','face','props','accessories','profile'):
     icon=args.assets/'resident'/('closet-'+shelf+'.webp')
     if icon.is_file() or not args.draft:
         art['closet-'+shelf]=encode_image(icon)
-for name in ('estate-wide','estate-portrait','catalog','train','puppy','pond'):
+for name in ('catalog','train','puppy','pond'):
     path=args.assets/'estate-scenes'/(name+'.webp')
     if path.is_file() or not args.draft:
         estate_scenes[name]=encode_image(path)
-for cover,old in [('estate-wide','studio-dawn'),('estate-portrait','studio-dawn-portrait')]:
-    if cover in estate_scenes:
-        art[old]=estate_scenes.pop(cover)
+for name,variant in [('studio-dawn','wide'),('studio-dawn-portrait','tall'),('studio-land','clouds')]:
+    art[name]=encode_image(args.assets/'scenes'/f'winter-{variant}.webp')
 chapter_art=args.assets/'handbook'/'rooms.webp'
 for name in ('house','study','catalog','train','puppy','pond'):
     path=args.assets/'atelier'/f'{name}.webp'
@@ -100,7 +99,7 @@ template=(HERE/'chapter.html').read_text(encoding='utf-8')
 assert template.count('@@ASSETS@@')==1 and template.count('/*__GAME__*/')==1
 game=template.replace('@@ASSETS@@',compact(art))
 css=[]
-for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css','atelier.css','land.css','pet_style.css','resident.css'):
+for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css','atelier.css','land.css','pet_style.css','resident.css','winter.css'):
     path=HERE/name
     if path.is_file() or not args.draft:
         css.append(path.read_text(encoding='utf-8'))
@@ -124,7 +123,7 @@ scripts=['const ESTATE_SCENES=window.ESTATE_SCENES='+compact(estate_scenes)+';',
          'const ESTATE_PRINTS='+compact(print_art)+';',
          'const STUDIO_ART='+compact({'items':items})+';',
          "for (const [k,v] of Object.entries(STUDIO_ART.items)) if (k.startsWith('material-')) ART[k]=v.views[0].src;"]
-for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','pet_style.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','room_light.js','resident_face.js','resident_art.js','resident_closet.js','resident_life.js','landscape.js','studio.js','crafting.js','parent_report.js','game.js'):
+for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','pet_style.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','room_light.js','resident_face.js','resident_art.js','resident_closet.js','resident_life.js','landscape.js','studio.js','crafting.js','parent_report.js','winter.js','game.js'):
     path=HERE/name
     if name=='landscape.js':
         scripts.append((HERE/'living.js').read_text(encoding='utf-8'))

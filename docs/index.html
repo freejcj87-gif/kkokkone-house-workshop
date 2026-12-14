@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173e36">
+<meta name="theme-color" content="#203965">
 <title>꼬꼬네 집공방</title>
 <style>
 :root {
@@ -767,6 +767,373 @@ body.parent-view{background:#f5f4ed;color:#253c32;letter-spacing:-.025em;overflo
  .resident-closet header,.resident-closet footer{padding:2px 8px}.closet-catalog{gap:3px}
 }
 
+/* White Christmas · snow, warm window light and midnight blue */
+:root{
+ --pine:#203b62;--pine-dark:#162b4d;--green:#136658;--cream:#fffdf6;
+ --paper:#f9fbff;--ink:#203556;--muted:#52637b;--edge:#baccdf;
+ --gold:#ffcf70;--ruby:#ba3049;--ice:#e8f3ff;--aqua:#12685e;
+ --frost:0 3px 0 #a1b2cd,0 6px 16px #16285226;
+ --float:0 5px 14px #142a5521,0 2px 0 #8c9aba73;
+}
+#age-dialog,#age-dialog::backdrop{background:#213c79}
+#age-dialog .age-layout{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:4vh 60% 4vh 4%;margin:0;min-height:100dvh;gap:clamp(16px,3.8vh,44px);
+}
+#age-dialog .age-art{background:#4264a3}
+#age-dialog .age-art img{object-position:50% center;mask-image:none;height:100%}
+#age-dialog .age-art::after{background:linear-gradient(90deg,#1c397333 0%,transparent 46%)}
+#age-dialog .game-wordmark{display:grid;place-items:center;align-self:center;margin:0;width:min(94%,440px,49vh);letter-spacing:0;
+ transform:rotate(-3deg);gap:6px;filter:drop-shadow(0 6px 6px #1b31596b)}
+.game-wordmark .visually-hidden{position:absolute}
+.game-wordmark svg{display:block;width:100%;height:auto;overflow:visible}
+.game-wordmark small{
+ color:#fff4c8;font-weight:900;letter-spacing:.066em;line-height:1.45;
+ font-size:clamp(15px,1.32vw,23px);text-align:center;text-shadow:0 2px 0 #183a69;
+}
+.game-wordmark small::before,.game-wordmark small::after{content:"✦";padding:0 .6em;color:#ffda75}
+#age-dialog .age-panel{
+ padding:clamp(23px,2.3vw,36px) clamp(23px,2.2vw,42px) 15px;
+ border-radius:32px;background:linear-gradient(142deg,#fffef7 10%,#f4f9ff 90%);border:3px solid #fff;
+ box-shadow:0 6px 0 #c9d5ec,0 9px 0 #fff9,0 18px 35px #192c5c4d;
+ width:min(100%,425px);text-align:center;color:#213b61;z-index:1
+}
+#age-dialog .age-panel::before{inset:7px;border:1.6px dashed #b8c8e0;border-radius:24px}
+#age-dialog .age-panel h2{color:#22365e;margin-bottom:6px;font-size:clamp(29px,2.6vw,44px);letter-spacing:-.06em}
+#age-dialog #age-help{font-size:clamp(15px,1.35vw,18px);color:#475977;margin-bottom:18px}
+#age-dialog #age-help strong{color:#11675c}
+#age-dialog .age-grid{gap:12px 10px}
+#age-dialog .age-grid button{
+ border:1.6px solid #b6d1e9;background:linear-gradient(#f9fdff,#dcedfe);box-shadow:0 4px #9cbbd8,inset 0 1px 1px #fff;
+ color:#254877;border-radius:18px;padding:8px 0;min-height:clamp(52px,7.2vh,68px);
+ align-items:center;transition:transform .14s ease;
+}
+#age-dialog .age-grid strong{font-size:clamp(26px,2.7vw,36px);line-height:1.12;letter-spacing:-.04em}
+#age-dialog .age-grid button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background:#c3374d;box-shadow:0 4px #8f263f;border-color:#ba203a;transform:translateY(-2px)}
+#age-dialog .age-grid button:active{transform:translateY(3px);box-shadow:none}
+#age-dialog .age-links{justify-content:center;gap:24px;margin-top:12px}
+#age-dialog .text-button{min-height:40px;color:#455e85;text-decoration-color:#8ea9c7}
+#age-dialog #resume-age{color:#2c4160;font-size:18px}
+#age-dialog #resume-panel{padding-bottom:26px}
+#age-dialog #resume-game{border-radius:18px}
+#age-dialog #age-custom-wrap{position:relative;padding:9px 0 6px}
+#age-dialog #age-custom-wrap input{border:2px solid #a7b7d5;background:#fff}
+@media(min-aspect-ratio:19/20) and (max-aspect-ratio:13/10){
+ #age-dialog .age-layout{padding:5vh 53% 5vh 3%}
+ #age-dialog .age-art img{object-position:46% center}
+}
+@media(max-aspect-ratio:19/20){
+ #age-dialog .age-art .title-wide{display:none}
+ #age-dialog .age-art .title-tall{display:block}
+ #age-dialog .age-layout{padding:max(2.1dvh,env(safe-area-inset-top)) 5% max(3.8dvh,env(safe-area-inset-bottom));justify-content:space-between}
+ #age-dialog .age-art::after{background:linear-gradient(0deg,#3d4e983b,transparent 50%)}
+ #age-dialog .age-art img{object-position:center 35%}
+ #age-dialog .game-wordmark{gap:2px;width:min(71vw,31dvh);transform:rotate(-2deg)}
+ .game-wordmark small{font-size:clamp(13px,1.85dvh,19px);letter-spacing:.035em}
+ #age-dialog .age-panel{width:min(100%,480px);padding:19px 22px 9px}
+ #age-dialog .age-panel h2{font-size:clamp(24px,3.6vh,32px);margin-bottom:3px}
+ #age-dialog #age-help{margin-bottom:12px;font-size:15px}
+ #age-dialog .age-grid{gap:10px}
+ #age-dialog .age-grid button{min-height:clamp(44px,6.5vh,60px);padding:4px 0;border-radius:15px}
+ #age-dialog .age-links{margin-top:8px}
+}
+@media(max-height:625px) and (min-aspect-ratio:4/5){
+ #age-dialog .age-layout{padding:13px 57% 13px 3%;gap:12px}
+ #age-dialog .game-wordmark{width:min(76%,44vh)}
+ #age-dialog .game-wordmark small{display:none}
+ #age-dialog .age-panel{border-radius:23px;padding:14px 17px 7px}
+ #age-dialog .age-panel::before{inset:5px;border-radius:17px}
+ #age-dialog .age-panel h2{font-size:23px;margin:0}
+ #age-dialog #age-help{margin-bottom:7px;font-size:14px}
+ #age-dialog .age-grid{gap:7px}
+ #age-dialog .age-grid button{padding:2px;min-height:44px;border-radius:12px}
+ #age-dialog .age-grid strong{font-size:23px}
+ #age-dialog .age-links{margin-top:6px}
+ #age-dialog .text-button{min-height:34px}
+}
+@media(max-height:400px){#age-dialog .game-wordmark{width:36vh}}
+/* Two transparent layers keep the snow independent of picking and atlas snapshots. */
+.snow-air{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;contain:strict}
+#age-dialog .snow-air{z-index:-1}
+.snow-air::before,.snow-air::after{
+ content:"";position:absolute;inset:-280px -68px 0;opacity:.78;
+ background-image:radial-gradient(circle at 5% 5%,#fff 1px,transparent 2px),radial-gradient(circle at 46% 35%,#fffe 1px,transparent 1.7px),radial-gradient(circle at 72% 84%,#fffd 1px,transparent 3px),radial-gradient(circle at 85% 12%,#ffff 1.8px,transparent 2.5px),radial-gradient(circle at 24% 68%,white 1.5px,transparent 2px);
+ background-size:231px 280px;animation:sky-flurry 11s linear infinite;
+}
+.snow-air::after{background-size:308px 280px;opacity:.65;animation:sky-flurry 6.4s -2s linear infinite}
+@keyframes sky-flurry{0%{transform:translate(0,0)}38%{transform:translate(-28px,106.4px)}76%{transform:translate(13px,212.8px)}100%{transform:translate(0,280px)}}
+.snow-off .snow-air,body:has(#orbit-room[open]) #scene .snow-air,body:has(#age-dialog[open]) #scene .snow-air{display:none}
+@media(prefers-reduced-motion:reduce){.snow-air::before,.snow-air::after{animation:none}#age-dialog .age-grid button{transition:none}}
+#winter-weather{display:flex;width:100%;justify-content:space-between;align-items:center;padding:9px 15px;min-height:48px;border-radius:16px;background:var(--ice);margin-bottom:10px}
+#winter-weather::after{content:"";height:25px;width:44px;border-radius:18px;background:radial-gradient(circle at 30% 50%,white 9px,transparent 10px),#8191ab}
+#winter-weather[aria-pressed=true]::after{background:radial-gradient(circle at 70% 50%,white 9px,transparent 10px),var(--aqua)}
+/* The mast, camera tools and work tray have separate contrast levels. */
+body:not(.parent-view){background:#213763}
+#app-shell .mast{
+ color:#fff;min-width:0;border:0;box-shadow:0 3px 12px #15265230;
+ background:radial-gradient(ellipse at 38% 115%,#42599755,transparent 56%),linear-gradient(105deg,#152950,#253e78 66%,#233863);
+}
+#app-shell .mark{align-items:center}
+#app-shell .mark img{filter:drop-shadow(0 2px 2px #10234d);transform:rotate(-5deg)}
+#app-shell .mark h1{color:#fffdf5;letter-spacing:-.055em;font-size:clamp(19px,1.95vw,29px)}
+@media(min-width:960px) and (min-height:600px){
+ body:not(.exhibit-world) .mark::after{content:'❄  하늘 정원의 크리스마스';color:#ffdf9d;padding-left:14px;margin-left:6px;border-left:1px solid #fffb;font-size:15px;font-weight:750;letter-spacing:-.035em}
+ .mast{min-height:68px}
+}
+#app-shell .mast :is(.mast-button,#exhibit-back,.top-tabs button){border-radius:21px;color:white;border:1px solid #a6bfde78;background:#ffffff12;box-shadow:none}
+#app-shell .mast .top-tabs #to-build{background:transparent;border-color:transparent;color:#f2f7ff}
+#app-shell .mast .top-tabs #to-gather{
+ color:#fffdf8;background:linear-gradient(#d94558,#b92440);box-shadow:inset 0 2px 0 #ffffff38,0 3px #741931;
+ border-color:#f2808b;min-width:0
+}
+#app-shell .mast button:enabled:hover{filter:brightness(1.095)}
+#scene{background:var(--winter-sky) center/cover no-repeat}
+#scene .scene-toolbar{gap:8px}
+#scene .scene-toolbar button,.book .stock-drawer summary,#scene #floor-tools,#scene #winter-visit{
+ border:1px solid #fff;background:linear-gradient(#fff,#f2f6ffff);box-shadow:var(--float);
+ color:#1c375c;border-radius:20px;font-weight:800;letter-spacing:-.035em
+}
+#scene .scene-toolbar button:first-child::before{
+ content:"";display:inline-block;flex:none;width:27px;height:29px;background:var(--art-puppy) center/contain no-repeat
+}
+.book .stock-drawer[open]{background:#f9fcff;border-radius:23px;border:1px solid #d5e0f3;box-shadow:var(--float)}
+.book .stock-drawer[open] summary{box-shadow:none;border:0;background:#e2ecfa}
+.book .stock-drawer .bag-interior{color:var(--ink);background:#f9fcff;border-radius:0 0 20px 20px}
+.book .stock-drawer .bag-glyph{color:#953c48;border-color:#8a3b43;background:#e96767}
+.book .stock-drawer .bag-glyph::before{border-color:#8a3b43}
+#scene #floor-tools{border-radius:18px;padding:3px}
+#floor-tools:is(nav) :is(select,button){color:#233d65;background:transparent;border-color:transparent;border-radius:15px}
+#floor-tools:is(nav) select{background:#e8f0fe}
+#floor-tools:is(nav) button:is([aria-pressed=true],#house-orbit),#scene .scene-toolbar button[aria-pressed=true]{background:var(--aqua);color:white;border:1px solid transparent}
+#scene #board-tools,#orbit-room :is(.orbit-top,.orbit-bottom){
+ background:#172f5af2;border:1px solid #d2e1ffad;color:white;border-radius:22px;box-shadow:0 4px 12px #12234e25
+}
+#scene #board-tools button{border-radius:16px;color:white;font-weight:750}
+#scene #board-tools button:disabled{color:#b4c2d6}
+#scene #board-tools :is(#zoom-in,#zoom-out){font:800 22px/1.1 var(--sans);background:#f2f7ff22}
+#scene #board-tools :is(#undo-edit,#plot-map-open){color:#ffe8a7}
+#scene #board-tools button:is(:hover,[aria-pressed=true]):enabled{background:#446390}
+#scene #winter-visit{
+ display:none;position:absolute;bottom:12px;left:clamp(10px,2vw,26px);z-index:2;
+ padding:5px 16px 5px 8px;gap:6px;align-items:center;justify-content:center;min-height:48px;
+ color:#8a2734;background:#fff6e1;border:2px solid #fff;
+}
+body:not(.exhibit-world,.touring):has(.first-lot-actions) #scene #winter-visit{display:flex}
+#scene #winter-visit img{width:34px;height:34px;object-fit:contain}
+#scene #winter-visit:hover{background:white}
+#orbit-room button,#orbit-room select{border-radius:16px;border:0;background:#f5f8ff;color:#213c61}
+#orbit-room button:is([data-act=close],[data-act=edit]){background:#b72d49;color:#fff}
+#orbit-room .orbit-tip{background:#192f58ed;border-radius:20px;color:white}
+#orbit-room .orbit-top,#orbit-room .orbit-bottom,#orbit-room .orbit-tip{z-index:2}
+#app-shell .layout #lesson{
+ background:linear-gradient(176deg,#fff 0%,#f0f6ff 100%);color:var(--ink);
+ border-color:#d0dff0;box-shadow:0 -4px 20px #21345924;border-top:2px solid #fff
+}
+#lesson #content :is(.studio-tabs,.studio-mode,.studio-controls,.studio-selection,.studio-action-row) button,
+#lesson .quiet-button,#lesson .plan-card,#exhibit-controls #board-tools button,#lesson .exhibit-stops button{
+ border:1px solid #ccd9ea;color:#28436b;background:#fff;border-radius:15px;box-shadow:0 2px #b6c9e04f;
+}
+#lesson #content :is(.studio-tabs,.studio-mode) button{background:transparent;border-color:transparent;box-shadow:none}
+#lesson #content .studio-tabs button{font-weight:750;color:#415576;padding-inline:10px;gap:4px}
+#lesson #content .studio-tabs,.exhibit-stops{border-radius:18px;background:#e7eefa;padding:2px;gap:1px}
+#lesson .section-art{height:28px;width:28px;object-fit:contain;flex:none}
+#lesson #content :is(.studio-mode,.studio-plans){border-color:#cddbee}
+#lesson #content :is(.studio-tabs,.studio-mode) button[aria-pressed=true],#lesson #content #estate-catalog-open,
+#lesson .exhibit-stops button[aria-pressed=true],#lesson #content #apply-plan{
+ border-color:#11645b;background:var(--aqua);box-shadow:0 2px #0b4c46;color:white;
+}
+#lesson #content .studio-tabs button[aria-pressed=true]{color:#21365c;background:#fff;border-color:#ccd9ef;box-shadow:0 2px 5px #2a477526}
+#lesson #content .studio-mode #first-rose{color:#963749;background:#fff2f3;border-color:#efc7cd}
+#lesson #content #estate-paint-open::before{content:"";width:18px;height:18px;border-radius:50%;background:conic-gradient(#ef686a,#f6c447,#3abb9b,#4e91ce,#915dcb,#ef686a)}
+#lesson #content :is(.studio-mode,.studio-controls,.studio-tabs,.studio-selection) button:hover:enabled{box-shadow:inset 0 0 0 2px #7293bd}
+#lesson #content .studio-catalog{scrollbar-color:#9ab2d6 transparent;gap:9px}
+#lesson #content .studio-item{
+ border:1px solid #ccdaea;background:#fff;color:#173658;border-radius:18px;box-shadow:0 2px #b5c9e288;
+}
+#lesson #content .studio-item.limited{border-style:dashed;background:#f7faff}
+#lesson #content .studio-item small{color:#576986}
+#lesson #content .studio-item.selected,#lesson #content .studio-item:hover,#lesson .plan-card:hover{border:1px solid #118073;box-shadow:inset 0 0 0 1.5px #128374,0 3px #bbdbd8;background:#e4f6f2}
+#lesson .studio-item img,#lesson .plan-card canvas{filter:drop-shadow(0 3px 2px #253f6821)}
+#lesson #content .studio-controls strong,#lesson .studio-hint,#lesson .feedback{color:#415777}
+#lesson #content .studio-plans>strong{font-size:14px}
+#lesson .exhibit-gallery h2{color:#19365c}
+#lesson .exhibit-stops button:not([aria-pressed=true]){background:none;border-color:transparent;box-shadow:none}
+.exhibit-overview #scene[data-camera=house] #exhibit-scene-name{color:white;text-shadow:0 2px 8px #20356d}
+#lesson .plan-preview{border-color:#c9d9ed;color:#274368;background:#f9fbff;border-radius:18px}
+@media(min-width:1001px) and (min-height:521px){
+ #app-shell .layout .lesson #content:has(>.studio-mode){gap:8px 13px}
+ #lesson #content .studio-plans .plan-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #lesson #content .studio-plans .plan-card{font-size:13px;white-space:nowrap}
+ #lesson #content .studio-plans .plan-card canvas{height:52px}
+ #lesson .studio-catalog{align-self:stretch;align-items:stretch}
+ #lesson .studio-item img{width:63px;height:66px}
+ #lesson .studio-item small{font-size:13px}
+}
+@media(max-width:1440px){
+ #lesson #content .studio-tabs button{padding-inline:8px;font-size:14px}
+ #lesson .section-art{height:23px;width:23px}
+}
+@media(max-width:1320px){
+ #lesson .section-art{display:none}
+}
+@media(max-width:800px){
+ #lesson #content .studio-tabs button{padding-inline:8px}
+ #app-shell .mast .top-tabs #to-gather{padding-inline:9px}
+ #scene #winter-visit{bottom:8px;left:7px;font-size:13px;padding:2px 8px;gap:3px}
+ #scene #winter-visit img{width:24px;height:24px}
+ #scene #board-tools,#scene .scene-toolbar button,.book .stock-drawer summary,#scene #floor-tools{border-radius:16px}
+ #scene .scene-toolbar{gap:4px}
+ #scene .scene-toolbar button:first-child::before{display:none}
+ #scene .scene-toolbar button{padding-inline:7px}
+ #scene #board-tools button{font-size:13px}
+ #lesson #content .studio-item{border-radius:14px}
+ #lesson .plan-card{border-radius:13px}
+}
+@media(max-width:380px),(max-height:520px){
+ #scene #winter-visit{bottom:67px;padding:3px 7px}
+ #app-shell .mast .top-tabs #to-gather{padding-inline:6px;font-size:13px}
+ #app-shell .mark h1{font-size:18px}
+}
+@media(max-height:520px) and (min-aspect-ratio:6/5){
+ #scene .scene-toolbar button:first-child::before{display:none}
+ #app-shell .layout #lesson{border-top:0;border-left:2px solid #fff}
+ #lesson #content .studio-tabs button{padding-inline:7px}
+ #lesson #content .studio-mode button{padding-inline:6px}
+}
+/* A quiet study table with one strong action at the end. */
+body.studying{background:#6f82ba var(--winter-sky) center/cover fixed}
+body.studying #app-shell .layout #lesson{
+ border:2px solid #fff;border-radius:28px;box-shadow:0 5px #b7c9e5,0 16px 36px #1a326142;
+ background:linear-gradient(145deg,#fff,#f6f9ff)
+}
+.studying .study-head{background:#3665a0}
+.studying .study-head img{object-position:50% 58%}
+.studying .study-head::after{background:linear-gradient(95deg,#142e61 0%,#1c397ecc 28%,transparent 72%)}
+.studying .study-head h2{color:#fff}
+.studying .subjects{gap:7px}
+.studying .subjects button{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ background:#eef3fc;color:#304670;border:1px solid #d3e0f1;border-radius:17px;
+}
+.studying .subjects button::before{display:grid;place-items:center;line-height:1;width:28px;height:28px;border-radius:11px;color:white;font-weight:900;font-size:15px}
+.studying .subjects button:nth-child(1)::before{content:'가';background:#c33851}
+.studying .subjects button:nth-child(2)::before{content:'A';background:#3d67bf}
+.studying .subjects button:nth-child(3)::before{content:'3';background:#157869}
+.studying .subjects button[aria-pressed=true]{background:#203963;color:white;border-color:#203963;box-shadow:0 3px #adc2df}
+.studying .subjects button[aria-pressed=true]::before{background:#fff;color:#1d3c68}
+.studying #lesson .bag{background:#e9f3ff;color:#1d3e64;border-color:#c7d9f0;border-radius:20px}
+.studying .bag h3,.studying .instr,.studying .directions{color:#435777}
+.studying .study-wallet{border-color:#c2d2e9}
+.studying #lesson .reading-passage{color:#23456c;border-radius:0 14px 14px 0;border-color:#5a8fd5;background:#eaf4ff}
+.studying #lesson .choices{gap:10px}
+.studying #lesson .choice:enabled{
+ border:2px solid #c6d8ef;border-radius:17px;background:white;color:#1e365b;box-shadow:0 3px #d4e4f7;
+}
+.studying #lesson .choice:enabled:is(:hover,:focus-visible){border-color:#337cbd;background:#f2f8ff}
+.studying #lesson .choice:active:enabled{transform:translateY(2px);box-shadow:none}
+.studying #lesson .choice.explained-choice{background:#e5f6f1;color:#135b4f;border-color:#146557}
+.studying #lesson .audio-row .hint-btn{color:#37639c;background:none;box-shadow:none;border:0}
+body #lesson .action,body dialog .action,body .resident-dock #resident-dress,body .resident-closet #closet-apply{
+ background:linear-gradient(#18796d,#115d54);border:1px solid #0e5a51;box-shadow:0 3px #0c4842;border-radius:15px;color:white
+}
+body #lesson #return-home,#age-dialog .action{background:linear-gradient(#d64558,#b82443);box-shadow:0 3px #861937;border-color:#a21d37;color:white}
+.studying #lesson .study-wallet,.studying #lesson .satchel-head{border-color:#bacde6}
+.studying #lesson .chip{background:white;border-color:#becfe7;color:var(--ink)}
+@media(max-width:400px){
+ .studying .subjects button{gap:5px;padding-inline:5px;font-size:15px}
+ .studying .subjects button::before{width:23px;height:23px;border-radius:8px}
+ .studying #lesson .choices{gap:7px}
+}
+/* Storage, wardrobe and play dialogs share the same navigation language. */
+body dialog:is(.small-dialog,.cabinet,.paintbox,.garden-dialog,.resident-closet,#plot-map,#restart-dialog){
+ --book-ink:#1e395e;--book-line:#c7d5e9;--book-paper:#f5f8ff;
+ color:#213a61;background:#f7fbff;border:2px solid white;border-radius:26px;box-shadow:0 5px #b5c7df,0 22px 70px #13294942;
+}
+body dialog:not(#age-dialog)::backdrop{background:#10214798;backdrop-filter:blur(5px)}
+.small-dialog .settings-age-block,.small-dialog .settings-age-row,.small-dialog .parent-study-link{border-color:#cad9ee;border-radius:14px;color:#24456c;background:#e9f3ff}
+.small-dialog .parent-study-link{display:flex;align-items:center;justify-content:space-between;background:#fff}
+body dialog.small-dialog .quiet-button{color:#28476f;background:white;border:1px solid #afc5de;border-radius:15px}
+body dialog.small-dialog .reset-setting{color:#962f4b}
+#estate-cabinet :is(.cab-groups,.cab-detail,.cab-preview,.cab-searchbar){border-color:#cad7ee;background:#eaf1fc}
+#estate-cabinet :is(.cab-card,.cab-searchbar input,.cab-searchbar button,.cab-groups button),.resident-buttons button,.resident-activities button,#garden-life-dialog .garden-tabs button{
+ color:var(--ink);border-color:#c1d2ec;background:#fff;border-radius:15px;
+}
+#estate-cabinet .cab-card{border:1px solid #cfdaed;box-shadow:0 2px 0 #dee8f6}
+#estate-cabinet .cab-card:is(:hover,[aria-pressed=true]){border-color:#238475;box-shadow:inset 0 0 0 1px #238475;background:#e0f4f2}
+#estate-cabinet :is(.cab-results-title,.cab-card small,.cab-detail h3){color:#385473}
+#estate-cabinet .cab-groups button[aria-pressed=true],#estate-cabinet .cab-searchbar button[aria-pressed=true],#garden-life-dialog .garden-tabs button[aria-pressed=true],#lesson #resident-auto[aria-pressed=true]{
+ background:#23406b;color:white;box-shadow:none;border-color:#23406b
+}
+#estate-cabinet .cab-groups button[aria-pressed=true] small{color:#eee}
+#estate-cabinet .cab-header::after{background:linear-gradient(90deg,#173363e8,transparent)}
+#estate-cabinet .cab-heading{color:white}
+#estate-cabinet .cab-results,#estate-cabinet .cab-pager{background:#f7fbff;border-color:#d3deef}
+#garden-life-dialog .garden-dialog-head{background-color:#243f6a;color:white}
+#estate-cabinet .cab-exhibit{color:#892439;border-color:#f4c6cd;background:#fff0f1}
+#lesson .resident-dock{color:#223f68}
+#lesson .resident-buttons button,#lesson .resident-activities button{border-radius:16px}
+#lesson .resident-dock button:not(#resident-dress,[aria-pressed=true]){border-color:#bacee9;color:#253e64;background:white}
+@media(max-width:500px){body dialog:is(.garden-dialog,.resident-closet,.cabinet){border-radius:18px}}
+@media(prefers-reduced-motion:no-preference){
+ #lesson button,.scene-toolbar button,#scene #board-tools button,.mast button{transition:transform .14s ease,box-shadow .14s ease,background-color .16s ease}
+ #lesson button:enabled:active,.scene-toolbar button:active,.mast button:active{transform:translateY(2px)}
+}
+/* Keep the two catalogue destinations on separate hit areas in landscape. */
+#estate-cabinet #cab-close{color:#1d385f;border-color:#b8cbe4;background:white;min-height:44px}
+@media(min-width:721px){
+ #estate-cabinet #cab-close{right:14px;top:50%;transform:translateY(-50%)}
+ #estate-cabinet #cab-exhibit{right:110px;top:50%;bottom:auto;transform:translateY(-50%)}
+}
+@media(max-width:720px){
+ #estate-cabinet .cab-header{min-height:101px;align-items:center;padding-right:136px}
+ #estate-cabinet .cab-heading h2{font-size:clamp(17px,5.15vw,25px)}
+ #estate-cabinet .cab-heading p{font-size:12px}
+ #estate-cabinet #cab-close{right:8px;top:4px}
+ #estate-cabinet #cab-exhibit{top:auto;bottom:4px;font-size:12px}
+}
+@media(min-width:761px) and (max-width:1320px) and (min-height:521px){
+ #app-shell .layout #lesson #content:has(>.studio-mode){grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}
+ #lesson #content .studio-mode{grid-area:1/1;border:0}
+ #lesson #content .studio-controls{grid-area:1/2}
+ #lesson #content .studio-tabs{grid-area:2/1/3/-1;display:flex;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+ #lesson #content .studio-tabs button{flex:1;white-space:nowrap}
+ #lesson #content .section-art{display:inline-block}
+ #lesson #content .studio-catalog{grid-area:3/1/4/-1;min-width:0}
+ #lesson #content .studio-plans{grid-area:3/1/4/-1;display:flex;gap:9px;align-items:center;border:0;padding:0}
+ #lesson #content .studio-plans>.plan-grid{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #lesson #content .studio-plans .plan-card{flex-direction:row;padding:0 8px;gap:4px}
+ #lesson #content .studio-plans .plan-card canvas{height:49px;width:74px}
+ #lesson #content:has(>.studio-plans)>.studio-catalog{grid-area:4/1/5/-1}
+ #lesson #content .studio-selection{grid-area:2/1/3/-1}
+ #lesson #content .studio-mode button{font-size:14px;padding-inline:9px}
+}
+@media(min-width:1321px) and (max-width:1530px){#lesson #content .studio-mode:not(.first-lot-actions)~.studio-tabs .section-art{display:none}}
+@media(max-width:510px){
+ .exhibit-overview #lesson #exhibit-controls{display:grid;grid-template-columns:1fr;gap:5px}
+ #exhibit-controls #floor-tools,#exhibit-controls #board-tools{display:flex;gap:5px;max-width:100%;width:100%}
+ #exhibit-controls #floor-tools :is(button,select),#exhibit-controls #board-tools .studio-tool{flex:1 1 0;min-width:0}
+ #exhibit-controls #board-tools .studio-tool{padding-inline:2px;font-size:13px}
+}
+@media(max-width:375px){#app-shell .mast .mark{gap:1px}#app-shell .mast{padding-inline:6px;gap:4px}}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:19/20){
+ #age-dialog .age-art img{object-position:center 29%}
+ #age-dialog .game-wordmark{width:28vh}
+}
+@media(max-width:355px){
+ .book .stock-drawer summary{padding-inline:7px;gap:4px}
+ .book .stock-drawer summary .bag-glyph,#scene #garden-open::before{display:none}
+ #scene #winter-visit{left:6px;bottom:7px;padding-inline:5px;font-size:12px}
+ #scene #winter-visit img{display:none}
+ #scene #board-tools button{padding-inline:5px}
+ #scene #floor-tools :is(button,select){font-size:12px;padding-inline:5px}
+ #scene #floor-tools{max-width:calc(100% - 12px)}
+}
+@media(max-width:355px) and (max-height:650px){
+ #scene #winter-visit span{font-size:0}
+ #scene #winter-visit span::after{content:'견본집';font-size:13px}
+ #scene #winter-visit{min-width:51px}
+}
+
 </style>
 <!-- Built by kkokkone build_web.py -->
 <link rel="icon" href="img/bedd4d80dee4693a3504b7ac7732340c0411cd043ca7d3e8b82c330fe61b49f3.webp">
@@ -783,8 +1150,10 @@ body.parent-view{background:#f5f4ed;color:#253c32;letter-spacing:-.025em;overflo
       <div class="scene" role="group" aria-label="자유롭게 짓는 내 집터" id="scene">
         <canvas class="lot-backdrop" id="world-landscape" aria-hidden="true"></canvas>
         <div id="studio-board"><canvas id="lot-canvas" tabindex="0" role="application" aria-label="자유 건축 집터"></canvas></div>
+        <div class="snow-air" aria-hidden="true"></div>
         <div class="scene-toolbar"><button id="visit" type="button" class="play-chick"><img loading="lazy" data-art="chick-guide" alt="">마당에서 놀기</button></div>
         <div id="board-tools" aria-label="집터 보기 도구"></div>
+        <button type="button" id="winter-visit" aria-label="10층 견본집 구경"><img loading="lazy" data-art="action-house" alt=""><span>견본집 구경</span></button>
       </div>
       <figcaption class="book-caption">
         <details class="stock-drawer">
@@ -797,7 +1166,7 @@ body.parent-view{background:#f5f4ed;color:#253c32;letter-spacing:-.025em;overflo
       </figcaption>
     </figure>
     <section class="lesson" id="lesson" aria-label="집 짓기 놀이">
-      <div class="study-head"><img loading="lazy" data-art="studio-study" alt=""><h2>공부방</h2></div>
+      <div class="study-head"><img loading="lazy" data-art="studio-dawn" alt=""><h2>공부방</h2></div>
       <div id="content"></div><p class="feedback" id="feedback" aria-live="polite"></p><div class="action-slot" id="action-slot"></div>
       <aside class="bag" aria-label="모은 재료와 도장">
         <div class="satchel-head"><h3>이번 꾸러미</h3></div><div class="chips" id="bag-count"></div>
@@ -810,8 +1179,30 @@ body.parent-view{background:#f5f4ed;color:#253c32;letter-spacing:-.025em;overflo
 </main>
 <dialog id="age-dialog" aria-labelledby="age-heading" aria-describedby="age-help">
   <div class="age-layout">
+    <div class="snow-air" aria-hidden="true"></div>
     <div class="age-art" aria-hidden="true"><img loading="lazy" class="title-wide" data-art="studio-dawn" alt=""><img loading="lazy" class="title-tall" data-art="studio-dawn-portrait" alt=""></div>
-    <h1 class="game-wordmark"><span>꼬꼬네</span><strong>집공방</strong></h1>
+    <h1 class="game-wordmark"><span class="visually-hidden">꼬꼬네 집공방</span>
+      <svg viewBox="0 0 394 166" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <path id="kko" d="M0 0h16v19M30 0h15v19M23 26v14M-2 41h50"/>
+          <g id="friends"><use href="#kko" transform="translate(104 15) rotate(-6)"/><use href="#kko" transform="translate(170 11)"/><path d="M239 13v33l17-2M269 11v42m-10-21h10m14-19v44"/></g>
+          <g id="workshop">
+            <path d="M35 80h50M60 81q-3 17-27 29M55 94l26 15m22-34v36M44 127v24h58v-24M45 137h57"/>
+            <path d="M166 74h55v21M187 92v16m-32 1h80M215 138a23 14 0 1 1-46 0 23 14 0 1 1 46 0"/>
+            <path d="M277 79v31h40V79m-38 15h36m26-17v40m0-20h14M340 139a24 14 0 1 1-48 0 24 14 0 1 1 48 0"/>
+          </g>
+        </defs>
+        <g stroke="#193762" transform="translate(0 4)"><use href="#friends" stroke-width="19"/><use href="#workshop" stroke-width="26"/></g>
+        <g stroke="#fffdf3"><use href="#friends" stroke-width="19"/><use href="#workshop" stroke-width="26"/></g>
+        <use href="#friends" stroke="#13635c" stroke-width="10"/>
+        <use href="#workshop" stroke="#ba253e" stroke-width="14"/>
+        <g fill="#ffda70" stroke="#fff9d5" stroke-width="3"><path id="twinkle" d="M64 18q3 16 15 17-13 2-15 18-2-16-15-18 13-1 15-17Z"/><use href="#twinkle" transform="translate(265 8) scale(.85)"/></g>
+        <path d="M30 72q0-7 9-6l23-2q18-1 26 5l3 4q-15-1-25 2-10 4-17 0-6-3-19-3M158 68q6-8 14-7l31 1q17 0 23 6l-7 3-19-2q-7 4-17 2l-17 1Z" fill="white"/>
+        <circle cx="328" cy="61" r="6" fill="#e44255" stroke="white" stroke-width="2"/>
+        <path d="M323 62q-22 3-20-13 17-1 20 13M330 56q-7-12 7-20 9 15-7 20" fill="#249171" stroke="#fffae8" stroke-width="2"/>
+      </svg>
+      <small>하늘 정원의 크리스마스</small>
+    </h1>
     <div class="age-panel" id="age-picker"><h2 id="age-heading" tabindex="-1">몇 살이야?</h2>
     <p id="age-help"><strong>한국나이(세는나이)</strong>를 골라 줘.</p>
     <div class="age-grid" role="group" aria-label="한국나이 선택">
@@ -828,12 +1219,13 @@ body.parent-view{background:#f5f4ed;color:#253c32;letter-spacing:-.025em;overflo
 <dialog id="settings-dialog" class="small-dialog" aria-labelledby="settings-heading">
   <div class="settings-head"><h2 id="settings-heading">설정</h2><button type="button" id="settings-close" class="quiet-button">닫기</button></div>
   <div class="settings-age-block"><div class="settings-age-label">한국나이(세는나이)</div><div class="settings-age-row"><strong id="settings-age-value"></strong><button type="button" id="settings-change-age" class="quiet-button">나이 바꾸기</button></div><p>바꾼 나이에 맞춰 문제를 골라 줄게.</p></div>
+  <button type="button" id="winter-weather" aria-pressed="true">눈 내리기</button>
   <a id="parent-study-link" class="parent-study-link" href="?view=parent">부모용 학습 기록 <span aria-hidden="true">→</span></a>
   <button id="restart" class="reset-setting" type="button">새 집터에서 처음부터</button>
 </dialog>
 <dialog id="restart-dialog" class="small-dialog" aria-labelledby="reset-title"><h2 id="reset-title">새 집터에서 시작할까?</h2><p>지금까지 모은 재료와 도장, 꾸민 집을 지우고 다시 시작해.</p><form method="dialog"><button value="cancel" class="quiet-button" autofocus>계속 놀기</button><button value="reset" class="action">새로 짓기</button></form></dialog>
 <script>
-const ART={"house-floor":"img/87ca21e4f339389145d61ccb6be90b2c317e34b0060a4c085bf4e25fc72e960c.webp","house-walls":"img/93c89ff0a6175d98e0253b35c87ba954200be0ace2fc0be33f887748d438a1dc.webp","house-roof":"img/60305990fb53b855a51a55281606ef8246bb438d0d798c40ac8c0db66beb46d9.webp","flower-pot":"img/3afd0a71efdecadb9cf2f8849029276cc948e0282014403b01ccb5e3c7826727.webp","mailbox":"img/d38268d63785431b6c39f2821b16caea211b4a624a83e52e1b26b57ce7a9807b.webp","meadow":"img/319b9f48821b58eccd1f00bb72d1942154b7fe958db79c6e602c57a4cfb0754e.webp","chick-guide":"img/bedd4d80dee4693a3504b7ac7732340c0411cd043ca7d3e8b82c330fe61b49f3.webp","house-roof-teal":"img/175852ca985ec6ee9506fde77bd98e914bb2d92b1a9be6d9f18113cbb43ce5d0.webp","house-roof-honey":"img/d9931d785846c6581bfcbe5e4afb49ba7760d7aaec817018e15a8510348ba759.webp","garden-bench":"img/3c475fe98c275a4af67007e8a1ada0c1d1933f81f64de76c0e99f86cd40a2300.webp","house-roof-floral":"img/59ff72ee465bb988389b0267f9b51167e701244271c2fee33fa15356be274e10.webp","rose-arch":"img/e9fdf94400209f2410657c1ef08e6262602ed5a1c495d94d972d81fc6ed9c26b.webp","star-lantern":"img/798a05fdfe57bf87a24dd18894251b8fa6df1e9536c73a3d2e5a122947d40cab.webp","material-wood":"img/888805f721a5a4b5e17d8cf3a08129fd0116ca30df696be64ec7aa6f4c66d3f5.webp","material-clay":"img/2d6c86a57667b3fc9f19cde883e7563adc84e3990020f9ce3ae732b5f485a9a8.webp","material-stone":"img/699d653423451c213ed309ec646db63b9a8b2247347f4583a9280b2719b3b5c4.webp","studio-dawn":"img/964dd4c1b174d485e19061051b5029fd9cad01788a6a4701060806337febf329.webp","studio-dawn-portrait":"img/64f7fc97806dba3c15f0a2685ca153f477ff61fa17c418e9d87b9d1ed5418453.webp","studio-land":"img/ef110e457f13ff8bc8b5f5dadea335ea70dd2f03146dc6f27feb8bcc1482f418.webp","studio-study":"img/d0d027fe7d659e3d6c927c384283b31d7d470a4bde7fdbbcc916575e101ae24b.webp","landscape-birch":"img/b56b8f94bcce540135fc51435dd242a50fa7f6923c78e7be33f0b7e54a636b5a.webp","landscape-blossom":"img/d43e67420f5bb50ce47caea4a655b4217c9fc0ec3dadb3022bdd2846a4e217f2.webp","landscape-blue-meadow":"img/5f6017ca65ad0ada02e33f6a2bf0720c93aa379c04e3841b936f21a9ef7dd58f.webp","landscape-fern-rosette":"img/f4cb4ccf31284d8a8e5ca8de36126554be1fcbdc119be0b76ff864c53afb9177.webp","landscape-flagstones":"img/dcd7cb44eceb4620c5d7f9ea5e9890d4cc0e47a2f1136f83806a99f8186d48c6.webp","landscape-mossy-boulders":"img/cb577bc8b0a71d7606b7aa8f4d56aecb51e98e2f671112a86fc99aa571980ef9.webp","landscape-oak":"img/12a7acd3c4dfe7432b3601ef31eddd6ec3f6a9d9395a717db5e7a5891fe78b4a.webp","landscape-outcrop":"img/7faad6e6ae18c7b6c28a7a1f2132490a0c464064ccb25dae63a5dc2857a38b32.webp","landscape-oxeye-daisies":"img/aea46ba36edc13b2adcc7417df287f08b0c8c94ebbe09c8bc85bb98d9f286f26.webp","landscape-pine":"img/4fc1069d00cd0b8ec2ee472ed19086828721f617922fda37b5db9b3b6e780f8a.webp","landscape-reed-bed":"img/3711b46564cb3ef28d11d7eaf172b5fd6c2243d35deb9ada3b880f78f2930a81.webp","landscape-valley-0":"img/4ea74c0619f41ac6c7b56bd9259b7238f9ff87dc03e501e36bc80edfc0588a62.webp","landscape-valley-1":"img/ffe5147518cee45e417583729769b9880e9ca855105039f9b745569845fbca18.webp","landscape-valley-2":"img/02c7106c28d15caa378cbdb4ae7841e1bec94aa013817fe33c9b358cfeca3d05.webp","landscape-valley-3":"img/cfaffa2b9acb465d1f974465bfb5d1806777329db83f265bbf45e7a0cc18b426.webp","landscape-willow":"img/e4bf0966ee035f93747ed7b089dd627fc66deb2f3a7023415a05d5ff3258428d.webp","resident-first-look":"img/68dc255b787de9340d35c929bb531e7d8df9e3fc849cebd528d586be3b8241db.webp","closet-clothes":"img/374010e221142e296edc581c6558fd2b96e44978ef5bb928330df8bb182dd4a5.webp","closet-hair":"img/d989b32e535e6aa3e039d7546dbce48b91dc6eb4762f3d2748974b9c2193b0a3.webp","closet-face":"img/1c1c9fdb28411ada8d039bd041bb9c1ed025404c80c197921dcfd83c91c90e0a.webp","closet-props":"img/aa94eebba97e6af79ad8d4f2a8ffa522e9962fbfab88a93da53dbc92cfec40f1.webp","closet-accessories":"img/670f06c665530008e42e14cf6990db9992f24064c56dccf5a006c0e07fa7fe91.webp","closet-profile":"img/92de60ba92aaaa71326f370ec7f5487c15a45f89a9b1a9cfd67c00a4ecc09a6b.webp","action-house":"img/3f6ae774ad9dcf9623653174c67e92683ba84e81eae0e51451b4ad04a847521c.webp","action-study":"img/6c1a87a906163cd9590728f37c632fdb00d1e9040fc1dde27bd2db965014731a.webp","action-catalog":"img/1dcbe3e9ba5fb0c4b497eaa2211dbc7d342bcd9b0ef84f52b7a2dbe8bdac8cd3.webp","action-train":"img/93cfa9804c885f607d6cdee3bd9494d433978d8fcf64897041793b4ae215ee42.webp","action-puppy":"img/9c009648da35d6a68bcd77f355620893fab49c159a88ffba50fb3a3ab6964028.webp","action-pond":"img/b73e95226d3256b2170181432115a24f4cc18aba7d51dbb517b114efa6f0886f.webp","manor-slate":"img/805087c0ee5bf3b656e5f9412ccc9ab5aae2c1ba9a2e10eaa729be6eabf64d30.webp"};
+const ART={"house-floor":"img/87ca21e4f339389145d61ccb6be90b2c317e34b0060a4c085bf4e25fc72e960c.webp","house-walls":"img/93c89ff0a6175d98e0253b35c87ba954200be0ace2fc0be33f887748d438a1dc.webp","house-roof":"img/60305990fb53b855a51a55281606ef8246bb438d0d798c40ac8c0db66beb46d9.webp","flower-pot":"img/3afd0a71efdecadb9cf2f8849029276cc948e0282014403b01ccb5e3c7826727.webp","mailbox":"img/d38268d63785431b6c39f2821b16caea211b4a624a83e52e1b26b57ce7a9807b.webp","meadow":"img/319b9f48821b58eccd1f00bb72d1942154b7fe958db79c6e602c57a4cfb0754e.webp","chick-guide":"img/bedd4d80dee4693a3504b7ac7732340c0411cd043ca7d3e8b82c330fe61b49f3.webp","house-roof-teal":"img/175852ca985ec6ee9506fde77bd98e914bb2d92b1a9be6d9f18113cbb43ce5d0.webp","house-roof-honey":"img/d9931d785846c6581bfcbe5e4afb49ba7760d7aaec817018e15a8510348ba759.webp","garden-bench":"img/3c475fe98c275a4af67007e8a1ada0c1d1933f81f64de76c0e99f86cd40a2300.webp","house-roof-floral":"img/59ff72ee465bb988389b0267f9b51167e701244271c2fee33fa15356be274e10.webp","rose-arch":"img/e9fdf94400209f2410657c1ef08e6262602ed5a1c495d94d972d81fc6ed9c26b.webp","star-lantern":"img/798a05fdfe57bf87a24dd18894251b8fa6df1e9536c73a3d2e5a122947d40cab.webp","material-wood":"img/888805f721a5a4b5e17d8cf3a08129fd0116ca30df696be64ec7aa6f4c66d3f5.webp","material-clay":"img/2d6c86a57667b3fc9f19cde883e7563adc84e3990020f9ce3ae732b5f485a9a8.webp","material-stone":"img/699d653423451c213ed309ec646db63b9a8b2247347f4583a9280b2719b3b5c4.webp","studio-study":"img/d0d027fe7d659e3d6c927c384283b31d7d470a4bde7fdbbcc916575e101ae24b.webp","winter-clouds":"img/4c1c36041cc04724556ba102f8f6a668b42b383ae696cd386e93eeb50f4c9db0.webp","landscape-winter-0":"img/0025a4af3187581c09d1d0a582f2512823981a79441b67a056760b12dcbff7af.webp","landscape-winter-1":"img/e1b3116a3208b5f22c77a6ed3364c99365c03f67c76348b0e53e5fe149530013.webp","landscape-winter-2":"img/6bae1ac91ff6669c245552be9e71126d6187de3702eb206a1560b1761a8e4bd0.webp","landscape-winter-3":"img/bfd6176d640eee5a083f41bd4f842be85fd7ee99227021722b444c24050d7a62.webp","landscape-winter-frost-fir":"img/f03d3d2584043193d9b171fb80f5756efaeca2cbbb32d8aea3032fe19f38ab68.webp","landscape-winter-holly-lantern":"img/2185ae594a353b6cf21704b98e8ab113f8ca93380110a337090b885a25ea376f.webp","landscape-winter-snow-friend":"img/27e2d8aa1c73fd4ef497c974acf913cb296452848ae5a470947a7efe77a83ca9.webp","landscape-winter-starlight":"img/6eb8ab72e0ee59f0bb2e3aa30262c5fe17310e6db7f11294014e7f5003c2d4cf.webp","landscape-winter-winter-berries":"img/cef4c36ba883136a5c9a5bc085c6375f8d47981d98e10d74c32a21f128dfc602.webp","resident-first-look":"img/68dc255b787de9340d35c929bb531e7d8df9e3fc849cebd528d586be3b8241db.webp","closet-clothes":"img/374010e221142e296edc581c6558fd2b96e44978ef5bb928330df8bb182dd4a5.webp","closet-hair":"img/d989b32e535e6aa3e039d7546dbce48b91dc6eb4762f3d2748974b9c2193b0a3.webp","closet-face":"img/1c1c9fdb28411ada8d039bd041bb9c1ed025404c80c197921dcfd83c91c90e0a.webp","closet-props":"img/aa94eebba97e6af79ad8d4f2a8ffa522e9962fbfab88a93da53dbc92cfec40f1.webp","closet-accessories":"img/670f06c665530008e42e14cf6990db9992f24064c56dccf5a006c0e07fa7fe91.webp","closet-profile":"img/92de60ba92aaaa71326f370ec7f5487c15a45f89a9b1a9cfd67c00a4ecc09a6b.webp","studio-dawn":"img/8aba20ce018ed2eb3d2f7291f5acb776892d462bc5b2911a195d9a9ff6745362.webp","studio-dawn-portrait":"img/144508ce8bad3ebcd22c29ca9876448fc55a72564297b31e83cc4fd506dfc205.webp","studio-land":"img/4c1c36041cc04724556ba102f8f6a668b42b383ae696cd386e93eeb50f4c9db0.webp","action-house":"img/3f6ae774ad9dcf9623653174c67e92683ba84e81eae0e51451b4ad04a847521c.webp","action-study":"img/6c1a87a906163cd9590728f37c632fdb00d1e9040fc1dde27bd2db965014731a.webp","action-catalog":"img/1dcbe3e9ba5fb0c4b497eaa2211dbc7d342bcd9b0ef84f52b7a2dbe8bdac8cd3.webp","action-train":"img/93cfa9804c885f607d6cdee3bd9494d433978d8fcf64897041793b4ae215ee42.webp","action-puppy":"img/9c009648da35d6a68bcd77f355620893fab49c159a88ffba50fb3a3ab6964028.webp","action-pond":"img/b73e95226d3256b2170181432115a24f4cc18aba7d51dbb517b114efa6f0886f.webp","manor-slate":"img/805087c0ee5bf3b656e5f9412ccc9ab5aae2c1ba9a2e10eaa729be6eabf64d30.webp"};
 for(const name of ['house','study','catalog','train','puppy','pond']){
   const src=ART['action-'+name];
   if(src)document.documentElement.style.setProperty('--art-'+name,'url("'+src+'")');
@@ -844,7 +1236,7 @@ document.querySelectorAll('img[data-art]').forEach(img => {
   else img.hidden=true;
 });
 const ESTATE_SCENES=window.ESTATE_SCENES={"catalog":"img/48f2a1e0f01c5a2cdaefab0e72070a27608dc3891f42bb2d9e470bcd15ab54b6.webp","train":"img/0108f1149b5d5a582d2532f2f842bf56e0e3b638a1fb3873c5b470d05c6b415a.webp","puppy":"img/2b6aa25514c1f7d9b3134add6c47a1bac803254d742350ad0de79dcc4d1b3230.webp","pond":"img/93dd61a06e07a1ad04149499ce1379ac99030adff40527bde1b34f8ff69c2c4e.webp","rooms":"img/20c599041650c3d71b547688133599a8e954464e95c2d018ded45b3d3423ca3a.webp"};
-const GARDEN_SCENE="models/88ec5cd543d684fcbc602a5a9d286097064c846ffd967dcec3e93e253e4bdd2a.glb";
+const GARDEN_SCENE="models/2c6b27b395d9ec8147de2d1bdfeb6b8ee7fedb4548f5e4759b3f869c5a05f037.glb";
 const HOUSE_KIT="models/3b781653701e7856c54e9f84ca4d58b84753f768043cdd8234b6621c5d1f8471.gz";
 const LIVING_KIT="models/6fd192b1b78d6fd5e83b779991810f1df3c3fc83522d6fc2341d4efc98ae8361.glb";
 const GARDEN_MOTION={"rail-engine":{"file":"rail-engine.webp","directions":48,"columns":16,"poses":{"idle":[0,1]},"cell":[140,136],"anchor":[70,108],"pixelsPerUnit":128,"src":"img/eac2a4d6f50d9299de6445ec9619964c2c92125d6fac358b7cbaf0c85167fb97.webp"},"rail-carriage":{"file":"rail-carriage.webp","directions":48,"columns":16,"poses":{"idle":[0,1]},"cell":[140,136],"anchor":[70,108],"pixelsPerUnit":128,"src":"img/370b32e0041c82b74eac6998e5db9be99719bfc523990c227c52da3e34db8c87.webp"},"pet-dog-corgi":{"file":"pet-dog-corgi.webp","directions":16,"columns":16,"poses":{"idle":[0,1],"walk":[1,8],"feed":[9,6],"paw":[15,6],"pet":[21,6]},"cell":[140,136],"anchor":[70,108],"pixelsPerUnit":128,"src":"img/5911027cd07c8ba47d7bce35659f9282d3b4a0ac1903868a1e7666f9c259c639.webp"},"pet-dog-golden":{"file":"pet-dog-golden.webp","directions":16,"columns":16,"poses":{"idle":[0,1],"walk":[1,8],"feed":[9,6],"paw":[15,6],"pet":[21,6]},"cell":[140,136],"anchor":[70,108],"pixelsPerUnit":128,"src":"img/d52aac0933eb1f5bfb649ea3840da7f9e31fa7bc50e9aeb79c978489e2cc494c.webp"},"pet-dog-poodle":{"file":"pet-dog-poodle.webp","directions":16,"columns":16,"poses":{"idle":[0,1],"walk":[1,8],"feed":[9,6],"paw":[15,6],"pet":[21,6]},"cell":[140,136],"anchor":[70,108],"pixelsPerUnit":128,"src":"img/0a5d094c29f16276c2ec3c105143aadf059a74f9bdbe844f79c5649e25a2b117.webp"},"pet-dog-dalmatian":{"file":"pet-dog-dalmatian.webp","directions":16,"columns":16,"poses":{"idle":[0,1],"walk":[1,8],"feed":[9,6],"paw":[15,6],"pet":[21,6]},"cell":[140,136],"anchor":[70,108],"pixelsPerUnit":128,"src":"img/18b71993951393c7d3ed301139cb20067996f324099a56f2a703c3d048790f41.webp"}};
@@ -7622,7 +8014,10 @@ const Construction=(()=>{
   };
   const at=(x,z,d=0)=>pt(x,z,.72+Math.min(1.28,.18+.28*h)*(1-Math.abs(z-mid)/(mid+.068))+d);
   function sheet(x0,x1,z0,z1,d,c,thick){
-   const panel=y=>[at(x0,z0,y),at(x0,z1,y),at(x1,z1,y),at(x1,z0,y)];
+   const panel=y=>{
+    const pts=[at(x0,z0,y),at(x0,z1,y),at(x1,z1,y),at(x1,z0,y)];
+    return group.alongX?pts:pts.reverse();
+   };
    g.rings(panel(d-thick),panel(d),c);
   }
   for(const [a,b] of [[first,Math.min(mid,last)],[Math.max(first,mid),last]]){
@@ -7633,14 +8028,44 @@ const Construction=(()=>{
     const p=pal.far;
     sheet(l+(r-l)*j/4+.003,l+(r-l)*(j+1)/4-.003,a+(b-a)*i/rows+.004,a+(b-a)*(i+1)/rows-.004,.021,p[(j+u+3*i)%p.length],.025);
    }
+   // Frosted ridges and a small overhang. Keep the coloured trim and tiles
+   // visible along the eaves. Floral finishes are left completely exposed.
+   {
+    const left=l-(l<0?.028:0),right=r+(r>w?.028:0);
+    const trim=group.color?Math.min(.24,h*.135):.042;
+    const near=a+(a<0?trim:0),far=b-(b>h?trim:0);
+    sheet(left,right,near,far,.09,'#eef3ff',.064);
+    if(a<0||b>h){
+     const z=a<0?near:far;
+     for(let j=0;j<5;j++){
+      const x=left+(right-left)*(j+.5)/5;
+      const outset=.013+.023*(1+Math.sin((u*5+j)*2.78));
+      const ring=(y,d)=>loop(6,a=>at(x+.036*d*Math.cos(a),z+.026*d*Math.sin(a),y));
+      g.rings(ring(-outset,.16),ring(.047,1),'#d6e6ff');
+     }
+     // A real drooping cable, recessed sockets and warm lamps along the eaves.
+     const cable=t=>pt(l+(r-l)*t,a<0?first-.026:last+.026,.674-.047*Math.sin(Math.PI*t));
+     const cord=t=>loop(5,i=>{
+      const q=cable(t);q[1]+=.009*Math.sin(i);q[group.alongX?2:0]+=.009*Math.cos(i);return q;
+     });
+     for(let j=0;j<4;j++){
+      g.rings(cord(j/4),cord((j+1)/4),'#653b33');
+      const bulb=(dy,r)=>loop(7,i=>{
+       const q=cable((j+.5)/4);q[0]+=r*Math.cos(i);q[2]+=r*Math.sin(i);q[1]-=dy;return q;
+      });
+      g.rings(bulb(.009,.019),bulb(.038,.032),'#ffce55');
+      g.rings(bulb(.038,.032),bulb(.068,.011),'#ffce55');
+     }
+    }
+   }
    for(const x of [l,r])if(x<0||x>w){
     g.face([pt(x,a,.657),pt(x,b,.657),at(x,b,-.035),at(x,a,-.035)],'#f8d9a1');
     sheet(x-.012,x+.012,a,b,.026,pal.ridge,.085);
    }
   }
   if(first<=mid&&last>mid){
-   const ring=x=>loop(10,a=>{const p=at(x,mid,.013+.049*Math.sin(a));p[group.alongX?2:0]+=.053*Math.cos(a);return p});
-   g.rings(ring(l),ring(r),pal.ridge);
+   const ring=x=>loop(10,a=>{const p=at(x,mid,.054+.057*Math.sin(a));p[group.alongX?2:0]+=.053*Math.cos(a);return p});
+   g.rings(ring(l),ring(r),'#f4f9ff');
   }
   return g.finish();
  }
@@ -7674,7 +8099,7 @@ const Construction=(()=>{
    }
    gl.bindVertexArray(null);
    const m={key,vao,buffers,instance,length:a.idx.length,type:a.idx instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,
-    material:key==='floor-oak'?7:key.startsWith('floor-')?10:key.startsWith('wall-')||key.startsWith('manor-')?8:key.startsWith('rail-')?9:6};
+    material:key.startsWith('roof-')&&key.includes('/')?13:/^(wall-.*window|manor-(glass|window|bakery|door))$/.test(key)?12:key==='floor-oak'?7:key.startsWith('floor-')?10:key.startsWith('wall-')||key.startsWith('manor-')?8:key.startsWith('rail-')?9:6};
    meshes.set(key,m);return m;
   }
   function update(b){
@@ -7700,7 +8125,7 @@ const Construction=(()=>{
     let angle=(edge?-r:r)*quarter,scale=1,key=id,make=()=>item.model?catalogue(item):raw(id);
     if(group){
      const u=group.alongX?p.x-group.x:p.z-group.z,t=group.alongX?p.z-group.z:p.x-group.x;
-     key=[id,p.color,group.w,group.h,group.alongX,u,t].join('/');make=()=>roof(group,u,t);angle=0;
+     key=[id,p.color,group.w,group.h,group.alongX,u,t].join('/');make=()=>roof({...group,color:p.color},u,t);angle=0;
     }else if(item.fixed&&!item.model&&!id.startsWith('manor-')&&library.has(id)){
      const bounds=doc.accessors[library.get(id).attributes.POSITION];
      const size=Math.max(...[0,2].map(i=>bounds.max[i]-bounds.min[i]));
@@ -7772,7 +8197,7 @@ const HouseOrbit=(()=>{
   const dialog=document.createElement('dialog');
   dialog.id='orbit-room';dialog.setAttribute('aria-label','우리 집 3D 둘러보기');
   dialog.innerHTML='<canvas tabindex="0" aria-label="손가락으로 돌리고 두 손가락으로 확대해 봐."></canvas>'+
-   '<div class="orbit-top"><button data-act="close">‹ 꾸미기로</button><select aria-label="어디까지 볼까?"></select>'+
+   '<div class="snow-air" aria-hidden="true"></div><div class="orbit-top"><button data-act="close">‹ 꾸미기로</button><select aria-label="어디까지 볼까?"></select>'+
    '<button data-act="roof"></button><button data-act="wall"></button></div>'+
    '<div class="orbit-tip">한 손으로 돌리고, 두 손으로 크기를 바꿔 봐. 물건을 톡 누르면 고칠 수 있어!</div>'+
    '<div class="orbit-bottom"><button data-act="left" aria-label="왼쪽으로 돌리기">↶</button><button data-act="right" aria-label="오른쪽으로 돌리기">↷</button>'+
@@ -8002,7 +8427,7 @@ const HouseOrbit=(()=>{
 // Blender glTF plus an orthographic Cycles rendering for devices without WebGL2.
 // The editor supplies its projection so a world unit always remains one building cell.
 const GardenLandscape=(()=>{
- const types={Meadow:0,Water:1,Rock:2,Foliage:3,Wood:4,Flowers:5};
+ const types={Meadow:0,Water:1,Rock:2,Foliage:3,Wood:4,Flowers:5,Glow:-1,Cloud:-2};
  const isoHeight=Math.sqrt(3/8);
  let scene,kit,device,started=false,modelFailed=false,revision=0,lastPaint='',lastLayout='';
  let layoutVersion=0,groups=[],portable=[],hiddenCount=0;
@@ -8079,12 +8504,13 @@ const GardenLandscape=(()=>{
    vec3 light=vec3(.52,.60,.64)+(.52+.13*max(N.y,0.))*vec3(1.17,1.04,.83)*lambert*mix(.15,1.,shadow);
    vec3 base=albedo;
    if(surface==0){
-     float broad=noise2(p*.91),grain=noise2(p*12.);
-     base*=.88+.17*broad+.066*grain;
-     // Small alternating grass tufts and grit follow the soil in world units.
-     vec2 turf=p*9.;vec2 f=fract(turf)-.5;float seed=hash(floor(turf));
-     float blade=1.-smoothstep(.018,.14+fwidth(turf.x)*.5,abs(f.x+f.y*.55));
-     base*=1.-.14*blade*smoothstep(.38,.97,seed)*step(abs(f.y),.24);
+     float flake=noise2(p*17.),drift=noise2(p*.48+noise2(p*1.5));
+     light=mix(vec3(.55,.65,.88),vec3(1.055,.979,.951),shadow*lambert*1.31);
+     light*=.82+.18*max(0.,N.y);
+     base*=.935+.065*drift+.032*flake;
+     vec2 crystal=p*5.;
+     float sparkle=(1.-smoothstep(.01,.14+fwidth(crystal.x)*.25,length(fract(crystal)-.5)))*step(.94,hash(floor(crystal)));
+     base+=sparkle*.21;
      if(all(greaterThanEqual(p,vec2(-.5)))&&all(lessThan(p,vec2(23.5)))){
       vec2 cell=floor(p+.5);
       vec3 contact=texture(footprints,(cell+.5)/24.).rgb;
@@ -8103,6 +8529,8 @@ const GardenLandscape=(()=>{
    }else if(surface==2){base*=.93+.14*noise2(p*8.+world.y*2.);}
    else if(surface==3){light+=vec3(.09,.11,.045)*max(0.,N.y);base*=.95+.08*noise2(p*9.+world.y);}
    else if(surface==4){base*=.92+.12*noise2(vec2((p.x+p.y)*12.,world.y*1.5));}
+   if(surface==-1)light=vec3(1.6,1.48,1.24);
+   if(surface==-2)light=mix(vec3(.58,.64,.92),vec3(1.08,.93,.89),.48+.33*N.y+.19*lambert);
    if(surface==5)light=mix(light,vec3(1),.30);
    if(surface>=6){
      float sky=.50+.28*N.y;
@@ -8119,6 +8547,18 @@ const GardenLandscape=(()=>{
        light=mix(light,illumination.rgb*illumination.rgb,illumination.a*.90);
       }
      }
+   }
+   if(surface==13){
+    if(base.g>.82&&base.b>.98&&base.r>.79){
+     float roll=noise2(p*4.1+noise2(p*2.))+noise2(p*17.)*.21;
+     base=mix(vec3(.79,.872,1.),vec3(1.,.972,.945),roll*.49);
+     light=mix(vec3(.60,.72,.98),vec3(1.14,.99,.93),lambert*mix(.24,1.,shadow));
+    }else if(abs(base.r-1.)<.004&&abs(base.g-.616)<.01&&abs(base.b-.091)<.01){
+     light=vec3(1.25,1.32,2.15);
+    }
+   }
+   if(surface==12&&base.b>base.r*1.33&&base.b>.18&&base.g>base.r*1.25){
+     base=vec3(1.,.65,.24);light=vec3(1.5,1.19,1.29);
    }
    vec3 linear=base*light;
    pixel=vec4(mix(12.92*linear,1.055*pow(max(linear,0.),vec3(1./2.4))-.055,step(vec3(.0031308),linear)),1.);
@@ -8325,7 +8765,7 @@ const GardenLandscape=(()=>{
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     uploaded=version;
    }
-   gl.viewport(0,0,pw,ph);gl.clearColor(.32,.55,.57,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.viewport(0,0,pw,ph);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.bindTexture(gl.TEXTURE_2D,depth);gl.uniform1i(u.shadows,0);gl.uniform1i(u.shadowPass,0);
    gl.uniform2f(u.origin,origin.x,origin.y);gl.uniform2f(u.basisX,dx.x,dx.y);gl.uniform2f(u.basisZ,dz.x,dz.y);
    gl.uniform2f(u.size,w,h);gl.uniform1f(u.elevation,elevation);
@@ -8400,7 +8840,9 @@ const GardenLandscape=(()=>{
   return {draw,hit,train,house,foreground,hasRig,attach(data){builder=Construction.build(data,gl)},get ready(){return !!builder},get count(){return builder?.count||0}};
  }
 
- function layout(lot,preview,dx,dz,tw,elevation){
+ // The initial 12-cell clearing has a permanent origin. Its far sides extend as
+ // the player explores the map. Changing the frame never rescales the house.
+ function layout(lot,preview,dx,dz,tw,elevation,span){
   if(!scene)return;
   const ax=dx.x/tw,az=dz.x/tw,bx=dx.y/tw,bz=dz.y/tw,up=elevation/tw;
   const cells=new Set(),rails=new Set();
@@ -8409,7 +8851,7 @@ const GardenLandscape=(()=>{
    cells.add(k);
    if(p.kind==='rail-straight'||p.kind==='rail-curve')rails.add(k);
   }
-  const key=[ax,az,bx,bz,up].map(v=>v.toFixed(5)).join('/')+'|'+[...cells]+'|'+[...rails];
+  const key=[span,ax,az,bx,bz,up].map(v=>v.toFixed(5)).join('/')+'|'+[...cells]+'|'+[...rails];
   if(key===lastLayout)return;
   lastLayout=key;
   // Flood only the unoccupied exterior. A tiny railway loop must keep its
@@ -8431,10 +8873,15 @@ const GardenLandscape=(()=>{
    const x=k%24,z=Math.floor(k/24);
    return {x,z,u:x*ax+z*az,v:x*bx+z*bz,rail:rails.has(k)};
   });
-  const hidden=[];
+  const hidden=[],ratio=(span+3.18)/15.18,mid=(span-1)*.5;
+  const nodes=span===12?scene.nodes:scene.nodes.map(n=>{
+   const fixed=n.removable;
+   return {...n,x:mid+(n.x-5.5)*ratio,z:mid+(n.z-5.5)*ratio,
+     y:fixed?n.y:n.y*ratio,scale:fixed?n.scale:n.scale*ratio};
+  });
   const du=(Math.abs(ax)+Math.abs(az))*.5,dv=(Math.abs(bx)+Math.abs(bz))*.5;
   const altitude=Math.hypot(bx,bz);
-  for(const node of scene.nodes){
+  for(const node of nodes){
    if(!node.removable)continue;
    const {x,z,y,reach,radius,height}=node,u=x*ax+z*az,v=x*bx+z*bz;
    const rad=Math.max(radius,reach*1.06);
@@ -8447,12 +8894,12 @@ const GardenLandscape=(()=>{
     return v+altitude*rad>=p.v-dv-pad&&v-altitude*rad-up*(height+y)<=p.v+dv+pad;
    }))hidden.push(node);
   }
-  const signature=hidden.map(n=>n.x+','+n.z).join('/');
+  const signature=span+'|'+hidden.map(n=>n.x+','+n.z).join('/');
   if(groups.length&&signature===layout.signature)return;
   layout.signature=signature;layoutVersion++;
   const skip=new Set(hidden);
   groups=scene.doc.meshes.map(()=>[]);portable=[];hiddenCount=hidden.length;
-  for(const node of scene.nodes){
+  for(const node of nodes){
    if(skip.has(node))continue;
    const {x,y,z,scale,cos,sin,mesh}=node;
    if(node.removable)portable.push(node);
@@ -8461,39 +8908,41 @@ const GardenLandscape=(()=>{
  }
 
  let renderTarget=null;
- function draw({back,w,h,pw,ph,tw,point,lot,preview,turn,imageFor,frame,building,elevation=tw*isoHeight}){
+ function draw({back,w,h,pw,ph,tw,point,lot,preview,turn,imageFor,frame,building,extent=12,elevation=tw*isoHeight}){
   if(!started)load(frame);
   const o=point(0,0,1),ex=point(1,0,1),ez=point(0,1,1);
   const dx={x:ex.x-o.x,y:ex.y-o.y},dz={x:ez.x-o.x,y:ez.y-o.y};
-  layout(lot,preview,dx,dz,tw,elevation);
+  let span=extent;
+  for(const p of lot)span=Math.max(span,p.x+1,p.z+1);
+  if(preview)span=Math.max(span,preview.x+1,preview.z+1);
+  span=Math.min(24,Math.max(12,span));
+  layout(lot,preview,dx,dz,tw,elevation,span);
+  back.dataset.skySpan=String(span);
+  const sky=imageFor(ART['winter-clouds']);
   const use=!!(device?.ready&&building);
   if(use&&building.groundLift)o.y+=building.groundLift;
   let plate=null,thumbs=[];
   if(!device){
-   plate=imageFor(ART['landscape-valley-'+turn]);
-   if(scene)thumbs=scene.doc.meshes.map(m=>imageFor(ART['landscape-'+m.name.toLowerCase().replaceAll(' ','-')]));
+   plate=imageFor(ART['landscape-winter-'+turn]);
+   if(scene)thumbs=scene.doc.meshes.map(m=>imageFor(ART['landscape-winter-'+m.name.toLowerCase().replaceAll(' ','-')]));
   }
-  const key=[pw,ph,o.x,o.y,dx.x,dx.y,dz.x,dz.y,tw,turn,revision,layoutVersion,plate?.ready,thumbs.filter(v=>v?.ready).length,use?building.key:''].join('/');
+  const key=[pw,ph,o.x,o.y,dx.x,dx.y,dz.x,dz.y,tw,turn,span,sky?.ready,revision,layoutVersion,plate?.ready,thumbs.filter(v=>v?.ready).length,use?building.key:''].join('/');
   if(lastPaint===key&&renderTarget===back)return use?device:null;
   lastPaint=key;renderTarget=back;
   if(back.width!==pw||back.height!==ph){back.width=pw;back.height=ph}
   const c=back.getContext('2d');c.setTransform(pw/w,0,0,ph/h,0,0);
+  c.fillStyle='#a7bce6';c.fillRect(0,0,w,h);
+  if(sky?.ready){
+   const im=sky.image,scale=Math.max(w/im.naturalWidth,h/im.naturalHeight)*1.09;
+   const sw=im.naturalWidth*scale,sh=im.naturalHeight*scale,at=point(5.5,5.5,1);
+   const parallax=(x,u)=>Math.tanh(x/u)*u*.04;
+   c.drawImage(im,(w-sw)/2+parallax(at.x-w/2,w),(h-sh)/2+parallax(at.y-h/2,h),sw,sh);
+  }
   if(device){device.draw(c,w,h,pw,ph,o,dx,dz,tw,elevation,use?building:null)}
   else{
-   c.fillStyle=plate?.ready?'#69989a':'#a9bd78';c.fillRect(0,0,w,h);
    if(plate?.ready){
-    const im=plate.image,mid=point(11.5,11.5,1),width=62*tw/Math.SQRT2,height=width*im.naturalHeight/im.naturalWidth;
-    const l=mid.x-width/2,t=mid.y-height/2,r=l+width,b=t+height;
-    const iw=im.naturalWidth,ih=im.naturalHeight;
-    // At the widest camera setting, carry the distant water to every screen edge.
-    if(l>0)c.drawImage(im,0,0,1,ih,0,t,l+1,height);
-    if(r<w)c.drawImage(im,iw-1,0,1,ih,r-1,t,w-r+1,height);
-    if(t>0)c.drawImage(im,0,0,iw,1,l,0,width,t+1);
-    if(b<h)c.drawImage(im,0,ih-1,iw,1,l,b-1,width,h-b+1);
-    for(const [left,top,cw,ch,sx,sy] of [[0,0,l,t,0,0],[r,0,w-r,t,iw-1,0],[0,b,l,h-b,0,ih-1],[r,b,w-r,h-b,iw-1,ih-1]]){
-     if(cw>0&&ch>0)c.drawImage(im,sx,sy,1,1,left,top,cw,ch);
-    }
-    c.drawImage(im,l,t,width,height);
+    const im=plate.image,mid=point((span-1)/2,(span-1)/2,1),width=43*(span+3.18)/15.18*tw/Math.SQRT2,height=width*im.naturalHeight/im.naturalWidth;
+    c.drawImage(im,mid.x-width/2,mid.y-height/2,width,height);
     const near=portable.map(n=>({n,p:point(n.x,n.z,1)})).sort((a,b)=>a.p.y-b.p.y);
     for(const {n,p} of near){
      const im=thumbs[n.mesh];if(!im?.ready)continue;
@@ -8745,7 +9194,7 @@ const Studio=(()=>{
    if(exhibitStop==='house'){
     const offset=(exhibitSize-n)/2;
     exhibitFraming.left=Math.min(exhibitFraming.left,offset-exhibitSize*.5);exhibitFraming.right=Math.max(exhibitFraming.right,offset+exhibitSize*.5);
-    exhibitFraming.bottom=Math.max(exhibitFraming.bottom,exhibitSize*.25+.09);
+    exhibitFraming.bottom=Math.max(exhibitFraming.bottom,exhibitSize*.25+1.20);
    }
   }
   return TowerArt.exhibitMap(w,h,exhibitFraming,exhibitStop!=='house');
@@ -8804,7 +9253,7 @@ const Studio=(()=>{
   return x>=0&&x<n&&z>=0&&z<n?{x,z}:null;
  }
  // Camera scale is independent of the number of buildable tiles.
- const tileWidth=(w,h)=>Math.max(1,Math.min(86,Math.max(48,w/12),h/5));
+ const tileWidth=(w,h)=>Math.max(1,Math.min(89,Math.max(47,w/17.7),Math.max(42,h/9.6)));
  function minZoom(w=canvas.clientWidth,h=canvas.clientHeight){
   const fitWidth=w*.90/n,fitHeight=h*.73/(n/2+1);
   return Math.max(.035,Math.min(.62,fitWidth/tileWidth(w,h),fitHeight/tileWidth(w,h)));
@@ -8854,20 +9303,20 @@ const Studio=(()=>{
  let previousBase=0,fitLot=false,pendingFloor=null;
  function groundGrid(){
   if(view.tour||view.overview)return;
-  const end=n-.5,u=map.tw;
+  const end=Number(byId('world-landscape').dataset.skySpan||n)-.5,u=map.tw;
   ctx.save();ctx.lineJoin='round';ctx.lineWidth=Math.max(.55,Math.min(1,u*.011));
   const target=ghost();
   if(target&&view.level===1){
    const x0=Math.max(-.5,target.x-2.5),x1=Math.min(end,target.x+2.5);
    const z0=Math.max(-.5,target.z-2.5),z1=Math.min(end,target.z+2.5);
-   ctx.strokeStyle='rgba(253,250,227,.48)';ctx.beginPath();
+   ctx.strokeStyle='rgba(93,124,175,.42)';ctx.beginPath();
    for(let x=x0;x<=x1;x++){const a=point(x,z0,1),b=point(x,z1,1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
    for(let z=z0;z<=z1;z++){const a=point(x0,z,1),b=point(x1,z,1);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
    ctx.stroke();
   }
   const corners=[point(-.5,-.5,1),point(end,-.5,1),point(end,end,1),point(-.5,end,1)];
   ctx.lineWidth=Math.max(1,Math.min(2,u*.027));ctx.setLineDash([Math.max(4,u*.12),Math.max(3,u*.08)]);
-  ctx.strokeStyle='rgba(67,84,48,.26)';ctx.stroke(pathThrough(corners));ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(75,104,160,.27)';ctx.stroke(pathThrough(corners));ctx.setLineDash([]);
   // Four short survey pegs mark the usable plot without a raised tabletop edge.
   for(const p of corners){
    const radius=Math.max(2.3,u*.043),height=radius*3.0;
@@ -9081,7 +9530,10 @@ const Studio=(()=>{
     p=>shown(turn?{...p,r:((p.r||0)+turn)%4}:p)&&!(view.mode==='move'&&p.uid===view.selected),
     conflict?null:proposed):null;
   if(building&&!whole)building.groundLift=(view.level-1)*TowerArt.rise*map.tw;
-  meshPass=GardenLandscape.draw({back:byId('world-landscape'),w,h,pw:canvas.width,ph:canvas.height,tw:map.tw,
+  const aim=cameraCell();
+  // Entering a distant part of the plot extends the snow bed before placing.
+  const extent=fitLot?24:whole||view.tour?12:Math.max(12,Math.ceil(Math.max(aim.x,aim.z)+5));
+  meshPass=GardenLandscape.draw({extent,back:byId('world-landscape'),w,h,pw:canvas.width,ph:canvas.height,tw:map.tw,
    point:worldPoint,lot:world,preview:conflict?null:proposed,turn,imageFor,frame,building});
   const spin=byId('house-orbit');if(spin)spin.hidden=!GardenLandscape.ready;
   const closeBy=byId('resident-orbit');
@@ -9772,7 +10224,11 @@ const Studio=(()=>{
   }
   const tabs=document.createElement('div');tabs.className='studio-tabs';tabs.setAttribute('role','group');tabs.ariaLabel='부품 종류';
   for(const [k,label]of Object.entries(sections)){
-   const b=button(label,'',()=>{view.category=k;view.active=null;view.notice='';render();tabs.focus?.()});b.dataset.category=k;b.setAttribute('aria-pressed',String(view.category===k));tabs.append(b)
+   const b=button(label,'',()=>{view.category=k;view.active=null;view.notice='';render();tabs.focus?.()});b.dataset.category=k;
+   const samples={first:'star-lantern',floor:'floor-oak',wall:'wall-door',roof:'roof-tile',inside:'bed-quilt',garden:'tree-apple',special:'rail-straight'};
+   const sample=icon(samples[k]);
+   if(sample){const img=new Image();img.src=sample;img.alt='';img.className='section-art';b.prepend(img)}
+   b.setAttribute('aria-pressed',String(view.category===k));tabs.append(b)
   }c.append(tabs);
   if(view.category==='first'&&!s.studio.pieces.length&&view.level===1)planCards(c);
   const ids=view.category==='first'?[...first]:Object.keys(parts).filter(k=>parts[k].section===view.category);
@@ -10221,6 +10677,25 @@ const ParentReport=(()=>{
   if(focusId){const target=document.getElementById(focusId);if(target){if(target.matches('h2'))target.tabIndex=-1;target.focus({preventScroll:true})}}
  }
  return {active,open,connect,hint,answer};
+})();
+
+// Weather is a local viewing preference, independent of the child's save.
+(()=>{
+ const key='kkokkone-snowfall',button=document.getElementById('winter-weather');
+ document.documentElement.style.setProperty('--winter-sky','url("'+ART['winter-clouds']+'")');
+ function weather(on){
+  document.documentElement.classList.toggle('snow-off',!on);
+  button.setAttribute('aria-pressed',String(on));
+  button.textContent=on?'눈 내리기 켜짐':'눈 내리기 꺼짐';
+ }
+ document.getElementById('winter-visit').onclick=()=>EstateExhibit.visit(true);
+ let active=true;
+ try{active=localStorage.getItem(key)!=='off'}catch{}
+ weather(active);
+ button.onclick=()=>{
+  active=!active;weather(active);
+  try{localStorage.setItem(key,active?'on':'off')}catch{}
+ };
 })();
 
 const byId = id => document.getElementById(id);
