@@ -86,7 +86,13 @@ def run(browser):
     context=browser.new_context(viewport={'width':1050,'height':800},offline=True,locale='ko-KR')
     page=context.new_page();errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    # Install the virtual clock before the game can queue a native animation
+    # frame. Otherwise the pending first frame blocks simulated train updates.
+    t=datetime(2026,12,12,1,tzinfo=timezone.utc)
+    page.clock.install(time=t)
+    page.clock.pause_at(t+timedelta(seconds=3))
     page.goto(args.game.resolve().as_uri());page.locator('[data-age="8"]').click()
+    page.clock.run_for(80)
     observe(page)
     panel(page,'train');click(page,'garden-install-loop')
     result=page.evaluate("""()=>{
@@ -106,8 +112,6 @@ def run(browser):
     assert .045<result['gapMin']<result['gapMax']<.115,result
     assert result['turn']<.022,result
     print('RAIL geometry',result,flush=True)
-    t=datetime(2026,12,12,1,tzinfo=timezone.utc)
-    page.clock.install(time=t);page.clock.pause_at(t+timedelta(seconds=3))
     click(page,'garden-train-toggle')
     page.clock.run_for(240);d1=page.evaluate('s.studio.gardenLife.train.distance')
     page.clock.run_for(240);d2=page.evaluate('s.studio.gardenLife.train.distance')
