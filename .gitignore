@@ -7,6 +7,12 @@
 !/outputs/
 /work/*
 !/work/storyboard/
+!/work/island/
+/work/island/*
+!/work/island/src/
+!/work/island/build.mjs
+!/work/island/package.json
+!/work/island/package-lock.json
 !/work/review/
 !/work/kit/
 /work/kit/*
@@ -116,3 +122,5 @@
 !/work/kit/garden_snow.py
 !/work/kit/garden_snow_bake.py
 !/work/review/garden_snow_qa.py
+!/work/review/island_qa.py
+!/outputs/꼬꼬-섬-2026-12-29.jpg

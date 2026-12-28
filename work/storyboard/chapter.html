@@ -239,6 +239,7 @@ dialog::backdrop{background:#0d2a20a1}
         <div class="scene-toolbar"><button id="visit" type="button" class="play-chick"><img data-art="chick-guide" alt="">마당에서 놀기</button></div>
         <div id="board-tools" aria-label="집터 보기 도구"></div>
         <button type="button" id="winter-visit" aria-label="10층 견본집 구경"><img data-art="action-house" alt=""><span>견본집 구경</span></button>
+        <button type="button" id="island-visit"><img data-art="island-door" alt=""><span>꼬꼬 섬</span></button>
       </div>
       <figcaption class="book-caption">
         <details class="stock-drawer">
@@ -308,7 +309,7 @@ dialog::backdrop{background:#0d2a20a1}
   <a id="parent-study-link" class="parent-study-link" href="?view=parent">부모용 학습 기록 <span aria-hidden="true">→</span></a>
   <button id="restart" class="reset-setting" type="button">새 집터에서 처음부터</button>
 </dialog>
-<dialog id="restart-dialog" class="small-dialog" aria-labelledby="reset-title"><h2 id="reset-title">새 집터에서 시작할까?</h2><p>지금까지 모은 재료와 도장, 꾸민 집을 지우고 다시 시작해.</p><form method="dialog"><button value="cancel" class="quiet-button" autofocus>계속 놀기</button><button value="reset" class="action">새로 짓기</button></form></dialog>
+<dialog id="restart-dialog" class="small-dialog" aria-labelledby="reset-title"><h2 id="reset-title">새 집터에서 시작할까?</h2><p>지금까지 모은 재료와 도장, 꾸민 집과 꼬꼬 섬을 지우고 다시 시작해.</p><form method="dialog"><button value="cancel" class="quiet-button" autofocus>계속 놀기</button><button value="reset" class="action">새로 짓기</button></form></dialog>
 <script>
 const ART=@@ASSETS@@;
 for(const name of ['house','study','catalog','train','puppy','pond']){

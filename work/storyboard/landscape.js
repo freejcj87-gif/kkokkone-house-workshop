@@ -538,5 +538,5 @@ const GardenLandscape=(()=>{
   back.dataset.meshParts=String(use?device.count:0);
   return use?device:null;
  }
- return {draw,get ready(){return !!device?.ready}};
+ return {draw,read,get ready(){return !!device?.ready}};
 })();
