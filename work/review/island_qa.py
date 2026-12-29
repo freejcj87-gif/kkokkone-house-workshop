@@ -51,8 +51,8 @@ def pictures(page):
 
 def arrive(page):
     page.wait_for_function("window.KkokkoIsland&&KkokkoFerry.game?.open&&KkokkoFerry.game.ui.wait.hidden",timeout=90000)
-    # Chrome without a graphics card needs a second for each picture. Draw everything there, but small and with less grass.
-    page.evaluate("""()=>{const g=KkokkoFerry.game,w=g.world;if(g.tier)return;w.calm=true;for(const m of [w.grass,w.flowers])m.geometry.instanceCount=Math.min(m.geometry.instanceCount,1600);g.lighten(.2)}""")
+    # Chrome without a graphics card needs a second for each 3D picture. Keep the game at full pace and draw small pictures now and then.
+    page.evaluate("()=>{const g=KkokkoFerry.game;if(g.tier)return;const draw=g.render.bind(g);let n=0;g.render=dt=>{if(n++%6===0)draw(dt)};g.world.calm=true;g.lighten(.3)}")
 
 def start(ctx,game,errors):
     ctx.set_default_timeout(WAIT);page=ctx.new_page()
