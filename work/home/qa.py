@@ -1,33 +1,60 @@
-"""Checks for the home game in a real Chrome. Usage: python work/home/qa.py [flow|bank|fuzz|all] [game.html]
+"""Checks for the home game. Usage: python work/home/qa.py [flow|bank|fuzz|all] [game.html] [--webkit] [--soft] [--shots DIR]
 
 flow  opens a fresh home and plays it: rooms, walls, paper, furniture, study, gift, levels, the island, saving
 bank  shows every question of the bank at three screen sizes and looks for text that does not fit
 fuzz  presses and drags at random for 30 seconds and checks that nothing overlaps, leaves the house or is lost on reload
+
+--webkit uses Safari's engine. --soft draws without a graphics card, as GitHub does; it is the default outside Windows.
 """
 import contextlib, json, pathlib, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
-IGNORE = ("parameter 'defines'", 'X3595', 'AudioContext was not allowed')
+IGNORE = ("parameter 'defines'", 'X3595', 'AudioContext was not allowed', 'GL Driver Message', 'software WebGL')
+WEBKIT = '--webkit' in sys.argv
+SOFT = '--soft' in sys.argv or sys.platform != 'win32'
+SHOTS = pathlib.Path(sys.argv[sys.argv.index('--shots') + 1]) if '--shots' in sys.argv else None
+WAIT = 45000 if SOFT or WEBKIT else 9000
 
 
 @contextlib.contextmanager
 def play(page, w=1280, h=800, touch=False, query='?debug'):
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel='chrome', args=['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'])
+        browser = p.webkit.launch() if WEBKIT else p.chromium.launch(channel='chrome', args=['--enable-unsafe-swiftshader', '--disable-gpu'] if SOFT else ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'])
         pg = browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch).new_page()
         bad = []
         pg.on('console', lambda m: bad.append(m.text[:300]) if m.type in ('error', 'warning') and not any(i in m.text for i in IGNORE) else None)
         pg.on('pageerror', lambda e: bad.append(str(e)[:300]))
-        pg.goto(page + query)
-        ready(pg)
-        yield pg
-        assert not bad, bad[:5]
+        pg.set_default_timeout(WAIT)
+        try:
+            pg.goto(page + query)
+            ready(pg)
+            yield pg
+            assert not bad, bad[:5]
+        except Exception:
+            print('console:', bad[:5])
+            shot(pg, 'failed')
+            raise
         browser.close()
 
 
+def shot(pg, name):
+    if SHOTS:
+        SHOTS.mkdir(parents=True, exist_ok=True)
+        pg.screenshot(path=SHOTS / f"{'webkit' if WEBKIT else 'chrome'}-{name}.png", timeout=60000)
+
+
+def settle(pg, ms=500):
+    """Wait for a time and for a few drawn frames, whichever is longer."""
+    pg.wait_for_timeout(ms)
+    pg.evaluate('async()=>{for(let i=0;i<4;i++)await new Promise(r=>requestAnimationFrame(r))}')
+
+
 def ready(pg):
-    pg.wait_for_function('window.game&&game.open&&game.ui.wait.hidden', timeout=40000)
+    pg.wait_for_function('window.game&&game.open&&game.ui.wait.hidden', timeout=90000)
+    if SOFT and not WEBKIT:
+        # Chrome without a graphics card needs half a second for each 3D picture. Keep the game at full pace and draw small pictures now and then.
+        pg.evaluate('()=>{const draw=game.render.bind(game);let n=0;game.render=dt=>{if(n++%6===0)draw(dt)};game.world.calm=true;game.lighten(.3)}')
 
 
 def at(pg, x, z, y=1.58):
@@ -41,73 +68,89 @@ def drag(pg, a, b, steps=12):
         pg.mouse.move(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps)
         pg.wait_for_timeout(16)
     pg.mouse.up()
-    pg.wait_for_timeout(700)
+    settle(pg, 700)
 
 
 RIGHT = "[...document.querySelectorAll('.isl-pick')].findIndex(b=>b.dataset.k===game.study.now.q.answer)"
 
 
+def answer(pg, right=True):
+    """Press a choice once a fresh question is on the card."""
+    pg.wait_for_function("game.study?.now&&document.querySelector('.isl-pick')&&!document.querySelector('.isl-q.solved')&&!document.querySelector('.isl-foot .go')")
+    settle(pg)
+    k = pg.evaluate(RIGHT)
+    pg.locator('.isl-pick').nth(k if right else 1 if k == 0 else 0).click()
+
+
 def flow(page):
     with play(page) as pg:
-        pg.set_default_timeout(8000)
-        tool = lambda n: pg.click(f'.isl-tool:nth-child({n})')
         state = lambda js: pg.evaluate(f'(s=>{js})(game.s)')
-        pg.wait_for_timeout(500)
+
+        def tool(n):
+            pg.click(f'.isl-tool:nth-child({n})')
+            settle(pg, 200)
+
+        def until(js, why):
+            try:
+                pg.wait_for_function(f'(s=>{js})(game.s)')
+            except Exception as e:
+                raise AssertionError(why) from e
+
+        settle(pg)
         assert not state('s.open') and pg.locator('button:has-text("우리 섬"):visible').count() == 0, 'the island must stay hidden at first'
+        shot(pg, '1-home')
         tool(2)
         before = state('Object.keys(s.cells).length')
         drag(pg, at(pg, 3, 3), at(pg, 3, 6))
-        assert state('Object.keys(s.cells).length') > before, 'pulling a wall makes the room larger'
+        until(f'Object.keys(s.cells).length>{before}', 'pulling a wall makes the room larger')
         tool(3)
         rooms = pg.evaluate('game.home.info.length')
         pg.mouse.click(*at(pg, 3, 1.5))
-        pg.wait_for_timeout(700)
-        assert pg.evaluate('game.home.info.length') == rooms + 1, 'a tap splits a room'
+        until(f'game.home.info.length==={rooms + 1}', 'a tap splits a room')
         pg.click('button[aria-label="되돌리기"]:visible')
-        pg.wait_for_timeout(400)
-        assert pg.evaluate('game.home.info.length') == rooms, 'undo joins it again'
+        until(f'game.home.info.length==={rooms}', 'undo joins it again')
         tool(4)
         pg.click('.isl-opt:nth-child(4)')
         pg.mouse.click(*at(pg, -3, 1))
-        pg.wait_for_timeout(500)
-        assert state("Object.values(s.cells).some(c=>c[1]==='butter')"), 'wallpaper'
+        until("Object.values(s.cells).some(c=>c[1]==='butter')", 'wallpaper')
         tool(7)
         pg.click('.isl-opt:nth-child(3)')
         drag(pg, at(pg, 2, -2), at(pg, 4, -2), 2)
         assert state("s.items.filter(i=>i.t==='bed').length") == 1, 'one quick drag leaves exactly one bed'
+        shot(pg, '2-bed')
         pg.click('.isl-edit button:has-text("다 됐어")')
+        settle(pg, 200)
         xp = state('s.xp')
         pg.click('.isl-study')
         pg.wait_for_function('game.study&&!game.busy')
-        pg.wait_for_timeout(500)
+        settle(pg)
         pg.click('.isl-pick >> nth=1')
-        pg.wait_for_timeout(500)
-        first = pg.evaluate(RIGHT)
-        pg.locator('.isl-pick').nth(first).click()
+        answer(pg)
+        until(f's.study.stars===2&&s.xp==={xp + 2}', 'a first right answer gives two stars')
+        shot(pg, '3-right')
         pg.click('.isl-foot .go', force=True)
-        pg.wait_for_timeout(500)
-        assert state('s.study.stars') == 2 and state('s.xp') == xp + 2, 'a first right answer gives two stars'
-        right = pg.evaluate(RIGHT)
-        pg.locator('.isl-pick').nth(0 if right else 1).click()
+        answer(pg, False)
         pg.click('.isl-foot .go:has-text("비슷한 문제")', force=True)
-        pg.wait_for_timeout(500)
         for _ in range(2):
-            pg.locator('.isl-pick').nth(pg.evaluate(RIGHT)).click()
-            pg.wait_for_selector('.isl-foot .go', timeout=8000)
+            answer(pg)
+            pg.wait_for_selector('.isl-foot .go')
+            settle(pg)
             if state('s.study.gifts'):
                 break
             pg.click('.isl-foot .go', force=True)
-            pg.wait_for_timeout(500)
         pg.click('.isl-foot .go:has-text("선물")', force=True)
-        pg.wait_for_selector('.isl-q.prize', timeout=9000)
+        pg.wait_for_selector('.isl-q.prize')
+        settle(pg)
+        shot(pg, '4-gift')
         pg.click('.isl-foot .go', force=True)
         pg.wait_for_function('!game.study&&!game.busy')
-        pg.wait_for_timeout(700)
-        assert state("s.items.some(i=>i.v==='cloud')"), 'the gift stands in the house'
+        until("s.items.some(i=>i.v==='cloud')", 'the gift stands in the house')
         assert pg.evaluate("Object.keys(localStorage).some(k=>k.startsWith('kkokkone-study-journal-v1:a:'))"), "the parent's record is kept"
         pg.evaluate('game.choose(null);game.gain(30-game.s.xp,{x:600,y:400})')
-        pg.wait_for_function("game.s.open&&!game.revealing&&game.mode==='isle'", timeout=25000)
-        pg.wait_for_timeout(700)
+        pg.wait_for_function("game.s.open&&!game.revealing&&game.mode==='isle'", timeout=180000)
+        pg.wait_for_function("JSON.parse(localStorage.getItem('kkokkone-home-v2')).open")
+        settle(pg, 700)
+        shot(pg, '5-isle')
         saved = json.loads(pg.evaluate("localStorage.getItem('kkokkone-home-v2')"))
         assert saved['open'] and saved['animals'] and len(saved['plants']) > 20, 'the island is saved'
         pg.reload()
@@ -115,9 +158,11 @@ def flow(page):
         now = json.loads(pg.evaluate('JSON.stringify(game.s)'))
         for k in ('cells', 'walls', 'holes', 'items', 'family', 'xp', 'open'):
             assert now[k] == saved[k], k + ' changed on reload'
+        light = pg.evaluate("[game.world.scale||1,!!game.world.calm,Math.round((game.slow||0)*1000)]")
         pg.goto(page + '?view=parent')
-        pg.wait_for_selector('.pr-return', timeout=8000)
-    return 'flow ok'
+        pg.wait_for_selector('.pr-return')
+        shot(pg, '6-parent')
+    return f'flow ok, picture scale {light[0]}, calm {light[1]}, {light[2]}ms a frame'
 
 
 BANK = """async()=>{const S=game.study,s=S.s,out=[],B=window.__bank;let n=0;const look=tag=>{n++;const c=S.hold.querySelector('.isl-q'),q=S.now.q,R=c.getBoundingClientRect(),e=[];if(c.scrollHeight>c.clientHeight+2)e.push('scroll '+(c.scrollHeight-c.clientHeight));if(R.bottom>innerHeight+1||R.top<0)e.push('outside');const ps=[...c.querySelectorAll('.isl-pick')];if(!ps.some(p=>p.dataset.k===q.answer))e.push('answer missing');if(new Set(ps.map(p=>p.dataset.k)).size!==ps.length)e.push('same choice twice');for(const p of ps)if(p.clientWidth&&p.scrollWidth>p.clientWidth+1)e.push('wide '+p.dataset.k);if(e.length)out.push(tag+' '+e.join(', '))};
