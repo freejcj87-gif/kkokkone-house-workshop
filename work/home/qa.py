@@ -54,7 +54,7 @@ def ready(pg):
     pg.wait_for_function('window.game&&game.open&&game.ui.wait.hidden', timeout=90000)
     if SOFT and not WEBKIT:
         # Chrome without a graphics card needs half a second for each 3D picture. Keep the game at full pace and draw small pictures now and then.
-        pg.evaluate('()=>{const draw=game.render.bind(game);let n=0;game.render=dt=>{if(n++%6===0)draw(dt)};game.world.calm=true;game.lighten(.3)}')
+        pg.evaluate('()=>{const draw=game.render.bind(game);let n=0;game.render=dt=>{if(n++%6===0)draw(dt)};game.pace=()=>{};game.world.calm=true;game.lighten(.3)}')
 
 
 def at(pg, x, z, y=1.58):
@@ -69,6 +69,19 @@ def drag(pg, a, b, steps=12):
         pg.wait_for_timeout(16)
     pg.mouse.up()
     settle(pg, 700)
+
+
+PACE = """async()=>{const g=game,w=g.world,real=Object.getPrototypeOf(g).pace.bind(g),old=g.pace,was=[w.scale||1,!!w.calm],run=(gap,n)=>{for(let i=0;i<n;i++)real(gap);return +(w.scale||1).toFixed(2)};
+ g.pace=()=>{};g.lighten(1);Object.assign(g,{slow:.016,age:0,crawl:0,tries:0,raised:false});const r={quick:run(.016,200)};real(.34);r.hitch=run(.016,300);r.saving=run(.0334,900);r.slow=run(.05,900);r.back=run(.016,2400);
+ r.crawl=run(.7,6);r.calm=w.calm;r.after=run(.016,2400);r.calmAfter=w.calm;run(.05,900);for(let i=0;i<4;i++){run(.016,340);run(.05,340)}r.steady=run(.016,3000);
+ Object.assign(g,{slow:.016,age:0,crawl:0,tries:0,raised:false});w.calm=was[1];g.lighten(was[0]);g.pace=old;return r}"""
+
+
+def sharp(pg):
+    """Feed made-up frame times: a hitch or a power-saving phone keeps the picture, a slow device gets a light one and gets the sharp one back."""
+    r = pg.evaluate(PACE)
+    assert r.pop('steady') < 1, 'a device that keeps failing must settle on the light picture'
+    assert r == {'quick': 1, 'hitch': 1, 'saving': 1, 'slow': .5, 'back': 1, 'crawl': .5, 'calm': True, 'after': 1, 'calmAfter': False}, r
 
 
 RIGHT = "[...document.querySelectorAll('.isl-pick')].findIndex(b=>b.dataset.k===game.study.now.q.answer)"
@@ -99,6 +112,7 @@ def flow(page):
         settle(pg)
         assert not state('s.open') and pg.locator('button:has-text("우리 섬"):visible').count() == 0, 'the island must stay hidden at first'
         shot(pg, '1-home')
+        sharp(pg)
         tool(2)
         before = state('Object.keys(s.cells).length')
         drag(pg, at(pg, 3, 3), at(pg, 3, 6))
