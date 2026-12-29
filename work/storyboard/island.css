@@ -1,0 +1,18 @@
+/* The picture door to 꼬꼬 섬, and the short wait on the way. */
+#scene #island-visit{
+ position:absolute;z-index:2;top:74px;right:clamp(10px,2vw,26px);display:block;width:138px;height:96px;padding:0;overflow:hidden;
+ border:3px solid #fff;border-radius:22px;background:#8fd0de;box-shadow:var(--float);transition:transform .16s ease
+}
+#scene #island-visit img{display:block;width:100%;height:100%;object-fit:cover}
+#scene #island-visit span{position:absolute;inset:auto 0 0;padding:14px 0 4px;background:linear-gradient(#10405400,#0d3b50d9);color:#fff;font-size:15px;font-weight:850;line-height:1.3;text-align:center}
+#scene #island-visit:hover{transform:translateY(-2px)}
+#scene #island-visit:active{transform:scale(.97)}
+.touring #island-visit,.exhibit-world #island-visit{display:none!important}
+body.on-island{overflow:hidden}
+.ferry{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#a9dbe4;color:#17465a;text-align:center;font-weight:800;font-size:19px}
+.ferry img{width:min(300px,70vw);border:5px solid #fff;border-radius:32px;box-shadow:0 10px 28px #1f5d6e3d}
+@media(max-width:760px){
+ #scene #island-visit{top:61px;right:7px;width:106px;height:74px;border-radius:18px}
+ #scene #island-visit span{font-size:14px}
+}
+@media(max-height:520px){#scene #island-visit{top:58px;width:92px;height:58px;border-radius:16px}}

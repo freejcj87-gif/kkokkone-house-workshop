@@ -28,7 +28,7 @@ legacy=['house-floor','house-walls','house-roof','flower-pot','mailbox','meadow'
         'house-roof-teal','house-roof-honey','garden-bench','house-roof-floral','rose-arch','star-lantern',
         'material-wood','material-clay','material-stone']
 art={name:encode_image(args.assets/(name+'.png')) for name in legacy}
-scene_names=('studio-study','winter-clouds')
+scene_names=('studio-study','winter-clouds','island-door')
 for name in scene_names:
     path=args.assets/'scenes'/(name+'.webp')
     if path.is_file() or not args.draft:
@@ -45,6 +45,9 @@ kit=landscape/'house-kit.glb'
 kit_url=('data:model/gltf-binary;base64,'+base64.b64encode(kit.read_bytes()).decode('ascii')) if kit.is_file() or not args.draft else ''
 living=landscape/'living.glb'
 living_url=('data:model/gltf-binary;base64,'+base64.b64encode(living.read_bytes()).decode('ascii')) if living.is_file() or not args.draft else ''
+# The 3D island is bundled by work/island/build.mjs and only runs when it is visited.
+island=HERE/'island.bundle.js'
+island_url='data:text/javascript;base64,'+base64.b64encode(island.read_bytes().replace(b'\r\n',b'\n')).decode('ascii')
 estate_scenes={}
 first_look=args.assets/'resident'/'first-look.webp'
 if first_look.is_file() or not args.draft:
@@ -99,7 +102,7 @@ template=(HERE/'chapter.html').read_text(encoding='utf-8')
 assert template.count('@@ASSETS@@')==1 and template.count('/*__GAME__*/')==1
 game=template.replace('@@ASSETS@@',compact(art))
 css=[]
-for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css','atelier.css','land.css','pet_style.css','resident.css','winter.css'):
+for name in ('estate_ui.css','garden_life.css','handbook.css','touch_builder.css','crafting.css','postcard.css','parent_report.css','exhibit.css','atelier.css','land.css','pet_style.css','resident.css','winter.css','island.css'):
     path=HERE/name
     if path.is_file() or not args.draft:
         css.append(path.read_text(encoding='utf-8'))
@@ -118,12 +121,13 @@ scripts=['const ESTATE_SCENES=window.ESTATE_SCENES='+compact(estate_scenes)+';',
          'const GARDEN_SCENE='+compact(model_url)+';',
          'const HOUSE_KIT='+compact(kit_url)+';',
          'const LIVING_KIT='+compact(living_url)+';',
+         'const ISLAND_SRC='+compact(island_url)+';',
          'const GARDEN_MOTION='+compact(motion)+';',
          'const HANDBOOK_BOUNDS='+compact(bounds)+';',
          'const ESTATE_PRINTS='+compact(print_art)+';',
          'const STUDIO_ART='+compact({'items':items})+';',
          "for (const [k,v] of Object.entries(STUDIO_ART.items)) if (k.startsWith('material-')) ART[k]=v.views[0].src;"]
-for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','pet_style.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','room_light.js','resident_face.js','resident_art.js','resident_closet.js','resident_life.js','landscape.js','studio.js','crafting.js','parent_report.js','winter.js','game.js'):
+for name in ('balance.js','learning.js','visit.js','estate_catalog.js','estate_frames.js','green_catalog.js','interior_catalog.js','handbook_parts.js','estate_exhibit.js','tower.js','roof_join.js','pet_style.js','garden_life.js','estate_ui.js','touch_builder.js','postcard.js','room_light.js','resident_face.js','resident_art.js','resident_closet.js','resident_life.js','landscape.js','studio.js','crafting.js','parent_report.js','winter.js','game.js','island_host.js'):
     path=HERE/name
     if name=='landscape.js':
         scripts.append((HERE/'living.js').read_text(encoding='utf-8'))

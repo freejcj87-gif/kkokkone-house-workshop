@@ -303,5 +303,7 @@ const LivingModels=(()=>{
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(surface,0,0);
   canvas.dataset.model='blender';return true;
  }
- return {install,attach,mirror,get ready(){return !!source},get joints(){return source?.j}};
+ // The island borrows the same dressed figure for its own scene.
+ const figure=(human,look)=>{const [data,tri]=assemble(human,look);return {data,tri,ids:source.ids}};
+ return {install,attach,mirror,figure,get ready(){return !!source},get joints(){return source?.j}};
 })();

@@ -18,6 +18,8 @@ IMAGE_URL = re.compile(r"""(?P<quote>["'])data:image/(?P<kind>webp|png|jpeg|gif)
 EXTENSION = {"webp": "webp", "png": "png", "jpeg": "jpg", "gif": "gif"}
 MODEL_URL = re.compile(r"""(?P<quote>["'])data:model/gltf-binary;base64,(?P<data>[A-Za-z0-9+/=]+)(?P=quote)""")
 
+SCRIPT_URL = re.compile(r"""(?P<quote>["'])data:text/javascript;base64,(?P<data>[A-Za-z0-9+/=]+)(?P=quote)""")
+
 
 def write_changed(path, payload):
     if path.is_symlink():
@@ -36,8 +38,8 @@ def write_changed(path, payload):
 def build(source, output):
     source, output = source.resolve(), output.resolve()
     index, image_dir = output / "index.html", output / "img"
-    model_dir = output / "models"
-    if source == index or image_dir.is_symlink() or model_dir.is_symlink() or index.is_symlink():
+    model_dir, island_dir = output / "models", output / "island"
+    if source == index or image_dir.is_symlink() or model_dir.is_symlink() or island_dir.is_symlink() or index.is_symlink():
         raise ValueError("Choose a separate, ordinary directory for the web build.")
     if index.exists() and MARKER.encode() not in index.read_bytes():
         raise FileExistsError(f"An unrelated index.html is already present in {output}")
@@ -72,6 +74,12 @@ def build(source, output):
         assets[name] = raw
         return match["quote"] + "models/" + name + match["quote"]
     document = MODEL_URL.sub(extract_model, document)
+    def extract_script(match):
+        raw = base64.b64decode(match["data"], validate=True)
+        name = hashlib.sha256(raw).hexdigest() + ".js"
+        assets[name] = raw
+        return match["quote"] + "island/" + name + match["quote"]
+    document = SCRIPT_URL.sub(extract_script, document)
     if not assets or re.search(r"data:image/[^,;]+;base64,[A-Za-z0-9+/=]{12}", document):
         raise ValueError("The input must be a complete offline game with only supported embedded images.")
     # Hidden study art and the alternate cover load only when their screen is visible.
@@ -85,8 +93,9 @@ def build(source, output):
     output.mkdir(parents=True, exist_ok=True)
     image_dir.mkdir(exist_ok=True)
     model_dir.mkdir(exist_ok=True)
+    island_dir.mkdir(exist_ok=True)
     for name, raw in assets.items():
-        path = (model_dir if name.endswith((".glb",".gz")) else image_dir) / name
+        path = (model_dir if name.endswith((".glb",".gz")) else island_dir if name.endswith(".js") else image_dir) / name
         if path.is_symlink() or (path.exists() and path.read_bytes() != raw):
             raise FileExistsError(f"Existing asset does not match its content hash: {path}")
         if not path.exists():

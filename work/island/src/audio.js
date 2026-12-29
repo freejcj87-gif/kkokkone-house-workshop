@@ -1,0 +1,27 @@
+// Every sound is synthesised, so the game stays a single offline file.
+const TAU = Math.PI * 2;
+export class Sound {
+  constructor() { this.on = true; this.ctx = null; this.night = 0; }
+  wake() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    try { const c = this.ctx = new A(); this.out = c.createGain(); this.out.gain.value = this.on ? .5 : 0; const l = c.createDynamicsCompressor(); this.out.connect(l); l.connect(c.destination); const n = c.sampleRate * 2, b = this.noise = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let q = 0; for (let i = 0; i < n; i++) { q = q * .985 + (Math.random() * 2 - 1) * .15; d[i] = q; } this.surf(); } catch { this.ctx = null; }
+  }
+  set(on) { this.on = on; if (this.out) this.out.gain.setTargetAtTime(on ? .5 : 0, this.ctx.currentTime, .05); }
+  pause(p) { if (this.ctx) p ? this.ctx.suspend() : this.ctx.resume(); }
+  surf() { const c = this.ctx; for (const [f, g, r] of [[420, .10, .075], [900, .045, .13]]) { const s = c.createBufferSource(), k = c.createBiquadFilter(), v = c.createGain(), o = c.createOscillator(), a = c.createGain(); s.buffer = this.noise; s.loop = true; k.type = 'lowpass'; k.frequency.value = f; v.gain.value = g; o.frequency.value = r; a.gain.value = g * .7; o.connect(a); a.connect(v.gain); s.connect(k); k.connect(v); v.connect(this.out); s.start(0, Math.random()); o.start(); } }
+  tone(f0, f1, len, vol, type = 'sine', at = 0, attack = .006) { const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + len + .05); return { o, g }; }
+  hiss(freq, len, vol, at = 0, q = 1, type = 'bandpass', to) { const c = this.ctx, t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(f); f.connect(g); g.connect(this.out); s.start(t, Math.random()); s.stop(t + len + .02); }
+  play(n) {
+    if (!this.ctx || !this.on || document.hidden) return; const r = Math.random, T = (...a) => this.tone(...a), H = (...a) => this.hiss(...a), song = (list, gap, vol = .16, type = 'triangle') => list.forEach((f, i) => T(f, f, .42, vol, type, i * gap));
+    switch (n) {
+      case 'pop': T(420 + r() * 120, 860, .10, .22); break; case 'select': T(620, 780, .08, .14, 'triangle'); break; case 'no': T(240, 170, .18, .16, 'triangle'); break; case 'erase': H(1500, .22, .5, 0, .8, 'bandpass', 500); T(500, 190, .16, .10); break;
+      case 'plant': H(2600, .12, .5, 0, 1.2); T(520 + r() * 260, 900 + r() * 200, .13, .13); break; case 'dig': H(420 + r() * 160, .16, 1.3, 0, .8); break; case 'water': H(900 + r() * 500, .20, .7, 0, 2, 'bandpass', 420); T(700 + r() * 500, 1300, .07, .05); break; case 'stone': T(1100 + r() * 500, 700, .05, .10, 'triangle'); H(2400, .04, .4); break;
+      case 'knock': T(210 + r() * 190, 130, .07, .26, 'triangle'); H(1500 + r() * 900, .035, .55); break; case 'done': song([523, 659, 784, 1047], .085); break; case 'join': song([659, 784, 988, 1319, 1175], .10, .13); break; case 'gift': song([784, 988, 1175], .09, .12); break;
+      case 'jump': T(280, 560, .16, .13); break; case 'step': H(700 + r() * 500, .055, .34, 0, .9); break; case 'splash': H(1300 + r() * 700, .16, .55, 0, 1, 'bandpass', 600); break; case 'door': T(150, 105, .10, .30, 'triangle'); T(520, 620, .22, .05, 'triangle', .05); break; case 'photo': H(3800, .05, 1.0); H(2300, .07, .8, .10); break; case 'switch': T(880, 660, .05, .10, 'square'); break; case 'hello': T(520, 760, .11, .14, 'triangle'); T(700, 620, .16, .14, 'triangle', .12); break;
+      case 'purr': for (let i = 0; i < 14; i++) T(58 + r() * 8, 48, .07, .34, 'sawtooth', i * .085); T(720, 980, .30, .07, 'triangle', .1, .08); break; case 'bark': for (const a of [0, .19]) { T(430, 210, .11, .24, 'sawtooth', a); H(900, .08, .7, a); } break; case 'cluck': for (const a of [0, .14, .27]) T(560, 390, .07, .16, 'square', a); T(520, 940, .22, .13, 'square', .42); break;
+      case 'peep': for (const a of [0, .15]) T(2100, 2900, .08, .12, 'sine', a); break; case 'quack': for (const a of [0, .2]) T(330, 230, .13, .18, 'sawtooth', a); break; case 'baa': { const { o } = T(330, 270, .62, .15, 'sawtooth', 0, .06), l = this.ctx.createOscillator(), g = this.ctx.createGain(); l.frequency.value = 9; g.gain.value = 26; l.connect(g); g.connect(o.frequency); l.start(); l.stop(this.ctx.currentTime + .7); break; }
+    }
+  }
+  tick(dt) { if (!this.ctx || !this.on) return; this.wait = (this.wait ?? 3) - dt; if (this.wait > 0) return; const r = Math.random; if (this.night > .6) { this.wait = .9 + r() * 1.6; for (let i = 0; i < 4; i++) this.tone(4300, 4200, .035, .012, 'sine', i * .055); } else { this.wait = 3 + r() * 7; const f = 2100 + r() * 1300; for (let i = 0; i < 2 + r() * 3; i++) this.tone(f + r() * 500, f + 600 * (r() - .3), .09, .022, 'sine', i * .13); } }
+}
+void TAU;
