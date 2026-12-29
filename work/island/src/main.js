@@ -180,7 +180,12 @@ class Island {
   }
   // ---- the clock
   frame(t) { this.raf = requestAnimationFrame(this.loop); const gap = (t - this.last) / 1000; this.last = t; if (document.hidden) return; this.pace(gap); this.update(clamp(gap, .001, .05)); this.render(clamp(gap, .001, .05)); }
-  pace(gap) { if (gap > .5) return; this.slow = mix(this.slow ?? .016, gap, .05); this.age = (this.age || 0) + 1; if (this.age < 90) return; const w = this.world; if (this.slow > .030 && (w.scale || 1) > .5) { w.scale = (w.scale || 1) * .85; this.age = 30; if (w.scale < .75) { w.lens.tier = 0; w.grass.geometry.instanceCount = min(w.grass.geometry.instanceCount, 24000); } this.fit(); } }
+  // Six crawling frames in a row are a slow device rather than a pause: go straight to the lightest picture.
+  pace(gap) {
+    this.crawl = gap > .12 ? (this.crawl || 0) + 1 : 0; if (this.crawl === 6 && !this.world.calm) { this.world.calm = true; this.world.lens.main.samples = 0; this.lighten(.5); return; }
+    if (gap > .5) return; this.slow = mix(this.slow ?? .016, gap, .05); this.age = (this.age || 0) + 1; if (this.age < 90) return; const w = this.world; if (this.slow > .030 && (w.scale || 1) > .5) this.lighten((w.scale || 1) * .85);
+  }
+  lighten(scale) { const w = this.world; w.scale = scale; this.age = 30; if (scale < .75) { w.lens.tier = 0; w.grass.geometry.instanceCount = min(w.grass.geometry.instanceCount, 24000); } this.fit(); }
   update(dt) {
     const w = this.world, a = this.act_; if (a?.k === 'hill') { a.t -= dt; if (a.t <= 0 && w.field.inside(a.x, a.z) && a.s.p.length < 160) { a.t = .10; a.s.p.push(tidy(a.x), tidy(a.z)); w.field.dab(a.s, a.x, a.z, a.x, a.z); this.shape = true; this.sound.play('dig'); if (w.field.goal(a.x, a.z) < .1 && !this.seaHint) { this.seaHint = true; this.ui.hint('언덕은 땅 위에서 솟아나'); } } } if (a?.k === 'house' && a.plan && w.shadow) w.shadow.mesh.uniforms.uBuild.value = .50 + .03 * sin(w.time * 5);
     if (this.shape) { this.shape = false; w.field.shape(); w.plant(); } this.later = this.later.filter(q => { q[0] -= dt; if (q[0] > 0) return true; q[1](); return false; }); this.life.night = this.sound.night = U.uNight.value; this.sound.tick(dt); this.knock = (this.knock || 0) - dt; if (this.knock < 0) for (const e of w.houses.values()) if (e.t < .93 && e.t > .05) { this.knock = .085 + Math.random() * .05; this.sound.play('knock'); break; }

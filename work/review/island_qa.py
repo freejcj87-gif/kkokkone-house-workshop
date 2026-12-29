@@ -1,6 +1,7 @@
 """Play 꼬꼬 섬 with real mouse, touch and keyboard input: build, dig, plant, walk, pay and come home."""
 import argparse
 import json
+import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -40,6 +41,18 @@ def shot(page,out,name):
         out.mkdir(parents=True,exist_ok=True)
         page.wait_for_timeout(1400);page.screenshot(path=out/f'{name}.png')
 
+def pictures(page):
+    """Open every tool. A picture that fails to draw only leaves a warning, so look for buttons without one."""
+    names=page.locator('.isl-tool').all_text_contents()
+    for name in names:tool(page,name)
+    page.wait_for_function("!KkokkoFerry.game.thumbs.queue.length",timeout=60000)
+    empty=[]
+    for name in names:
+        tool(page,name)
+        empty+=page.evaluate("()=>[...document.querySelectorAll('.isl-tool,.isl-tray .isl-opt')].filter(b=>b.querySelector('i')&&!b.querySelector('i').style.backgroundImage).map(b=>b.textContent)")
+    assert not empty,('Buttons without a picture',sorted(set(empty)))
+    tool(page,names[0])
+
 def arrive(page):
     page.wait_for_function("window.KkokkoIsland&&KkokkoFerry.game?.open&&KkokkoFerry.game.ui.wait.hidden",timeout=90000)
 
@@ -60,6 +73,8 @@ def play(browser,game,out):
         assert page.locator('#app-shell').is_hidden() and page.url.endswith('#island')
         assert page.evaluate("LivingModels.ready&&KkokkoFerry.game.renderer.info.render.triangles>0")
         shot(page,out,'01-shore')
+
+        pictures(page)
 
         # Three houses are a welcome gift. The fourth one is paid for with the material bag.
         first=stock(page);look(page)
@@ -122,7 +137,8 @@ def play(browser,game,out):
         homes=count(page,'houses');drag(page,[(10,-3),(11,-2)])
         toast=page.locator('.isl-toast');toast.get_by_text('나무 2개').wait_for()
         assert count(page,'houses')==homes and page.evaluate("s.stock.wood")==0
-        toast.get_by_role('button',name='공부방에서 모으기').click()
+        # The notice leaves by itself after eight seconds, so press the button where it stands.
+        at=toast.get_by_role('button',name='공부방에서 모으기').bounding_box();page.mouse.click(at['x']+at['width']/2,at['y']+at['height']/2)
         page.locator('#return-home').wait_for();assert page.locator('.isl').count()==0 and page.evaluate("s.mode")=='gather'
         assert page.evaluate("document.body.classList.contains('studying')") and '#island' not in page.url
         page.locator('#return-home').click();assert page.locator('#island-visit').is_visible()
@@ -176,9 +192,11 @@ if __name__=='__main__':
     cli.add_argument('--only',choices=['play','touch','refused'])
     args=cli.parse_args()
     if args.gpu:WAIT=9000
+    began=time.time()
     with sync_playwright() as pw:
         browser=pw.webkit.launch() if args.browser=='webkit' else pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--ignore-gpu-blocklist'] if args.gpu else ['--enable-unsafe-swiftshader'])
         if args.only in (None,'play'):play(browser,args.game,args.shots)
         if args.only in (None,'touch'):touch(browser,args.game,args.shots)
         if args.only in (None,'refused'):refused(browser,args.game)
         browser.close()
+    print(f'{time.time()-began:.0f}s')
