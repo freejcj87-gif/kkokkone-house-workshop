@@ -1,0 +1,18 @@
+// Starts the game, or the parent's page when the address ends in ?view=parent.
+import { Game } from './game.js';
+import { ParentReport } from 'bank';
+import reportCss from 'report.css';
+const key = 'kkokkone-home-v2', params = new URL(location.href).searchParams; let warned = false;
+function load() { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+if (ParentReport.active()) { const st = document.createElement('style'); st.textContent = reportCss; document.head.append(st); ParentReport.open(); }
+else {
+  const host = { load, save(s) { try { localStorage.setItem(key, JSON.stringify(s)); } catch { if (!warned) { warned = true; game.ui.toast('이 기기에 저장할 자리가 없어. 창을 닫으면 처음부터야.'); } } }, spend: () => true, stock: () => ({}), name: k => k, closed() {}, debug: params.has('debug'), tier: params.has('tier') ? +params.get('tier') : undefined }, game = new Game(host);
+  addEventListener('pagehide', () => game.saving && game.flush()); game.start(document.body).then(() => { if (host.debug) debug(game); }, e => { console.error(e); game.ui.wait.innerHTML = '<span>이 기기에서는 3D 화면을 열 수 없어요. 브라우저를 새로 고치거나 다른 기기에서 열어 주세요.</span>'; });
+}
+// Handles for the test scripts, only with ?debug in the address.
+import { LEARNING, checkBank } from 'bank';
+import { pics, alias } from './pics.js';
+import { repair } from './state.js';
+import { goods, gifts } from './goods.js';
+import { papers, floors } from './look.js';
+function debug(g) { window.game = g; window.__pics = [...Object.keys(pics).map(k => 'pic:' + k), ...Object.values(alias)]; window.__goods = Object.entries(goods).flatMap(([t, p]) => Object.keys(p.shapes).map(v => `goods:${t}:${v}`)); window.__look = [...Object.keys(papers).map(k => 'paper:' + k), ...Object.keys(floors).map(k => 'floor:' + k)]; window.__gifts = gifts; window.__repair = repair; window.__bank = { LEARNING, checkBank }; }

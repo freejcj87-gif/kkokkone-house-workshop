@@ -13,6 +13,11 @@
 !/work/island/build.mjs
 !/work/island/package.json
 !/work/island/package-lock.json
+!/work/home/
+/work/home/*
+!/work/home/src/
+!/work/home/build.mjs
+!/work/home/qa.py
 !/work/review/
 !/work/kit/
 /work/kit/*
