@@ -49,10 +49,19 @@ def pictures(page):
      tools[0].click();return [...empty]}""")
     assert not empty,('Buttons without a picture',empty)
 
+def sharp(page):
+    """Feed made-up frame times: a hitch or a power-saving phone keeps the picture, a slow device gets a light one and gets the sharp one back."""
+    r=page.evaluate("""async()=>{const g=KkokkoFerry.game,w=g.world,real=Object.getPrototypeOf(g).pace.bind(g),old=g.pace,was=[w.scale||1,!!w.calm],run=(gap,n)=>{for(let i=0;i<n;i++)real(gap);return +(w.scale||1).toFixed(2)};
+ g.pace=()=>{};g.lighten(1);Object.assign(g,{slow:.016,age:0,crawl:0,tries:0,raised:false});const r={quick:run(.016,200)};real(.34);r.hitch=run(.016,300);r.saving=run(.0334,900);r.slow=run(.05,900);r.back=run(.016,2400);
+ r.crawl=run(.7,6);r.calm=w.calm;r.after=run(.016,2400);r.calmAfter=w.calm;run(.05,900);for(let i=0;i<4;i++){run(.016,340);run(.05,340)}r.steady=run(.016,3000);
+ Object.assign(g,{slow:.016,age:0,crawl:0,tries:0,raised:false});w.calm=was[1];g.lighten(was[0]);g.pace=old;return r}""")
+    assert r.pop('steady')<1,'A device that keeps failing must settle on the light picture'
+    assert r=={'quick':1,'hitch':1,'saving':1,'slow':.5,'back':1,'crawl':.5,'calm':True,'after':1,'calmAfter':False},r
+
 def arrive(page):
     page.wait_for_function("window.KkokkoIsland&&KkokkoFerry.game?.open&&KkokkoFerry.game.ui.wait.hidden",timeout=90000)
     # Chrome without a graphics card needs a second for each 3D picture. Keep the game at full pace and draw small pictures now and then.
-    page.evaluate("()=>{const g=KkokkoFerry.game;if(g.tier)return;const draw=g.render.bind(g);let n=0;g.render=dt=>{if(n++%6===0)draw(dt)};g.world.calm=true;g.lighten(.3)}")
+    page.evaluate("()=>{const g=KkokkoFerry.game;if(g.tier)return;const draw=g.render.bind(g);let n=0;g.render=dt=>{if(n++%6===0)draw(dt)};g.pace=()=>{};g.world.calm=true;g.lighten(.3)}")
 
 def start(ctx,game,errors):
     ctx.set_default_timeout(WAIT);page=ctx.new_page()
@@ -73,6 +82,7 @@ def play(browser,game,out):
         shot(page,out,'01-shore')
 
         pictures(page)
+        sharp(page)
 
         # Three houses are a welcome gift. The fourth one is paid for with the material bag.
         first=stock(page);look(page)
