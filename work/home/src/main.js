@@ -10,9 +10,9 @@ else {
   addEventListener('pagehide', () => game.saving && game.flush()); game.start(document.body).then(() => { if (host.debug) debug(game); }, e => { console.error(e); game.ui.wait.innerHTML = '<span>이 기기에서는 3D 화면을 열 수 없어요. 브라우저를 새로 고치거나 다른 기기에서 열어 주세요.</span>'; });
 }
 // Handles for the test scripts, only with ?debug in the address.
-import { LEARNING, checkBank } from 'bank';
+import { LEARNING, checkBank, nextLesson, nextCheck, PIC } from './bank/index.js';
 import { pics, alias } from './pics.js';
 import { repair } from './state.js';
 import { goods, gifts } from './goods.js';
 import { papers, floors } from './look.js';
-function debug(g) { window.game = g; window.__pics = [...Object.keys(pics).map(k => 'pic:' + k), ...Object.values(alias)]; window.__goods = Object.entries(goods).flatMap(([t, p]) => Object.keys(p.shapes).map(v => `goods:${t}:${v}`)); window.__look = [...Object.keys(papers).map(k => 'paper:' + k), ...Object.keys(floors).map(k => 'floor:' + k)]; window.__gifts = gifts; window.__repair = repair; window.__bank = { LEARNING, checkBank }; }
+function debug(g) { window.game = g; window.__pics = [...Object.keys(pics).map(k => 'pic:' + k), ...Object.values(alias)]; window.__goods = Object.entries(goods).flatMap(([t, p]) => Object.keys(p.shapes).map(v => `goods:${t}:${v}`)); window.__look = [...Object.keys(papers).map(k => 'paper:' + k), ...Object.keys(floors).map(k => 'floor:' + k)]; window.__gifts = gifts; window.__repair = repair; window.__bank = { LEARNING, checkBank, nextLesson, nextCheck }; window.__picNames = PIC; }

@@ -1,12 +1,13 @@
-"""Checks for the home game. Usage: python work/home/qa.py [flow|bank|fuzz|all] [game.html] [--webkit] [--soft] [--shots DIR]
+"""Checks for the home game. Usage: python work/home/qa.py [flow|rules|bank|fuzz|all] [game.html] [--webkit] [--soft] [--shots DIR]
 
 flow  opens a fresh home and plays it: rooms, walls, paper, furniture, study, gift, levels, the island, saving
 bank  shows every question of the bank at three screen sizes and looks for text that does not fit
+rules answers hundreds of questions of every age and subject and checks which question comes next
 fuzz  presses and drags at random for 30 seconds and checks that nothing overlaps, leaves the house or is lost on reload
 
 --webkit uses Safari's engine. --soft draws without a graphics card, as GitHub does; it is the default outside Windows.
 """
-import contextlib, json, pathlib, subprocess, sys, tempfile, time
+import concurrent.futures, contextlib, json, os, pathlib, subprocess, sys, tempfile, threading, time, traceback
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -17,25 +18,35 @@ SHOTS = pathlib.Path(sys.argv[sys.argv.index('--shots') + 1]) if '--shots' in sy
 WAIT = 45000 if SOFT or WEBKIT else 9000
 
 
+KEPT = threading.local()
+
+
+def browser():
+    # One browser for each thread, kept until the end: closing Chrome can take a minute on Windows.
+    if not hasattr(KEPT, 'browser'):
+        p = sync_playwright().start()
+        KEPT.browser = p.webkit.launch() if WEBKIT else p.chromium.launch(channel='chrome', args=['--enable-unsafe-swiftshader', '--disable-gpu'] if SOFT else ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'])
+    return KEPT.browser
+
+
 @contextlib.contextmanager
 def play(page, w=1280, h=800, touch=False, query='?debug'):
-    with sync_playwright() as p:
-        browser = p.webkit.launch() if WEBKIT else p.chromium.launch(channel='chrome', args=['--enable-unsafe-swiftshader', '--disable-gpu'] if SOFT else ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'])
-        pg = browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch).new_page()
-        bad = []
-        pg.on('console', lambda m: bad.append(m.text[:300]) if m.type in ('error', 'warning') and not any(i in m.text for i in IGNORE) else None)
-        pg.on('pageerror', lambda e: bad.append(str(e)[:300]))
-        pg.set_default_timeout(WAIT)
-        try:
-            pg.goto(page + query)
-            ready(pg)
-            yield pg
-            assert not bad, bad[:5]
-        except Exception:
-            print('console:', bad[:5])
-            shot(pg, 'failed')
-            raise
-        browser.close()
+    context = browser().new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
+    pg = context.new_page()
+    bad = []
+    pg.on('console', lambda m: bad.append(m.text[:300]) if m.type in ('error', 'warning') and not any(i in m.text for i in IGNORE) else None)
+    pg.on('pageerror', lambda e: bad.append(str(e)[:300]))
+    pg.set_default_timeout(WAIT)
+    try:
+        pg.goto(page + query, timeout=max(WAIT, 40000))  # three browsers opening at once can be slow
+        ready(pg)
+        yield pg
+        assert not bad, bad[:5]
+    except Exception:
+        print('console:', bad[:5])
+        shot(pg, 'failed')
+        raise
+    context.close()
 
 
 def shot(pg, name):
@@ -179,19 +190,40 @@ def flow(page):
     return f'flow ok, picture scale {light[0]}, calm {light[1]}, {light[2]}ms a frame'
 
 
-BANK = """async()=>{const S=game.study,s=S.s,out=[],B=window.__bank;let n=0;const look=tag=>{n++;const c=S.hold.querySelector('.isl-q'),q=S.now.q,R=c.getBoundingClientRect(),e=[];if(c.scrollHeight>c.clientHeight+2)e.push('scroll '+(c.scrollHeight-c.clientHeight));if(R.bottom>innerHeight+1||R.top<0)e.push('outside');const ps=[...c.querySelectorAll('.isl-pick')];if(!ps.some(p=>p.dataset.k===q.answer))e.push('answer missing');if(new Set(ps.map(p=>p.dataset.k)).size!==ps.length)e.push('same choice twice');for(const p of ps)if(p.clientWidth&&p.scrollWidth>p.clientWidth+1)e.push('wide '+p.dataset.k);if(e.length)out.push(tag+' '+e.join(', '))};
-for(const age of [6,7,8,9,10]){s.age=age;const b=S.band;for(let j=0;j<3;j++){s.sub=j;const id=b+'-'+j;for(let i=0;i<B.LEARNING[b][j].length;i++){delete s.practice[id];s.at[id]=i;S.ask();look(id+'-'+i);s.practice[id]={base:i,check:null,seen:[],misses:['x']};S.ask();look(id+'-'+i+' solved')}for(let i=0;i<B.checkBank[b][j].length;i++){s.practice[id]={base:0,check:i,seen:[i],misses:[],choices:null};S.ask();look(id+'-again-'+i)}delete s.practice[id]}await new Promise(r=>setTimeout(r,10))}return {n,out}}"""
+BANK = """async ages=>{const S=game.study,s=S.s,out=[],B=window.__bank;let n=0;const look=tag=>{n++;const c=S.hold.querySelector('.isl-q'),q=S.now.q,R=c.getBoundingClientRect(),e=[];if(c.scrollHeight>c.clientHeight+2)e.push('scroll '+(c.scrollHeight-c.clientHeight));if(R.bottom>innerHeight+1||R.top<0)e.push('outside');const ps=[...c.querySelectorAll('.isl-pick')];if(!ps.some(p=>p.dataset.k===q.answer))e.push('answer missing');if(new Set(ps.map(p=>p.dataset.k)).size!==ps.length)e.push('same choice twice');for(const p of ps)if(p.clientWidth&&p.scrollWidth>p.clientWidth+1)e.push('wide '+p.dataset.k);if(e.length)out.push(tag+' '+e.join(', '))};
+for(const age of ages){s.age=age;const b=S.band;for(let j=0;j<3;j++){s.sub=j;const id=b+'-'+j;for(let i=0;i<B.LEARNING[b][j].length;i++){delete s.practice[id];s.at[id]=i;S.ask();look(id+'-'+i);s.practice[id]={base:i,check:null,seen:[],misses:['x']};S.ask();look(id+'-'+i+' solved')}for(let i=0;i<B.checkBank[b][j].length;i++){s.practice[id]={base:0,check:i,seen:[i],misses:[],choices:null};S.ask();look(id+'-again-'+i)}delete s.practice[id]}await new Promise(r=>setTimeout(r,10))}return {n,out}}"""
 
 
-def bank(page, w=1280, h=800, touch=False):
+SIZES = ((1280, 800, False), (390, 844, True), (360, 640, True))
+
+
+def bank(page, w=1280, h=800, touch=False, ages=(6, 7, 8, 9, 10)):
     with play(page, w, h, touch, '?debug&tier=0') as pg:
         pg.evaluate('game.s.study.age=6;game.openStudy()')
         pg.wait_for_function('game.study&&!game.busy')
         pg.wait_for_timeout(500)
         pg.add_style_tag(content='.isl-q,.isl-q *{animation:none!important}')
-        r = pg.evaluate(BANK)
-        assert not r['out'], (w, h, len(r['out']), r['out'][:6])
-    return f"bank {w}x{h} ok, {r['n']} cards"
+        r = pg.evaluate(BANK, list(ages))
+        assert not r['out'], (w, h, len(r['out']), r['out'][:60])
+    return f"bank {w}x{h} ages {ages} ok, {r['n']} cards"
+
+
+RULES = """()=>{const S=game.study,s=S.s,B=window.__bank,out=[];let n=0,backs=0;for(const age of [6,7,8,9,10]){s.age=age;const b=S.band;for(let j=0;j<3;j++){s.sub=j;const id=b+'-'+j,L=B.LEARNING[b][j],C=B.checkBank[b][j],bad=e=>out.length<40&&out.push(id+' #'+k+' '+e),met={},due={};let k=0,last=false,fresh=0,seed=age*10+j;const R=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+s.back={};delete s.practice[id];delete s.at[id];
+for(k=1;k<=L.length*2;k++){n++;const c=S.current();if(c.again)bad('starts with a check');if(c.back){if(last)bad('two returned questions in a row');if(!due[c.base]||k<due[c.base])bad('came back too early or for no reason');due[c.base]=0}else{fresh++;met[c.base]=(met[c.base]||0)+1;if(fresh<=L.length&&met[c.base]>1)bad('seen twice in the first round '+c.base)}last=c.back;
+const miss=R()<.15,p=miss?{base:c.base,back:c.back,check:null,seen:[],misses:['x']}:null;if(miss){for(let i=0;i<3;i++){B.nextCheck(b,j,p);const q=C[p.check];if(!q)bad('no check');else{if(q===L[c.base])bad('check is the same question');if(q.skill!==L[c.base].skill)bad('check of another skill '+q.skill);if([...p.choices].sort().join()!==[...q.choices].sort().join())bad('check choices')}}}
+const was=(s.back[id]?.q||[]).find(x=>x[0]===c.base)?.[2];if(!c.back)s.at[id]=B.nextLesson(b,j,c.base);S.remember(c.base,miss,c.back);if(miss)due[c.base]=k+4;else due[c.base]=was===1?k+12:0;if(c.back)backs++;if(k%20)continue;const w=JSON.stringify(s.back),v=JSON.stringify(window.__repair(JSON.parse(JSON.stringify(game.s))).study.back);if(w!==v)bad('saving changes the list')}
+if(Object.keys(met).length!==L.length)bad('only '+Object.keys(met).length+' of '+L.length+' questions met')}}return {n,backs,out}}"""
+
+
+def rules(page):
+    with play(page, query='?debug&tier=0') as pg:
+        pg.evaluate('game.s.study.age=6;game.openStudy()')
+        pg.wait_for_function('game.study&&!game.busy')
+        r = pg.evaluate(RULES)
+        assert not r['out'], (len(r['out']), r['out'][:12])
+        assert r['backs'] > 300, 'missed questions come back'
+    return f"rules ok, {r['n']} questions answered, {r['backs']} of them came back after a mistake"
 
 
 FUZZ = """async seed=>{let q=seed*7919;const R=()=>{q=(q*1103515245+12345)&0x7fffffff;return q/0x7fffffff};Element.prototype.setPointerCapture=()=>{};Element.prototype.releasePointerCapture=()=>{};const g=game;g.s.xp=60;g.s.level=99;g.s.study.gifts=15;
@@ -207,22 +239,40 @@ def fuzz(page, seed=1):
     return f'fuzz {seed} ok, {r}'
 
 
-if __name__ == '__main__':
+def main():
     args = sys.argv[1:]
     given = next((a for a in args if a.endswith('.html')), None)
     if not given:
         given = str(pathlib.Path(tempfile.mkdtemp()) / 'home.html')
         subprocess.run(['node', str(HERE / 'build.mjs'), '--dev', given], check=True)
     page = pathlib.Path(given).resolve().as_uri()
-    what = next((a for a in args if a in ('flow', 'bank', 'fuzz', 'all')), 'all')
+    what = next((a for a in args if a in ('flow', 'rules', 'bank', 'fuzz', 'all')), 'all')
+    only = [s for s in SIZES if f'{s[0]}x{s[1]}' in args]
     start = time.time()
     if what in ('flow', 'all'):
         print(flow(page))
+    if what in ('rules', 'all'):
+        print(rules(page))
     if what in ('bank', 'all'):
-        for size in ((1280, 800, False), (390, 844, True), (360, 640, True)):
-            print(bank(page, *size))
+        # Every question at every size takes minutes in one browser, so three browsers share the ages and sizes.
+        jobs = [(size, ages) for size in only or SIZES for ages in ((6, 9), (7, 10), (8,))]
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            for line in pool.map(lambda job: bank(page, *job[0], job[1]), jobs):
+                print(line, flush=True)
     if what in ('fuzz', 'all'):
         seeds = [int(a) for a in args if a.isdigit()] or [1]
         for seed in seeds:
             print(fuzz(page, seed))
     print(f'{time.time() - start:.0f}s')
+
+
+if __name__ == '__main__':
+    code = 0
+    try:
+        main()
+    except BaseException:
+        traceback.print_exc()
+        code = 1
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)

@@ -1,6 +1,7 @@
 // Every picture a question can show, carved in the same clay as the house.
 import { WOOD, STONE, SOFT, PAINT, PLASTER, GLASS, TILE } from './carve.js';
 import { starShape } from './goods.js';
+import { more, known } from './pics2.js';
 const { PI, sin, cos, abs } = Math, ink = '#2d2a2e', leaf = '#5aa345';
 const eye = (g, x, y, z, r = .06) => { g.ball(x, y, z, r, r * 1.2, r * .6, ink, PAINT, { seg: 10 }); g.ball(x + r * .3, y + r * .5, z + r * .5, r * .3, r * .3, r * .2, '#fff', PAINT, { seg: 6 }); };
 const face = (g, ears) => { g.ball(0, 1, 0, .98, .92, .80, '#ffd9b8', SOFT, { seg: 30, rows: 16, vary: 0 }); if (ears) for (const e of [-1, 1]) g.ball(e * .96, .98, -.06, .18, .24, .12, '#ffcfa8', SOFT, { seg: 14, vary: 0 }); g.ball(0, 1.62, -.10, .94, .46, .80, '#8a5a38', SOFT, { seg: 26, rows: 12, vary: 0 }); for (const e of [-1, 1]) { eye(g, e * .36, 1.12, .73, .085); g.ball(e * .56, .84, .62, .15, .09, .05, '#ffab98', SOFT, { vary: 0 }); } for (let i = -3; i < 3; i++) g.rod([i * .07, .56 + i * i * .012, .72], [(i + 1) * .07, .56 + (i + 1) ** 2 * .012, .72], .028, '#a2523c', SOFT); };
@@ -54,7 +55,8 @@ export const pics = {
   nose: g => { face(g, true); g.ball(0, .92, .86, .40, .34, .34, '#ff7f63', PAINT, { seg: 26, rows: 14, vary: 0 }); g.ball(-.13, 1.06, 1.13, .09, .06, .04, '#ffd2c2', PAINT, { seg: 10, vary: 0 }); },
   gift: g => { g.box(0, 0, 0, 1.5, 1.1, 1.5, '#ff8fae', PAINT, { bevel: .08, vary: 0 }); g.box(0, 1.08, 0, 1.66, .34, 1.66, '#ffa9c2', PAINT, { bevel: .08, vary: 0 }); g.box(0, 0, 0, .34, 1.44, 1.70, '#fff1c4', PAINT, { bevel: .03, vary: 0 }); g.box(0, 0, 0, 1.70, 1.44, .34, '#fff1c4', PAINT, { bevel: .03, vary: 0 }); for (const s of [-1, 1]) g.at(0, 1.44, 0, 0, () => g.ball(s * .32, .20, 0, .36, .22, .16, '#fff1c4', PAINT, { seg: 16, rz: s * .5 }), 0, 0); }
 };
-export const alias = { dog: 'animal:dog', cat: 'animal:cat', duck: 'animal:duck', rabbit: 'animal:rabbit' };
+Object.assign(pics, more);
+export const alias = { ...known, dog: 'animal:dog', cat: 'animal:cat', duck: 'animal:duck', rabbit: 'animal:rabbit' };
 export const signs = { '☀️': 'sun', '👃': 'nose', '🌧️': 'rain', '✋': 'hand', '⭐': 'star', '❄️': 'snow', '🏠': 'house', '🔥': 'fire', '👂': 'ear', '📖': 'bookOpen', '🌷': 'flower', '🦆': 'duck', '🍎': 'apple', '🦋': 'butterfly', '💧': 'drop', '🐰': 'rabbit', '🔺': 'triangle', '🟦': 'square', '🕔': 'clock5' };
 export const picKey = k => alias[k] || (pics[k] ? 'pic:' + k : null);
 void GLASS;
