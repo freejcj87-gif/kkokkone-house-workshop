@@ -125,6 +125,9 @@ def play(browser,game,out):
         p1=page.evaluate("[KkokkoFerry.game.player.p.x,KkokkoFerry.game.player.p.z]")
         assert abs(p1[0]-p0[0])+abs(p1[1]-p0[1])>.15,'The keyboard did not walk'
         shot(page,out,'05-walk')
+        # A child who presses the way out while the curtain is still closed gets out too.
+        page.evaluate("async()=>{const g=KkokkoFerry.game;g.enter(g.s.houses[0].id);while(!g.room)await new Promise(r=>setTimeout(r,5));document.querySelector('.isl-top button').click()}")
+        page.wait_for_function("!KkokkoFerry.game.room&&KkokkoFerry.game.player.on&&!KkokkoFerry.game.veiled",timeout=30000)
         page.evaluate("()=>{const g=KkokkoFerry.game;g.enter(g.s.houses[0].id)}")
         page.wait_for_function("!!KkokkoFerry.game.room",timeout=30000);shot(page,out,'06-inside')
         page.locator('.isl-top button').first.click();page.wait_for_function("!KkokkoFerry.game.room&&KkokkoFerry.game.player.on",timeout=30000)
