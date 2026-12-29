@@ -43,18 +43,16 @@ def shot(page,out,name):
 
 def pictures(page):
     """Open every tool. A picture that fails to draw only leaves a warning, so look for buttons without one."""
-    names=page.locator('.isl-tool').all_text_contents()
-    for name in names:tool(page,name)
-    page.wait_for_function("!KkokkoFerry.game.thumbs.queue.length",timeout=60000)
-    empty=[]
-    for name in names:
-        tool(page,name)
-        empty+=page.evaluate("()=>[...document.querySelectorAll('.isl-tool,.isl-tray .isl-opt')].filter(b=>b.querySelector('i')&&!b.querySelector('i').style.backgroundImage).map(b=>b.textContent)")
-    assert not empty,('Buttons without a picture',sorted(set(empty)))
-    tool(page,names[0])
+    empty=page.evaluate("""async()=>{const tools=[...document.querySelectorAll('.isl-tool')],empty=new Set(),frame=()=>new Promise(r=>requestAnimationFrame(r));
+     for(const look of [false,true])for(const b of tools){b.click();while(KkokkoFerry.game.thumbs.queue.length)await frame();
+      if(look)for(const o of document.querySelectorAll('.isl-tool,.isl-tray .isl-opt')){const i=o.querySelector('i');if(i&&!i.style.backgroundImage)empty.add(o.textContent)}}
+     tools[0].click();return [...empty]}""")
+    assert not empty,('Buttons without a picture',empty)
 
 def arrive(page):
     page.wait_for_function("window.KkokkoIsland&&KkokkoFerry.game?.open&&KkokkoFerry.game.ui.wait.hidden",timeout=90000)
+    # Chrome without a graphics card needs a second for each picture. Draw everything there, but small and with less grass.
+    page.evaluate("""()=>{const g=KkokkoFerry.game,w=g.world;if(g.tier)return;w.calm=true;for(const m of [w.grass,w.flowers])m.geometry.instanceCount=Math.min(m.geometry.instanceCount,1600);g.lighten(.2)}""")
 
 def start(ctx,game,errors):
     ctx.set_default_timeout(WAIT);page=ctx.new_page()
@@ -137,8 +135,9 @@ def play(browser,game,out):
         homes=count(page,'houses');drag(page,[(10,-3),(11,-2)])
         toast=page.locator('.isl-toast');toast.get_by_text('나무 2개').wait_for()
         assert count(page,'houses')==homes and page.evaluate("s.stock.wood")==0
-        # The notice leaves by itself after eight seconds, so press the button where it stands.
-        at=toast.get_by_role('button',name='공부방에서 모으기').bounding_box();page.mouse.click(at['x']+at['width']/2,at['y']+at['height']/2)
+        # The notice drops in and leaves by itself after eight seconds: let it land, then press its button at once.
+        at=toast.evaluate("""async t=>{await Promise.all(t.getAnimations().map(a=>a.finished));const r=[...t.querySelectorAll('button')].find(b=>b.textContent==='공부방에서 모으기').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}""")
+        page.mouse.click(*at)
         page.locator('#return-home').wait_for();assert page.locator('.isl').count()==0 and page.evaluate("s.mode")=='gather'
         assert page.evaluate("document.body.classList.contains('studying')") and '#island' not in page.url
         page.locator('#return-home').click();assert page.locator('#island-visit').is_visible()
@@ -194,7 +193,7 @@ if __name__=='__main__':
     if args.gpu:WAIT=9000
     began=time.time()
     with sync_playwright() as pw:
-        browser=pw.webkit.launch() if args.browser=='webkit' else pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--ignore-gpu-blocklist'] if args.gpu else ['--enable-unsafe-swiftshader'])
+        browser=pw.webkit.launch() if args.browser=='webkit' else pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--ignore-gpu-blocklist'] if args.gpu else ['--enable-unsafe-swiftshader','--disable-gpu'])
         if args.only in (None,'play'):play(browser,args.game,args.shots)
         if args.only in (None,'touch'):touch(browser,args.game,args.shots)
         if args.only in (None,'refused'):refused(browser,args.game)
