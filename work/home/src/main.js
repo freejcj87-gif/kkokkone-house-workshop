@@ -15,4 +15,6 @@ import { pics, alias } from './pics.js';
 import { repair } from './state.js';
 import { goods, gifts } from './goods.js';
 import { papers, floors } from './look.js';
-function debug(g) { window.game = g; window.__pics = [...Object.keys(pics).map(k => 'pic:' + k), ...Object.values(alias)]; window.__goods = Object.entries(goods).flatMap(([t, p]) => Object.keys(p.shapes).map(v => `goods:${t}:${v}`)); window.__look = [...Object.keys(papers).map(k => 'paper:' + k), ...Object.keys(floors).map(k => 'floor:' + k)]; window.__gifts = gifts; window.__repair = repair; window.__bank = { LEARNING, checkBank, nextLesson, nextCheck }; window.__picNames = PIC; }
+import * as plan from './plan.js';
+import * as layout from './layout.js';
+function debug(g) { window.game = g; window.__parts = { goods, plan, layout }; window.__pics = [...Object.keys(pics).map(k => 'pic:' + k), ...Object.values(alias)]; window.__goods = Object.entries(goods).flatMap(([t, p]) => Object.keys(p.shapes).map(v => `goods:${t}:${v}`)); window.__look = [...Object.keys(papers).map(k => 'paper:' + k), ...Object.keys(floors).map(k => 'floor:' + k)]; window.__gifts = gifts; window.__repair = repair; window.__bank = { LEARNING, checkBank, nextLesson, nextCheck }; window.__picNames = PIC; }

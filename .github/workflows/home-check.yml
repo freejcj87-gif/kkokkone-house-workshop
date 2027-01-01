@@ -38,6 +38,8 @@ jobs:
       - run: node work/home/build.mjs home.html
       - run: python work/home/qa.py flow home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
       - if: ${{ !cancelled() }}
+        run: python work/home/qa.py large home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
+      - if: ${{ !cancelled() }}
         run: python work/home/qa.py bank home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
       - if: ${{ !cancelled() }}
         run: python work/home/qa.py fuzz home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}

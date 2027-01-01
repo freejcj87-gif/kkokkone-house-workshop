@@ -19,7 +19,7 @@ export class Lens {
     this.ao = pass(`uniform sampler2D z;uniform mat4 ip;uniform vec2 px;uniform float near,far,reach;
       float lin(float d){return near*far/(far-d*(far-near));}
       vec3 at(vec2 q){float d=lin(texture2D(z,q).r);vec4 p=ip*vec4(q*2.-1.,0.,1.);vec3 r=p.xyz/p.w;return r*(d/-r.z);}
-      void main(){vec3 p=at(v);if(-p.z>far*.5){gl_FragColor=vec4(1.);return;}
+      void main(){vec3 p=at(v);if(-p.z>450.){gl_FragColor=vec4(1.);return;}
         vec3 a=at(v+vec2(px.x,0.))-p,b=p-at(v-vec2(px.x,0.)),c=at(v+vec2(0.,px.y))-p,e=p-at(v-vec2(0.,px.y));
         vec3 dx=abs(a.z)<abs(b.z)?a:b,dy=abs(c.z)<abs(e.z)?c:e;vec3 n=normalize(cross(dx,dy));
         float s=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283,o=0.;float R=reach/-p.z;
@@ -30,7 +30,7 @@ export class Lens {
       float lin(float d){return near*far/(far-d*(far-near));}
       vec3 film(vec3 x){x*=.93;const float a=2.35,b=.055,c=2.24,d=.62,e=.145;return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.,1.);}
       void main(){float d=lin(texture2D(z,v).r);vec3 c=texture2D(t,v).rgb;
-        float A=aoOn>.5?mix(1.,texture2D(ao,v).r,smoothstep(150.,60.,d)):1.;c*=mix(vec3(.50,.42,.44),vec3(1.),A);
+        float A=aoOn>.5?mix(1.,texture2D(ao,v).r,smoothstep(max(150.,focus*1.6),max(60.,focus*.7),d)):1.;c*=mix(vec3(.50,.42,.44),vec3(1.),A);
         float k=smoothstep(.0,1.,(abs(d-focus)-range*.38)/range);k=max(k,smoothstep(.20,.52,abs(v.y-.47))*tilt);
         vec3 s=texture2D(soft,v).rgb*mix(1.,.5+.5*A,.5);c=mix(c,s,clamp(k,0.,1.)*fade);
         c+=texture2D(bloom,v).rgb*mix(.26,.62,night);

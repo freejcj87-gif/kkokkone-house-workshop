@@ -62,10 +62,11 @@ const plants = {
 };
 export const catalog = { ...species, ...plants };
 
+export const CAP = 1200; // plants on one map
 export class Flora {
   constructor(scene) { this.scene = scene; this.sets = {}; this.sheets = {}; this.season = [1, 0, 0, 0]; }
   set(kind) {
-    if (this.sets[kind]) return this.sets[kind]; const k = catalog[kind], cap = 220, parts = [];
+    if (this.sets[kind]) return this.sets[kind]; const k = catalog[kind], cap = CAP, parts = [];
     const add = (geo, mat, depth, color) => { const born = new THREE.InstancedBufferAttribute(new Float32Array(cap).fill(-99), 1); geo.setAttribute('born', born); const m = new THREE.InstancedMesh(geo, mat, cap); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true; m.count = 0; m.frustumCulled = false; if (color) m.setColorAt(0, new THREE.Color(1, 1, 1)); this.scene.add(m); parts.push(m); return m; };
     const solid = k.make || k.trunk, w = k.make ? (kind === 'rock' ? '0.' : '.10') : '.0016', spec = { key: 'plant' + w, vertexPars: 'attribute float born;', vertex: grow + sway(w) + '}', snowFrom: .25, snowTo: .7 };
     add(trunk(solid, 5), dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }), spec), shadowOf(spec));
@@ -92,7 +93,7 @@ export class Flora {
     const groups = {}; for (const p of list) (groups[p.t] ||= []).push(p); const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
     for (const kind of new Set([...Object.keys(this.sets), ...Object.keys(groups)])) {
       const set = this.set(kind), items = groups[kind] || []; set.items = items; for (const m of set.parts) {
-        m.count = Math.min(items.length, 220); const born = m.geometry.attributes.born; for (let i = 0; i < m.count; i++) { const p = items[i], r = p.s || 1; e.set((p.id * .37 % 1 - .5) * .09, p.r || 0, (p.id * .71 % 1 - .5) * .09); M.compose(v.set(p.x, lift(p.x, p.z) - .03, p.z), q.setFromEuler(e), s.set(r, r * (.92 + (p.id * .53 % 1) * .18), r)); m.setMatrixAt(i, M); born.array[i] = p.born ?? -99; if (m.instanceColor) { const k = .90 + (p.id * .83 % 1) * .2; m.setColorAt(i, c.setRGB(k * (1 + (p.id * .29 % 1 - .5) * .10), k, k * .98)); } }
+        m.count = Math.min(items.length, CAP); const born = m.geometry.attributes.born; for (let i = 0; i < m.count; i++) { const p = items[i], r = p.s || 1; e.set((p.id * .37 % 1 - .5) * .09, p.r || 0, (p.id * .71 % 1 - .5) * .09); M.compose(v.set(p.x, lift(p.x, p.z) - .03, p.z), q.setFromEuler(e), s.set(r, r * (.92 + (p.id * .53 % 1) * .18), r)); m.setMatrixAt(i, M); born.array[i] = p.born ?? -99; if (m.instanceColor) { const k = .90 + (p.id * .83 % 1) * .2; m.setColorAt(i, c.setRGB(k * (1 + (p.id * .29 % 1 - .5) * .10), k, k * .98)); } }
         m.instanceMatrix.needsUpdate = born.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
     }

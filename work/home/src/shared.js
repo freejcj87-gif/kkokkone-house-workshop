@@ -1,7 +1,8 @@
 // Shared uniforms, tileable noise and the material wrapper used by every island mesh.
 import * as THREE from 'three';
 
-export const WORLD = 96, HALF = 48, GRID = 256, MASK = 512;
+// One world is WORLD units wide. REACH is as far from the middle as a hand may draw or build.
+export const WORLD = 240, HALF = WORLD / 2, GRID = 640, MASK = 1280, GLOW = 512, REACH = HALF - 12;
 
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -90,7 +91,7 @@ export const U = {
   uGrassA: { value: color('#5f8f3a') }, uGrassB: { value: color('#8fb54c') }, uGrassC: { value: color('#3f7434') },
   uSun: { value: new THREE.Vector3(.5, .8, .3) }, uSunColor: { value: color('#fff0d4') },
   uSkyTop: { value: color('#5b9ee0') }, uSkyLow: { value: color('#dcebf0') }, uFogColor: { value: color('#c8dfe8') },
-  uCloud: { value: color('#ffffff') }, uBloomSeason: { value: 1 }
+  uCloud: { value: color('#ffffff') }, uBloomSeason: { value: 1 }, uFog: { value: .0042 }
 };
 export function prepare() {
   if (!U.uNoise.value) { U.uNoise.value = makeNoise(); U.uStones.value = makeStones(); }

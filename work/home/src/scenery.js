@@ -1,12 +1,20 @@
 // Ground, sea, sky, meadow and drifting particles.
 import * as THREE from 'three';
-import { WORLD, GRID, U, dress, shadowOf, glsl, random, mix, clamp } from './shared.js';
+import { WORLD, HALF, GRID, U, dress, shadowOf, glsl, random, mix, clamp } from './shared.js';
 
+// The land is laid in tiles. Each one is drawn finely near the eye and coarsely far away, and a tile of plain sea bed is not drawn at all.
+const TILE = 64, SIDE = WORLD / GRID * TILE, detail = [64, 32, 16];
+// A square sheet with a hem that hangs down, so that two neighbours of different detail never show a gap.
+function sheetOf(n) {
+  const p = [], ix = [], put = (i, j, y) => { p.push((i / n - .5) * SIDE, y, (j / n - .5) * SIDE); return p.length / 3 - 1; }; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) put(i, j, 0);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const drop = -38 / n, hem = f => { let a = -1, b = -1; for (let t = 0; t <= n; t++) { const [i, j] = f(t), c = j * (n + 1) + i, d = put(i, j, drop); if (t) ix.push(a, b, c, b, d, c); a = c; b = d; } }; hem(t => [t, n]); hem(t => [n, n - t]); hem(t => [n - t, 0]); hem(t => [0, t]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix); return g;
+}
 export function ground() {
-  const g = new THREE.PlaneGeometry(WORLD, WORLD, GRID, GRID); g.rotateX(-Math.PI / 2);
-  const lift = 'transformed.y=hAt(position.xz);';
+  const lift = 'transformed.y+=hAt((modelMatrix*vec4(position,1.)).xz);';
   const mat = dress(new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0 }), {
-    key: 'ground', normal: 'objectNormal=hNormal(position.xz);', vertex: lift, snow: 0, glow: 1,
+    key: 'ground', normal: 'objectNormal=hNormal((modelMatrix*vec4(position,1.)).xz);', vertex: lift, snow: 0, glow: 1,
     fragmentPars: 'float groundRough;',
     surface: `
       vec2 p=vWP.xz; float h=vWP.y; vec4 m=texture2D(uMask,p/WORLD+.5);
@@ -39,9 +47,15 @@ export function ground() {
       base*=mix(1.,.66,m.a*.55);
       diffuseColor.rgb=base; roughnessFactor=mix(.97,.42,damp*(1.-grass)); roughnessFactor=mix(roughnessFactor,.78,cob);`
   });
-  const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = true;
-  mesh.customDepthMaterial = shadowOf({ key: 'ground', vertex: lift });
-  return mesh;
+  const group = new THREE.Group(), sheets = detail.map(sheetOf), depth = shadowOf({ key: 'ground', vertex: lift }), tiles = [], n = GRID / TILE;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const m = new THREE.Mesh(sheets[2], mat); m.position.set((i + .5) * SIDE - HALF, 0, (j + .5) * SIDE - HALF); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), SIDE); m.receiveShadow = m.castShadow = true; m.customDepthMaterial = depth; m.visible = false; tiles.push({ m, i: i * TILE, j: j * TILE }); group.add(m); }
+  // The deep sea hides what lies under it, so a plain sheet will do there.
+  const bed = new THREE.PlaneGeometry(3400, 3400); bed.rotateX(-Math.PI / 2); const floor = new THREE.Mesh(bed, new THREE.MeshBasicMaterial({ color: '#05344f', fog: false })); floor.position.y = -6.03; floor.renderOrder = -1; group.add(floor);
+  // The ground changed inside this rectangle of the height grid.
+  group.reshape = (field, r) => { for (const t of tiles) if (t.i <= r[2] && t.j <= r[3] && t.i + TILE >= r[0] && t.j + TILE >= r[1]) { const [lo, hi] = field.range(t.i, t.j, t.i + TILE, t.j + TILE); t.m.visible = hi > -5.99; t.m.boundingSphere.center.y = (lo + hi) / 2; t.m.boundingSphere.radius = Math.hypot(SIDE * .7072, (hi - lo) / 2 + .6); } };
+  // Sharp enough for the eye: near tiles get every point of the grid.
+  group.focus = (cam, k = 1) => { const p = cam.position; for (const { m } of tiles) if (m.visible) { const dx = Math.max(0, Math.abs(p.x - m.position.x) - SIDE / 2), dz = Math.max(0, Math.abs(p.z - m.position.z) - SIDE / 2), d = Math.hypot(dx, dz, p.y) * k, was = m.level ?? 9, far = d > 210 ? 2 : d > 96 ? 1 : 0, near = d > 196 ? 2 : d > 88 ? 1 : 0, l = was > far ? far : was < near ? near : was; if (l !== was) { m.level = l; m.geometry = sheets[l]; } } };
+  return group;
 }
 
 const skyGlsl = `
@@ -75,14 +89,14 @@ export function sky() {
 }
 
 export function sea() {
-  const g = new THREE.PlaneGeometry(1500, 1500, 1, 1); g.rotateX(-Math.PI / 2);
+  const g = new THREE.PlaneGeometry(3400, 3400, 1, 1); g.rotateX(-Math.PI / 2);
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { ...U, uShadeless: { value: 0 }, uTouch: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -99, 0)) } },
     vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: 'varying vec3 vW;uniform vec4 uTouch[6];' + glsl + skyGlsl + `
+    fragmentShader: 'varying vec3 vW;uniform vec4 uTouch[6];uniform float uFog;' + glsl + skyGlsl + `
       void main(){
         vec2 p=vW.xz; float t=uTime; vec2 a=abs(p); float rim=max(a.x,a.y);
-        float h=rim<WORLD*.5?hAt(p):-6.; h=mix(h,-6.,smoothstep(WORLD*.42,WORLD*.5,rim));
+        float h=rim<WORLD*.5?hAt(p):-6.; h=mix(h,-6.,smoothstep(WORLD*.5-8.,WORLD*.5,rim));
         float depth=max(0.,vW.y-h); vec3 V=normalize(cameraPosition-vW); float dist=length(cameraPosition-vW);
         vec4 fl=rim<WORLD*.5?texture2D(uFlow,hUv(p)):vec4(.5,.5,0.,0.); vec2 dir=(fl.rg-.502)*2.; float run=smoothstep(.25,.8,fl.b);
         float calm=1./(1.+dist*.012);
@@ -113,8 +127,8 @@ export function sea() {
         vec3 fc=mix(vec3(.28,.36,.55),vec3(1.0,.985,.95),1.-uNight)*mix(1.,day,.8);
         col=mix(col,fc,foam*.93);
         vec3 warm=rim<WORLD*.5?texture2D(uGlow,p/WORLD+.5).rgb:vec3(0.); col+=warm*warm*uNight*(.30+.9*glint+.35*foam);
-        float alpha=mix(.34,.96,smoothstep(.0,1.15,depth)); alpha=max(alpha,fr); alpha=max(alpha,foam); alpha*=smoothstep(.0,.028,depth);
-        float haze=1.-exp(-pow(dist*.0042,2.)); col=mix(col,uFogColor,haze); alpha=max(alpha,haze*step(WORLD*.4,rim));
+        float alpha=mix(.34,.96,smoothstep(.0,1.15,depth))+.04*smoothstep(3.6,5.6,depth); alpha=max(alpha,fr); alpha=max(alpha,foam); alpha*=smoothstep(.0,.028,depth);
+        float haze=1.-exp(-pow(dist*uFog,2.)); col=mix(col,uFogColor,haze); alpha=max(alpha,haze*step(WORLD*.5-9.6,rim));
         gl_FragColor=vec4(col,alpha);
       }`
   });
@@ -210,7 +224,7 @@ export function flurry(count) {
   const m = new THREE.Points(g, mat); m.frustumCulled = false; m.renderOrder = 9; m.uniforms = u; return m;
 }
 
-// Quiet company on the horizon: hazy hills and two sailing boats.
+// Quiet company on the horizon: hazy hills and a few sailing boats. They stand well beyond the widest island.
 export function horizon() {
   const group = new THREE.Group(), r = random(12);
   const mat = new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: 'varying float vY;varying vec3 vN;void main(){vY=position.y;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -218,15 +232,15 @@ export function horizon() {
   for (const [a, d, s] of [[.3, 330, 1.2], [.62, 390, 1.7], [1.9, 360, 1.3], [2.5, 420, 1.9], [3.6, 340, 1.1], [4.4, 400, 1.6], [5.5, 370, 1.4]]) {
     const g = new THREE.ConeGeometry(46 * s, 27 * s, 26, 7), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) / (27 * s) + .5, k = 1 + (r() - .5) * .34 * (1 - y) + Math.sin(i * 1.7) * .11; p.setX(i, p.getX(i) * k * 1.7); p.setZ(i, p.getZ(i) * k); p.setY(i, p.getY(i) + (r() - .5) * 2.8 * s * y); }
-    g.translate(0, 10 * s, 0); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.y = r() * 6; group.add(m);
+    g.translate(0, 10 * s, 0); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.position.set(Math.cos(a) * d * 2.1, 0, Math.sin(a) * d * 2.1); m.scale.setScalar(2.1); m.rotation.y = r() * 6; group.add(m);
   }
   const boats = [];
-  for (const [d, w, off] of [[92, .010, .5], [128, -.007, 2.9]]) {
+  for (const [d, w, off] of [[148, .0062, .5], [176, -.0050, 2.9], [205, .0044, 4.4]]) {
     const b = new THREE.Group(), m = (g, c) => new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ color: c, roughness: .8, side: THREE.DoubleSide }), { key: 'boat', glow: 0, snow: 0 }));
     const hull = new THREE.CapsuleGeometry(1.15, 4.6, 4, 12); hull.rotateX(Math.PI / 2); hull.scale(1, .78, 1); b.add(m(hull, '#8a4f33'));
     const mast = new THREE.CylinderGeometry(.09, .12, 7.6, 8); mast.translate(0, 4.2, .4); b.add(m(mast, '#6d4a34'));
     for (const [z0, z1, y1, c] of [[.2, -2.9, 7.4, '#fff3df'], [.7, 3.2, 6.2, '#f6b7a0']]) { const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute([0, 1.5, z0, .55, 1.6, z1, .1, y1, z0], 3)); s.setIndex([0, 1, 2]); s.computeVertexNormals(); b.add(m(s, c)); }
-    boats.push({ b, d, w, off }); group.add(b);
+    b.scale.setScalar(1.5); boats.push({ b, d, w, off }); group.add(b);
   }
   group.tick = t => { for (const { b, d, w, off } of boats) { const a = off + t * w; b.position.set(Math.cos(a) * d, Math.sin(t * .8 + off) * .16 + .25, Math.sin(a) * d); b.rotation.set(Math.sin(t * .7 + off) * .05, -a + (w > 0 ? Math.PI : 0), Math.sin(t * .9) * .06); } };
   return group;
@@ -273,7 +287,9 @@ export class Weather {
     const day = h > 5.3 && h < 19, f = day ? (h - 5.3) / 13.7 : ((h + 24 - 19) % 24) / 10.3, el = Math.sin(clamp(f) * Math.PI), az = mix(-1.0, 2.1, clamp(f));
     U.uSun.value.set(Math.cos(az) * mix(1, .52, el), Math.max(.22, el * 1.02), Math.sin(az) * mix(1, .52, el) * .9 + .28).normalize();
     const texel = radius * 2 / (this.sun.shadow.mapSize.x || 2048), x = Math.round(focus.x / texel / 4) * texel * 4, z = Math.round(focus.z / texel / 4) * texel * 4;
-    this.sun.target.position.set(x, 0, z); this.sun.position.copy(U.uSun.value).multiplyScalar(85).add(this.sun.target.position);
-    const cam = this.sun.shadow.camera; if (cam.right !== radius) { cam.left = cam.bottom = -radius; cam.right = cam.top = radius; cam.updateProjectionMatrix(); }
+    this.sun.target.position.set(x, 0, z); const away = Math.max(85, radius * 1.55); this.sun.position.copy(U.uSun.value).multiplyScalar(away).add(this.sun.target.position);
+    const s = this.sun.shadow, cam = s.camera; if (cam.right !== radius) { cam.left = cam.bottom = -radius; cam.right = cam.top = radius; cam.far = away * 2; s.bias = -.102 / cam.far; s.normalBias = Math.max(.045, texel * .8); cam.updateProjectionMatrix(); }
+    // A wide view would drown in the same mist that flatters a near one.
+    this.scene.fog.density = U.uFog.value = .0042 * clamp(66 / (focus.dist || 60), .2, 1);
   }
 }

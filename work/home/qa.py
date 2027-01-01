@@ -1,4 +1,4 @@
-"""Checks for the home game. Usage: python work/home/qa.py [flow|rules|bank|fuzz|all] [game.html] [--webkit] [--soft] [--shots DIR]
+"""Checks for the home game. Usage: python work/home/qa.py [flow|large|rules|bank|fuzz|all] [game.html] [--webkit] [--soft] [--shots DIR]
 
 flow  opens a fresh home and plays it: rooms, walls, paper, furniture, study, gift, levels, the island, saving
 bank  shows every question of the bank at three screen sizes and looks for text that does not fit
@@ -30,9 +30,11 @@ def browser():
 
 
 @contextlib.contextmanager
-def play(page, w=1280, h=800, touch=False, query='?debug'):
+def play(page, w=1280, h=800, touch=False, query='?debug', save=None):
     context = browser().new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
     pg = context.new_page()
+    if save:
+        pg.add_init_script(f"localStorage.getItem('kkokkone-home-v2')||localStorage.setItem('kkokkone-home-v2',{json.dumps(json.dumps(save))})")
     bad = []
     pg.on('console', lambda m: bad.append(m.text[:300]) if m.type in ('error', 'warning') and not any(i in m.text for i in IGNORE) else None)
     pg.on('pageerror', lambda e: bad.append(str(e)[:300]))
@@ -226,17 +228,131 @@ def rules(page):
     return f"rules ok, {r['n']} questions answered, {r['backs']} of them came back after a mistake"
 
 
-FUZZ = """async seed=>{let q=seed*7919;const R=()=>{q=(q*1103515245+12345)&0x7fffffff;return q/0x7fffffff};Element.prototype.setPointerCapture=()=>{};Element.prototype.releasePointerCapture=()=>{};const g=game;g.s.xp=60;g.s.level=99;g.s.study.gifts=15;
-const C=document.querySelector('.isl-view'),ev=(el,t,x,y,b=1)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,pointerType:'mouse',isPrimary:true,clientX:x,clientY:y,button:t==='pointermove'?-1:0,buttons:b}));const bad=[],vis=c=>[...document.querySelectorAll(c)].filter(b=>b.offsetParent),any=a=>a[R()*a.length|0],W=()=>{const p=g.world.screen(-7+R()*14,1.6+(R()<.3?1.4:0),-4+R()*8);return [p.x,p.y]};
+FUZZ = """async ([seed,large])=>{let q=seed*7919;const R=()=>{q=(q*1103515245+12345)&0x7fffffff;return q/0x7fffffff};Element.prototype.setPointerCapture=()=>{};Element.prototype.releasePointerCapture=()=>{};const g=game;g.s.xp=60;g.s.level=99;g.s.study.gifts=15;
+const C=document.querySelector('.isl-view'),ev=(el,t,x,y,b=1)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,pointerType:'mouse',isPrimary:true,clientX:x,clientY:y,button:t==='pointermove'?-1:0,buttons:b}));const bad=[],vis=c=>[...document.querySelectorAll(c)].filter(b=>b.offsetParent),any=a=>a[R()*a.length|0],W=()=>{const v=g.world.want,p=large?g.world.screen(v.x-12+R()*24,1.6+(R()<.3?1.4:0),v.z-8+R()*16):g.world.screen(-7+R()*14,1.6+(R()<.3?1.4:0),-4+R()*8);return [p.x,p.y]};
 const check=()=>{const s=g.s,e=[],f=Number.isFinite;for(const i of s.items){if(![i.x,i.z,i.n].every(f))e.push('nan '+i.t);if(!g.home.has(i.x,i.z))e.push('outside '+i.t)}if(new Set(s.items.map(i=>i.id)).size!==s.items.length)e.push('two pieces share an id');if(!Object.keys(s.cells).length)e.push('no house');const A=JSON.parse(JSON.stringify(s)),B=JSON.parse(JSON.stringify(window.__repair(JSON.parse(JSON.stringify(s)))));for(const k of ['cells','walls','holes','items','family','xp'])if(JSON.stringify(A[k])!==JSON.stringify(B[k]))e.push('reload changes '+k);return e};
-addEventListener('error',e=>bad.push(e.message));let n=0;const t0=performance.now();while(performance.now()-t0<30000&&!bad.length){n++;const k=R();let what='';if(k<.16)any([...document.querySelectorAll('.isl-tool')]).click();else if(k<.30){const b=any(vis('.isl-opt'));b&&(what=b.textContent,b.click())}else if(k<.44){const b=any(vis('.isl-edit button'));b&&(what=b.textContent,b.click())}else if(k<.47)g.undo();else if(k<.48)g.redo();else if(k<.54){const b=any(vis('.isl-pull'));if(b){const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,dx=(R()-.5)*420,dy=(R()-.5)*360;what='pull';ev(b,'pointerdown',x,y);for(let i=1;i<=4;i++)ev(b,'pointermove',x+dx*i/4,y+dy*i/4);ev(b,'pointerup',x+dx,y+dy,0)}}else{const [x,y]=W(),[u,v]=W();what=(k<.7?'tap ':'drag ')+g.tool;ev(C,'pointerdown',x,y);if(k>=.7)for(let i=1,m=R()<.2?1:5;i<=m;i++)ev(C,'pointermove',x+(u-x)*i/m,y+(v-y)*i/m);ev(C,'pointerup',k<.7?x:u,k<.7?y:v,0)}const e=check();if(e.length)bad.push(what,...e.slice(0,3));if(n%25===0)await new Promise(r=>requestAnimationFrame(r))}return {n,bad,items:g.s.items.length,rooms:g.home.info.length}}"""
+addEventListener('error',e=>bad.push(e.message));let n=0;const t0=performance.now();while(performance.now()-t0<30000&&!bad.length){n++;const k=R();let what='';if(k<.16)any([...document.querySelectorAll('.isl-tool')]).click();else if(k<.30){const b=any(vis('.isl-opt'));b&&(what=b.textContent,b.click())}else if(k<.44){const b=any(vis('.isl-edit button'));b&&(what=b.textContent,b.click())}else if(k<.47)g.undo();else if(k<.48)g.redo();else if(large&&k<.5){const b=g.home.box;Object.assign(g.world.want,{x:b.x0+R()*b.w,z:b.z0+R()*b.d,dist:14+R()*60})}else if(k<.54){const b=any(vis('.isl-pull'));if(b){const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,dx=(R()-.5)*420,dy=(R()-.5)*360;what='pull';ev(b,'pointerdown',x,y);for(let i=1;i<=4;i++)ev(b,'pointermove',x+dx*i/4,y+dy*i/4);ev(b,'pointerup',x+dx,y+dy,0)}}else{const [x,y]=W(),[u,v]=W();what=(k<.7?'tap ':'drag ')+g.tool;ev(C,'pointerdown',x,y);if(k>=.7)for(let i=1,m=R()<.2?1:5;i<=m;i++)ev(C,'pointermove',x+(u-x)*i/m,y+(v-y)*i/m);ev(C,'pointerup',k<.7?x:u,k<.7?y:v,0)}const e=check();if(e.length)bad.push(what,...e.slice(0,3));if(n%25===0)await new Promise(r=>requestAnimationFrame(r))}return {n,bad,items:g.s.items.length,rooms:g.home.info.length}}"""
 
 
-def fuzz(page, seed=1):
-    with play(page, query='?debug&tier=0') as pg:
-        r = pg.evaluate(FUZZ, seed)
+def fuzz(page, seed=1, large=False):
+    with play(page, query='?debug&tier=0', save=mansion(44, 32) if large else None) as pg:
+        r = pg.evaluate(FUZZ, [seed, large])
         assert not r['bad'], (seed, r)
-    return f'fuzz {seed} ok, {r}'
+    return f"fuzz {seed}{' in a large house' if large else ''} ok, {r}"
+
+
+def mansion(w=60, d=44, **more):
+    """A saved house of many rooms with a few pieces in each."""
+    x0, z0, cells, walls, items = -(w // 2), -(d // 2), {}, {}, []
+    for x in range(x0, x0 + w):
+        for z in range(z0, z0 + d):
+            r = (x - x0) // 10 + (z - z0) // 9 * 6
+            cells[f'{x},{z}'] = [('oak', 'check', 'pale', 'stone')[r % 4], ('mint', 'butter', 'pink', 'sky')[r % 4]]
+            if x > x0 and (x - x0) % 10 == 0:
+                walls[f'v{x},{z}'] = 1
+            if z > z0 and (z - z0) % 9 == 0:
+                walls[f'h{z},{x}'] = 1
+    for x in range(x0 + 4, x0 + w - 3, 10):
+        for z in range(z0 + 4, z0 + d - 3, 9):
+            items += [dict(id=len(items) + 10, t='bed', v='', n=2, c=0, x=x, z=z, q=0), dict(id=len(items) + 11, t='pot', v='', n=1, c=0, x=x + 3, z=z, q=0)]
+    return dict(dict(v=1, map=2, cells=cells, walls=walls, holes=[dict(id=1, t='door', k='h', l=z0 + d, a=0, n=1)], items=items, xp=9, level=99, seq=900, family=['p0', 'acat'],
+                     seen=dict(hello=1), strokes=[dict(k='land', w=15.5, p=[-7, 0, 7, 0])], study=dict(age=7)), **more)
+
+
+def large(page):
+    """A house far beyond the old 22 by 16, and an island far beyond the old one."""
+    def until(pg, js, why):
+        try:
+            pg.wait_for_function(f'(s=>{js})(game.s)')
+        except Exception as e:
+            raise AssertionError(why) from e
+
+    dry = "(()=>{const b=game.home.box,f=game.world.field;for(let x=b.x0-2;x<=b.x1+2;x++)for(let z=b.z0-2;z<=b.z1+2;z++)if(f.goal(x,z)<.3)return [x,z,f.goal(x,z)];return null})()"
+    with play(page) as pg:
+        settle(pg)
+        pg.click('.isl-tool:nth-child(2)')
+        settle(pg, 300)
+        assert not pg.evaluate("game.chart.c.offsetParent"), 'a small house needs no map'
+        for end, most in ((718, 9), (792, 14)):  # over the tools at the bottom, and at the very edge
+            a = at(pg, 3, 3)
+            pg.mouse.move(*a)
+            pg.mouse.down()
+            pg.mouse.move(a[0] - 80, end, steps=8)
+            pg.wait_for_timeout(700)
+            deep = pg.evaluate('game.home.box.d')
+            pg.mouse.up()
+            settle(pg, 300)
+            assert 7 < deep <= most, (end, deep, 'a wall held near the bottom must not run away')
+            pg.evaluate('game.undo()')
+            until(pg, 'game.home.box.d===6', 'undo')
+            pg.evaluate('game.frameHome(true)')
+            settle(pg, 300)
+        x, y = pg.evaluate("(()=>{const r=game.ui.pulls.filter(b=>!b.hidden).map(b=>b.getBoundingClientRect()).sort((a,b)=>b.x-a.x)[0];return [r.x+r.width/2,r.y+r.height/2]})()")
+        pg.mouse.move(x, y)
+        pg.mouse.down()
+        pg.mouse.move(x + 60, y + 10, steps=4)
+        pg.mouse.move(1264, y + 50, steps=6)
+        until(pg, 'game.home.box.w>24', 'a pull held at the edge of the screen goes on past the old limit')
+        pg.mouse.up()
+        settle(pg, 700)
+        wide = pg.evaluate('game.home.box.w')
+        assert wide > 24 and not pg.evaluate(dry), 'the yard grows with the house'
+        assert pg.evaluate('!!game.chart.c.offsetParent'), 'a large house has a map'
+        shot(pg, '7-pulled')
+        pg.evaluate('game.undo()')
+        until(pg, 'game.home.box.w===11', 'undo takes the whole pull back')
+        pg.evaluate('game.redo()')
+        until(pg, f'game.home.box.w==={wide}', 'redo')
+    with play(page, save=mansion()) as pg:
+        settle(pg)
+        assert pg.evaluate('[game.home.box.w,game.home.box.d,game.s.items.length]') == [60, 44, 60], 'the largest house opens whole'
+        assert not pg.evaluate("(()=>{const b=game.home.box,w=game.world;return [[b.x0,b.z0],[b.x1,b.z0],[b.x0,b.z1],[b.x1,b.z1]].filter(([x,z])=>{const p=w.screen(x,1.6,z);return p.x<0||p.x>w.w||p.y<0||p.y>w.h}).length})()"), 'all of it is on the screen'
+        pg.click('.isl-tool:nth-child(2)')
+        settle(pg, 300)
+        shot(pg, '8-largest')
+        cells = pg.evaluate('Object.keys(game.s.cells).length')
+        drag(pg, at(pg, 29.9, 0), at(pg, 29.9 + 8, 0))
+        assert pg.evaluate('Object.keys(game.s.cells).length') == cells, 'the house stops at the end of its land'
+        box = pg.locator('.isl-map').bounding_box()
+        pg.mouse.click(box['x'] + 20, box['y'] + 30)
+        settle(pg)
+        assert pg.evaluate('game.world.want.x<-8&&game.world.want.z<-4&&game.world.want.dist<40'), 'a press on the map goes there'
+        pg.evaluate('game.choose(null);game.gain(30-game.s.xp,{x:600,y:400})')
+        pg.wait_for_function("game.s.open&&!game.revealing&&game.mode==='isle'", timeout=180000)
+        settle(pg, 700)
+        assert not pg.evaluate(dry), 'the largest house stands on dry land'
+        assert not pg.evaluate('game.s.plants.filter(p=>game.home.over(p.x,p.z,.2)).length'), 'no tree grows in the house'
+        assert pg.evaluate("(()=>{const f=game.world.field;for(let i=-119;i<=119;i+=2)for(const e of [-119,119])if(f.goal(i,e)>-1||f.goal(e,i)>-1)return false;return true})()"), 'the sea goes all the way round'
+        pg.evaluate('Object.assign(game.world.want,{dist:260,x:0,z:0})')
+        settle(pg, 1500)
+        shot(pg, '9-far')
+        pg.wait_for_function("JSON.parse(localStorage.getItem('kkokkone-home-v2')).open")
+        saved = pg.evaluate("localStorage.getItem('kkokkone-home-v2')")
+        assert len(saved) < 1_000_000, 'the save stays small'
+        pg.reload()
+        ready(pg)
+        for k in ('cells', 'walls', 'holes', 'items', 'strokes', 'plants'):
+            was, now = json.loads(saved)[k], json.loads(pg.evaluate(f'JSON.stringify(game.s.{k})'))
+            if k == 'plants':  # the moment a tree pops up is not kept
+                was = [{n: v for n, v in p.items() if n != 'born'} for p in was]
+            assert now == was, (k + ' changed on reload', len(was), len(now), [x for x in zip(was, now) if x[0] != x[1]][:3] if isinstance(was, list) else '')
+    # A record from before the island grew: what the child made stays, and islands appear around it once.
+    made = [dict(k='land', w=17, p=[-8, 0, 8, 0]), dict(k='hill', w=6, h=3, p=[-14, -8]), dict(k='river', w=2.5, p=[12, -12, 14, 10])]
+    old = mansion(22, 16, open=True, xp=60, strokes=made, houses=[dict(id=700, style='hanok', w=5, d=5, f=2, hue=1, r=0, x=-16, z=12)], plants=[dict(id=701, t='oak', x=3, z=14, s=1, r=0)], props=[], animals=[], fences=[], pals=[])
+    del old['map']
+    with play(page, save=old) as pg:
+        now = json.loads(pg.evaluate('JSON.stringify(game.s)'))
+        assert now['strokes'][:3] == made and len(now['strokes']) > 8 and now['cells'] == old['cells'] and now['houses'][0]['x'] == -16 and now['plants'][0]['x'] == 3, 'an older island is kept'
+        pg.evaluate('game.toIsle()')
+        settle(pg, 900)
+        pg.evaluate('Object.assign(game.world.want,{dist:230,x:0,z:0})')
+        settle(pg, 1500)
+        shot(pg, '10-older')
+        pg.evaluate('game.flush()')
+        pg.reload()
+        ready(pg)
+        assert pg.evaluate('game.s.strokes.length') == len(now['strokes']), 'the new islands come once'
+    return f'large ok, one pull made {wide} cells, save {len(saved) // 1024}KB'
 
 
 def main():
@@ -246,11 +362,14 @@ def main():
         given = str(pathlib.Path(tempfile.mkdtemp()) / 'home.html')
         subprocess.run(['node', str(HERE / 'build.mjs'), '--dev', given], check=True)
     page = pathlib.Path(given).resolve().as_uri()
-    what = next((a for a in args if a in ('flow', 'rules', 'bank', 'fuzz', 'all')), 'all')
+    what = next((a for a in args if a in ('flow', 'rules', 'bank', 'fuzz', 'large', 'all')), 'all')
     only = [s for s in SIZES if f'{s[0]}x{s[1]}' in args]
     start = time.time()
     if what in ('flow', 'all'):
         print(flow(page))
+    if what in ('large', 'all'):
+        print(large(page))
+        print(fuzz(page, 1, True))
     if what in ('rules', 'all'):
         print(rules(page))
     if what in ('bank', 'all'):

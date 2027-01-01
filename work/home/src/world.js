@@ -10,7 +10,7 @@ import { Flora, catalog } from './flora.js';
 import { props, buildProp, buildSpin, buildFence, crossings, buildBridge } from './props.js';
 import { Steady, Burst } from './fx.js';
 import { Clouds } from './clouds.js';
-import { blocks as footprint } from './plan.js';
+import { blocks as footprint, yardOf } from './plan.js';
 
 export const TIERS = [
   { grass: 110, flowers: 40, shadow: 1024, ratio: 1, flurry: 260 },
@@ -23,9 +23,9 @@ function plate() {
 const lampOf = id => (id * .618) % 1;
 export class World {
   constructor(renderer, tier = 1) {
-    prepare(); this.renderer = renderer; this.tier = tier; const q = TIERS[tier]; this.scene = new THREE.Scene(); this.field = new Field(); this.camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
+    prepare(); this.renderer = renderer; this.tier = tier; const q = TIERS[tier]; this.scene = new THREE.Scene(); this.field = new Field(); this.camera = new THREE.PerspectiveCamera(30, 1, 1, 1900);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
-    this.sky = sky(); this.ground = ground(); this.sea = sea(); this.grass = grass(q.grass); this.flowers = wildflowers(q.flowers); this.far = horizon(); this.flurry = flurry(q.flurry); this.weather = new Weather(this.scene); this.weather.sun.shadow.mapSize.set(q.shadow, q.shadow);
+    this.sky = sky(); this.ground = ground(); this.shaped = 0; this.field.onShape = r => { this.ground.reshape(this.field, r); this.shaped++; }; this.sea = sea(); this.grass = grass(q.grass); this.flowers = wildflowers(q.flowers); this.far = horizon(); this.flurry = flurry(q.flurry); this.weather = new Weather(this.scene); this.weather.sun.shadow.mapSize.set(q.shadow, q.shadow);
     this.scene.add(this.sky, this.far, this.ground, this.sea, this.grass, this.flowers, this.flurry); this.flora = new Flora(this.scene); this.steady = new Steady(this.scene); this.burst = new Burst(this.scene); this.lens = new Lens(renderer, tier);
     this.houses = new Map(); this.things = new Map(); this.spans = new Map(); this.rails = new Map(); this.time = 0; this.leaving = []; this.busy = 0; this.lift = (x, z) => this.field.goal(x, z);
     this.view = { x: 0, z: 0, y: 0, yaw: .7, pitch: .78, dist: 60 }; this.want = { ...this.view }; this.look = { focus: 60, range: 34, tilt: .9, fade: 1 }; this.dim = 1; this.fov = 30; this.plate = plate(); this.scene.add(this.plate); this.clouds = new Clouds(this.scene, tier); this.home = null; this.none = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.none.needsUpdate = true;
@@ -35,8 +35,11 @@ export class World {
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   }
   // ---- state to scene
+  terrain() { const list = this.state.strokes, strokes = JSON.stringify(list); if (strokes === this.drawn) return; this.drawn = strokes; this.field.rebuild(list); }
+  // A stroke drawn by hand is on the map already, so only the list is taken over.
+  accept(strokes) { this.drawn = JSON.stringify(strokes); this.field.adopt(strokes); this.field.loose = null; }
   sync(state, quiet) {
-    this.state = state; const strokes = JSON.stringify(state.strokes); if (strokes !== this.drawn) { this.drawn = strokes; this.field.rebuild(state.strokes); }
+    this.state = state; this.terrain();
     const keep = new Set(); for (const h of state.houses) { keep.add(h.id); const old = this.houses.get(h.id), key = `${h.style}|${h.w}|${h.d}|${h.f}|${h.hue}`; if (!old || old.key !== key) this.house(h, quiet ? 'still' : old ? 'change' : 'new'); else old.h = h; } for (const id of [...this.houses.keys()]) if (!keep.has(id)) this.drop(this.houses, id, quiet);
     const kept = new Set(); for (const p of state.props) { kept.add(p.id); if (!this.things.has(p.id)) this.thing(p, quiet); else this.things.get(p.id).p = p; } for (const id of [...this.things.keys()]) if (!kept.has(id)) this.drop(this.things, id, quiet);
     this.settle(quiet);
@@ -85,7 +88,7 @@ export class World {
   ray(px, py) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(px / this.w * 2 - 1, 1 - py / this.h * 2), this.camera); return r.ray; }
   // ---- every frame
   tick(dt) {
-    this.time += dt; this.home?.tick(dt); U.uTime.value = this.time; const night = U.uNight.value; this.field.tick(dt); this.far.tick(this.time); const k = 1 - Math.exp(-dt * 6.5);
+    this.time += dt; this.home?.tick(dt); if (this.clouds.on && this.state) this.clouds.fit(yardOf(this.state), dt); U.uTime.value = this.time; const night = U.uNight.value; this.field.tick(dt); this.far.tick(this.time); const k = 1 - Math.exp(-dt * 6.5);
     for (const e of this.houses.values()) {
       this.stand(e, k); const m = e.mesh, u = m.uniforms; if (e.t < 1) { const was = e.t; e.t = Math.min(1, e.t + dt / (e.info.top * .10 + .95)); u.uBuild.value = e.t; if (was < .96 && e.t >= .96) { u.uBurst.value = 0; this.burst.ring(e.h.x, e.y + .2, e.h.z, Math.max(e.info.w, e.info.d) * .5, ['#fff2da', '#e8d6b4']); this.onBuilt?.(e); } }
       m.position.set(e.h.x, e.y, e.h.z); m.rotation.y = e.h.r; const at = .22 + lampOf(e.h.id) * .5, lamp = clamp((night - at) / .10) ; u.uLamp.value = lamp > 0 && lamp < 1 ? lamp * (.75 + .25 * Math.sin(this.time * 40)) : lamp; u.uChosen.value += ((e.chosen ? 1 : 0) - u.uChosen.value) * k;
@@ -101,9 +104,11 @@ export class World {
     const v = this.view, c = this.camera, h = Math.cos(v.pitch) * v.dist; c.position.set(v.x + Math.sin(v.yaw) * h, v.y + Math.sin(v.pitch) * v.dist, v.z + Math.cos(v.yaw) * h); c.position.y = Math.max(c.position.y, this.field.height(c.position.x, c.position.z) + 1.2); c.lookAt(v.x, v.y + .6, v.z); c.updateMatrixWorld(); this.look.focus = v.dist; this.look.range = 7 + v.dist * .42; this.look.tilt = .9;
   }
   draw(dt, radius) {
-    const f = this.view, r = this.renderer, cam = this.camera; r.info.reset(); this.weather.tick(dt, f, radius ?? clamp(f.dist * .62, 16, 58)); this.flora.tick(this.weather.blend); cam.updateMatrixWorld();
-    for (const g of [this.grass, this.flowers]) { const u = g.uniforms, n = Math.sqrt(g.geometry.instanceCount), step = g === this.grass ? clamp(f.dist * 1.35 / n, .16, .40) : clamp(f.dist * 1.35 / n, .42, .95), s = Math.pow(2, Math.round(Math.log2(step) * 2) / 2); u.uStep.value = s; u.uTall.value = g === this.grass ? (radius ? .60 : 1) * mix(.75, 1.25, clamp((s - .16) / .24)) : mix(.9, 1.35, clamp((s - .42) / .5)); const reach = (radius ? 6 : 0); u.uFocus.value.set(f.x - Math.sin(f.yaw) * reach, f.z - Math.cos(f.yaw) * reach); }
-    { const b = this.home?.box, f = this.flurry.uniforms.uHome.value; if (b) f.set(b.x, b.z, b.w / 2 + .5, b.d / 2 + .5); } const F = this.flurry.uniforms, b = this.weather.blend, night = U.uNight.value; F.uCenter.value.set(f.x, Math.max(0, f.y) - 1, f.z); const kinds = [[b[0], 0, .16 * (1 - night * .5)], [b[1] * night, 1, .30], [b[2], 2, .34], [b[3], 3, 1]].sort((a, c) => c[0] - a[0])[0]; F.uKind.value = kinds[1]; F.uAmount.value = kinds[0] > .5 ? kinds[2] * (kinds[0] - .5) * 2 : 0; const box = clamp(f.dist * .9, 26, 60); F.uBox.value.set(box, 18, box);
+    const f = this.view, r = this.renderer, cam = this.camera; r.info.reset(); this.weather.tick(dt, f, radius ?? clamp(f.dist * .62, 16, 150)); this.flora.tick(this.weather.blend); cam.updateMatrixWorld(); this.ground.focus(cam);
+    // From high above, blades of grass are finer than a dot of the screen, so they sink into the ground and are left out.
+    const thin = radius ? 1 : 1 - smooth(125, 180, f.dist);
+    for (const g of [this.grass, this.flowers]) { const u = g.uniforms, n = Math.sqrt(g.geometry.instanceCount), step = g === this.grass ? clamp(f.dist * 1.35 / n, .16, .57) : clamp(f.dist * 1.35 / n, .42, 1.35), s = Math.pow(2, Math.round(Math.log2(step) * 2) / 2); g.visible = thin > .03; u.uStep.value = s; u.uTall.value = thin * (g === this.grass ? (radius ? .60 : 1) * mix(.75, 1.25, clamp((s - .16) / .24)) : mix(.9, 1.35, clamp((s - .42) / .5))); const reach = (radius ? 6 : 0); u.uFocus.value.set(f.x - Math.sin(f.yaw) * reach, f.z - Math.cos(f.yaw) * reach); }
+    { const b = this.home?.box, f = this.flurry.uniforms.uHome.value; if (b) f.set(b.x, b.z, b.w / 2 + .5, b.d / 2 + .5); } const F = this.flurry.uniforms, b = this.weather.blend, night = U.uNight.value; F.uCenter.value.set(f.x, Math.max(0, f.y) - 1, f.z); const kinds = [[b[0], 0, .16 * (1 - night * .5)], [b[1] * night, 1, .30], [b[2], 2, .34], [b[3], 3, 1]].sort((a, c) => c[0] - a[0])[0]; F.uKind.value = kinds[1]; F.uAmount.value = kinds[0] > .5 ? kinds[2] * (kinds[0] - .5) * 2 : 0; const box = clamp(f.dist * .9, 26, 84); F.uBox.value.set(box, 18, box);
     const scale = this.ph / (2 * Math.tan(cam.fov * Math.PI / 360)); F.uScale.value = this.steady.u.uScale.value = this.burst.u.uScale.value = scale;
     // A calm world redraws its shadows every fourth frame. They cost a slow device as much as the picture itself.
     r.shadowMap.autoUpdate = !this.calm; if (this.calm) r.shadowMap.needsUpdate = (this.beat = (this.beat || 0) + 1) % 4 === 1;
