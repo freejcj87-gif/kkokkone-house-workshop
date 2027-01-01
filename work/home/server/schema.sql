@@ -8,6 +8,8 @@ create table if not exists public.homes (
   device text not null default '' check (length(device) <= 40),
   updated_at timestamptz not null default now()
 );
+-- Which page saved the house. An older page does not know newer furniture and would throw it away.
+alter table public.homes add column if not exists edition integer not null default 0;
 create table if not exists public.journal (
   user_id uuid not null references auth.users (id) on delete cascade,
   k text not null check (length(k) between 3 and 120),
@@ -29,24 +31,27 @@ grant select, insert, update on public.homes, public.journal to authenticated;
 -- The house as it is now. Without p_full only the number of the last save comes back.
 create or replace function public.open_home(p_full boolean default true) returns json
 language sql stable security invoker set search_path = '' as $$
-  select json_build_object('rev', rev, 'device', device, 'at', updated_at, 'data', case when p_full then data end)
+  select json_build_object('rev', rev, 'device', device, 'at', updated_at, 'edition', edition, 'data', case when p_full then data end)
   from public.homes where user_id = (select auth.uid())
 $$;
 
--- Saves only when the device had seen the latest house (p_rev). Otherwise nothing changes and the newer save is named.
-create or replace function public.save_home(p_data json, p_rev bigint, p_device text default '') returns json
+-- Saves only when the device had seen the latest house (p_rev) and its page is not older than the one that saved it (p_edition). Otherwise nothing changes and the newer save is named.
+-- Pages from before editions send no p_edition and count as 0. A house without one star gives way to any page.
+drop function if exists public.save_home(json, bigint, text);
+create or replace function public.save_home(p_data json, p_rev bigint, p_device text default '', p_edition integer default 0) returns json
 language plpgsql security invoker set search_path = '' as $$
 declare me uuid := auth.uid(); n bigint; h public.homes;
 begin
   if me is null then raise exception 'sign in first' using errcode = '42501'; end if;
   if p_rev = 0 then
-    insert into public.homes (user_id, data, device) values (me, p_data, left(p_device, 40)) on conflict (user_id) do nothing returning rev into n;
+    insert into public.homes (user_id, data, device, edition) values (me, p_data, left(p_device, 40), p_edition) on conflict (user_id) do nothing returning rev into n;
   else
-    update public.homes set data = p_data, rev = rev + 1, device = left(p_device, 40), updated_at = now() where user_id = me and rev = p_rev returning rev into n;
+    update public.homes set data = p_data, rev = rev + 1, device = left(p_device, 40), updated_at = now(), edition = p_edition
+    where user_id = me and rev = p_rev and (edition <= p_edition or coalesce(data ->> 'xp', '0') = '0') returning rev into n;
   end if;
   if n is not null then return json_build_object('ok', true, 'rev', n); end if;
   select * into h from public.homes where user_id = me;
-  return json_build_object('ok', false, 'rev', coalesce(h.rev, 0), 'device', h.device, 'at', h.updated_at);
+  return json_build_object('ok', false, 'rev', coalesce(h.rev, 0), 'device', h.device, 'at', h.updated_at, 'edition', coalesce(h.edition, 0));
 end $$;
 
 -- Answers a child gave, one row each: [["a:…", {…}], …]. A finished answer is never replaced by an unfinished one.
@@ -77,5 +82,5 @@ begin
   delete from auth.users where id = auth.uid();
 end $$;
 
-revoke execute on function public.open_home(boolean), public.save_home(json, bigint, text), public.save_journal(jsonb), public.open_journal(timestamptz, text), public.delete_account() from public, anon;
-grant execute on function public.open_home(boolean), public.save_home(json, bigint, text), public.save_journal(jsonb), public.open_journal(timestamptz, text), public.delete_account() to authenticated;
+revoke execute on function public.open_home(boolean), public.save_home(json, bigint, text, integer), public.save_journal(jsonb), public.open_journal(timestamptz, text), public.delete_account() from public, anon;
+grant execute on function public.open_home(boolean), public.save_home(json, bigint, text, integer), public.save_journal(jsonb), public.open_journal(timestamptz, text), public.delete_account() to authenticated;

@@ -1,8 +1,10 @@
-"""Checks for the home game. Usage: python work/home/qa.py [flow|ending|large|rules|bank|fuzz|account|all] [game.html] [--webkit] [--soft] [--shots DIR]
+"""Checks for the home game. Usage: python work/home/qa.py [flow|ending|wishes|books|large|rules|bank|fuzz|account|all] [game.html] [--webkit] [--soft] [--shots DIR]
 
 flow  opens a fresh home and plays it: rooms, walls, paper, furniture, study, gift, levels, the island, saving
 ending goes from the study to the island, collects the last gift and the last neighbour, and holds the party
 account signs two devices in to one account on a test server (npm ci in work/home/server first) and passes one house between them
+wishes grants every wish of every neighbour, looks at each photograph, and sends an older page away from a newer house
+books fills the shelves, answers a mistake again inside its book, and checks that no question is left out
 bank  shows every question of the bank at three screen sizes and looks for text that does not fit
 rules answers hundreds of questions of every age and subject and checks which question comes next
 fuzz  presses and drags at random for 30 seconds and checks that nothing overlaps, leaves the house or is lost on reload
@@ -194,7 +196,7 @@ def flow(page):
     return f'flow ok, picture scale {light[0]}, calm {light[1]}, {light[2]}ms a frame'
 
 
-BANK = """async ages=>{const S=game.study,s=S.s,out=[],B=window.__bank;let n=0;const look=tag=>{n++;const c=S.hold.querySelector('.isl-q'),q=S.now.q,R=c.getBoundingClientRect(),e=[];if(c.scrollHeight>c.clientHeight+2)e.push('scroll '+(c.scrollHeight-c.clientHeight));if(R.bottom>innerHeight+1||R.top<0)e.push('outside');const ps=[...c.querySelectorAll('.isl-pick')];if(!ps.some(p=>p.dataset.k===q.answer))e.push('answer missing');if(new Set(ps.map(p=>p.dataset.k)).size!==ps.length)e.push('same choice twice');for(const p of ps)if(p.clientWidth&&p.scrollWidth>p.clientWidth+1)e.push('wide '+p.dataset.k);if(e.length)out.push(tag+' '+e.join(', '))};
+BANK = """async ages=>{const S=game.study,s=S.s,out=[],B=window.__bank;let n=0;const look=tag=>{n++;const c=S.hold.querySelector('.isl-q'),q=S.now.q,R=c.getBoundingClientRect(),e=[];if(c.scrollHeight>c.clientHeight+2)e.push('scroll '+(c.scrollHeight-c.clientHeight));if(R.bottom>innerHeight+1||R.top<0)e.push('outside');if(c.scrollWidth>c.clientWidth+1)e.push('sideways '+(c.scrollWidth-c.clientWidth));const ps=[...c.querySelectorAll('.isl-pick')];if(!ps.some(p=>p.dataset.k===q.answer))e.push('answer missing');if(new Set(ps.map(p=>p.dataset.k)).size!==ps.length)e.push('same choice twice');for(const p of ps)if(p.clientWidth&&p.scrollWidth>p.clientWidth+1)e.push('wide '+p.dataset.k);if(e.length)out.push(tag+' '+e.join(', '))};
 for(const age of ages){s.age=age;const b=S.band;for(let j=0;j<3;j++){s.sub=j;const id=b+'-'+j;for(let i=0;i<B.LEARNING[b][j].length;i++){delete s.practice[id];s.at[id]=i;S.ask();look(id+'-'+i);s.practice[id]={base:i,check:null,seen:[],misses:['x']};S.ask();look(id+'-'+i+' solved')}for(let i=0;i<B.checkBank[b][j].length;i++){s.practice[id]={base:0,check:i,seen:[i],misses:[],choices:null};S.ask();look(id+'-again-'+i)}delete s.practice[id]}await new Promise(r=>setTimeout(r,10))}return {n,out}}"""
 
 
@@ -413,6 +415,155 @@ def ending(page):
     return 'ending ok'
 
 
+# What really stands between the camera and a friend: walls, furniture and houses as they are drawn.
+SIGHT = """c=>{const g=window.game,T=window.__parts,w=g.world,at=new T.Vector3(c.x,c.y+(c.lie>.5?.35:c.type==='pal'?1.1:.6*c.scale),c.z),from=w.camera.position.clone(),far=at.distanceTo(from),r=new T.Raycaster(from,at.sub(from).normalize(),.1,far-.45),seen=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};w.scene.updateMatrixWorld();return r.intersectObjects([g.home.root,...[...w.houses.values(),...w.things.values()].map(e=>e.mesh)],true).filter(h=>seen(h.object)&&!h.object.material?.transparent).length}"""
+
+WISH = """async()=>{const sight=__SIGHT__;const g=game,s=g.s,{goods,plan,layout,wish,options}=window.__parts,A=g.asks,out=[],shots=[],hid=[],F=()=>g.world.field,step=n=>{for(let i=0;i<n;i++)g.update(.05)};
+const walls=()=>plan.runs(s).filter(r=>r.side!==2).map(r=>{const u=(r.a+r.b)/2;return r.k==='h'?plan.grab(s,u,r.l,.5):plan.grab(s,r.l,u,.5)}).filter(Boolean);
+const room=kind=>{const G=walls().filter(G=>G.b-G.a>=4&&G.b-G.a<=8&&g.spare(s,G)>=6).sort((a,b)=>Math.abs(a.b-a.a-5)-Math.abs(b.b-b.a-5))[0]||walls().filter(G=>G.b-G.a>=3&&g.spare(s,G)>=6)[0];if(!G)throw Error('no wall to pull');g.pick.room=kind;g.homeUp({home:1,k:'pull',g:G,base:g.snap(),n:0},{x:600,y:400},true)};
+const grow=n=>{const G=walls().filter(G=>G.b-G.a<=8&&g.spare(s,G)>=n).sort((a,b)=>(a.b-a.a)-(b.b-b.a))[0],base=g.snap();plan.extend(s,G,n,null);g.seal(base)};
+const stand=(N,t=N.t)=>{const p=goods[t],mine=t===N.t,sizes=mine&&N.size?[N.size]:[p.n[2]],v=mine&&N.v||Object.keys(p.shapes)[0];g.tool=p.shelf;g.pick[p.shelf]=t;const ok=r=>(!N.room||r.kind===N.room)&&(!mine||!N.with||s.items.some(o=>o.t===N.with&&plan.rooms(s).at(o.x,o.z)===r.i))&&(!N.paper||r.cells.every(([x,z])=>s.cells[x+','+z][1]===N.paper));
+for(const r of g.home.info.filter(ok).sort((a,b)=>b.cells.length-a.cells.length))for(const [x,z] of N.on&&mine?s.items.filter(i=>i.t===N.on).flatMap(i=>[[i.x-.5,i.z-.5],[i.x,i.z-.5],[i.x-1,i.z-.5]]):r.cells)for(const q of [0,1,2,3]){const a={base:g.snap()},it=g.newItem(a,[x+.5,z+.5],sizes[0]);if(!it)throw Error('the house is full');it.v=v;it.q=q;if(mine&&N.c!=null)it.c=wish.colorAt(t,v,N.c);const at=layout.place(s,it,{fresh:true});if(at&&plan.rooms(s).at(at.x,at.z)===r.i&&(!N.on||!mine||layout.baseOf(s,{...it,...at})?.o.t===N.on)){Object.assign(it,at);g.settled(a);g.choose(null,true);return true}s.items.splice(s.items.indexOf(it),1)}return false};
+const hole=N=>{for(const r of plan.runs(s).filter(r=>r.side!==2))for(let i=r.a;i<r.b;i++){const base=g.snap(),h=plan.openHole(s,N.hole,r.k,r.l,i,N.size||1);if(h&&h.n>=(N.size||1)){g.seal(base);return true}Object.assign(s,JSON.parse(base))}return false};
+const paint=(k,v)=>{const r=g.home.info.filter(r=>r.cells.length>=20&&!r.cells.every(([x,z])=>s.cells[x+','+z][k]===v)).sort((a,b)=>a.cells.length-b.cells.length)[0],base=g.snap();for(const [x,z] of r.cells)s.cells[x+','+z][k]=v;g.seal(base)};
+let seed=7;const R=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff,dry=(x,z,e=1.4)=>F().inside(x,z)&&F().goal(x,z)>.45&&F().paved(x,z)<.05&&!g.world.houseAt(x,z,e)&&!s.props.some(p=>Math.hypot(p.x-x,p.z-z)<2.4)&&!s.plants.some(p=>Math.hypot(p.x-x,p.z-z)<1.6),b0=g.home.box,spot=(e,near)=>{for(let i=0;i<9000;i++){const a=R()*6.283,d=near?2.6+R()*2.5:9+R()*(8+i/90),x=(near?near.x:b0.x)+Math.cos(a)*d,z=(near?near.z:b0.z)+Math.sin(a)*d;if(dry(x,z,e))return {x,z}}throw Error('no dry place')};
+const line=L=>{for(let i=0;i<9000;i++){const c=spot(2),a=R()*3.14,p=[];for(let d=0;d<=L;d+=1)p.push(+(c.x+Math.cos(a)*d).toFixed(2),+(c.z+Math.sin(a)*d).toFixed(2));let ok=true;for(let j=0;j<p.length;j+=2)ok&&=dry(p[j],p[j+1],1.5);if(ok)return p}throw Error('no dry line')};
+const isle=N=>{const base=g.snap();if(N.plant){const c=spot(1.6);s.plants.push({id:g.id(),t:N.plant,x:c.x,z:c.z,s:1,r:0,born:0});g.commit(base)}else if(N.prop){const fire=N.near&&s.props.find(p=>p.t===N.near);g.pick.prop=N.near&&!fire?N.near:N.prop;const c=spot(1.2,fire);g.commit(g.put(base,c).base)}else if(N.animal){g.pick.animal=N.animal;const a=g.release(base,spot(1.6));a.beast.held=false;g.commit(a.base)}else if(N.house!=null){g.pick.house=N.house||'timber';const c=spot(5);g.build({base},{x:c.x,z:c.z,w:5,d:4.5,r:0});if(N.floors)g.change(h=>{h.f=N.floors});g.select(null,true)}else if(N.river||N.path)g.finish({base,s:{k:N.river?'river':'path',w:N.river?2.5:1.9,...(N.path?{t:N.path}:{}),p:line((N.river||N.long)+1)}});else{s.fences.push({id:g.id(),p:line(N.fence+1)});g.commit(base)}};
+const solve=N=>{if(N.isle)return isle(N);if(N.t){if(N.room&&!g.home.info.some(r=>r.kind===N.room))return room(N.room);if(N.on&&!s.items.some(i=>i.t===N.on))return stand({},N.on)||grow(4);if(N.with&&!s.items.some(i=>i.t===N.with))return stand({},N.with)||grow(4);if(N.paper&&!g.home.info.some(r=>r.cells.every(([x,z])=>s.cells[x+','+z][1]===N.paper)))return paint(1,N.paper);return stand(N)||(N.with||N.paper||N.room?grow(4):room('live'))}if(N.room)return room(N.room);if(N.rooms)return room('live');if(N.wide)return grow(3);if(N.hole)return hole(N)||room('live');return paint(N.floor?0:1,N.floor||N.paper)};
+for(let k=0;k<60&&A.count<51;k++){await new Promise(r=>requestAnimationFrame(r));step(4);A.close();const w=wish.wishOf[s.wish.now]||A.next(true);if(!w){out.push('no wish after '+A.count);break}const say=e=>out.push(w.id+' '+w.name+': '+e);try{const f=wish.firstStep(s,w.need,g.home.info);if(f[1]&&!options[f[0]].some(o=>o[0]===f[1]))say('the button opens '+f);
+let n=0;const was=wish.measure(s,w.need,s.wish.from,g.home.info);if(w.need.more&&was.have)say('counts what was there before');for(;n<30;n++){const m=A.state();if(m.have>=m.want)break;solve(w.need)}const m=A.state();if(m.have<m.want){say('not fulfilled '+JSON.stringify([m.have,m.want]));break}step(2);A.wait=0;A.look();if(!A.ready)say('not noticed');g.ui.last?.remove();A.show();const V=g.revealing;if(!V?.wish){say('the friend does not come');break}let i=0,far=9,used=false;for(;i<400&&g.revealing;i++){if(V.on&&V.past<1.7){far=Math.hypot(V.c.x-(V.at.use?V.at.use[1].x??V.c.x:V.at.x),V.c.z-(V.at.use?V.at.use[1].z??V.c.z:V.at.z));used||=!!V.c.act?.on;const p=g.world.screen(V.c.x,V.c.y+.9,V.c.z),W=g.world.w,H=g.world.h,c=Math.min(W,H*4/3);if(V.past>1.55)V.behind=sight(V.c);V.seen=p.x>(W-c)/2&&p.x<(W+c)/2&&p.y>0&&p.y<H}g.update(.05)}if(g.revealing){say('never ends');break}if(!V.seen)say('the friend is outside the picture');if(V.behind)hid.push(w.id);if(V.at.use&&!used)say('the friend does not use it '+V.t.toFixed(1));if(!(w.id in s.wish.done))say('not marked as done');const pic=g.host.photo(w.id);if(!pic?.img?.startsWith('data:image/jpeg'))say('no photograph');shots.push([w.id,w.name,pic?.img,V.t>5.5?'slow':'',{at:{...V.at,use:!!V.at.use},c:[V.c.x,V.c.z],view:{...g.world.view},want:{...g.world.want},mode:g.mode}]);const real=g.gain;let got=0;g.gain=n=>{got+=n};document.querySelector('.isl-wish.done .go').click();delete g.gain;if(g.gain!==real)g.gain=real;if(got!==1)say('stars: '+got);else g.gain(1)}catch(e){say(e.stack.slice(0,300));break}}
+step(10);A.close();return {done:A.count,out,hid,shots,left:A.next(true)?.id||null,bytes:Object.keys(localStorage).filter(k=>k.includes('photo')).reduce((n,k)=>n+localStorage.getItem(k).length,0),house:localStorage.getItem('kkokkone-home-v2').length}}""".replace('__SIGHT__', SIGHT)
+
+
+def wish_by_hand(page):
+    """One wish with real clicks, from hearing it to the photograph in the album."""
+    with play(page) as pg:
+        pg.evaluate('()=>{game.s.seen.hello=1;game.s.study.age=8;game.s.xp=3}')
+        pg.wait_for_function("game.s.wish.now==='p0-1'", timeout=30000)
+        pg.click('.isl-toast button:has-text("들어 보기")')
+        pg.wait_for_selector('.isl-wish .words')
+        settle(pg)
+        shot(pg, '11-wish')
+        pg.click('.isl-wish .go')
+        settle(pg, 300)
+        assert pg.evaluate('game.pick[game.tool]') == 'frame', 'the button picks the frame'
+        for n, x in enumerate((-5.2, -2.6, .1), 1):
+            pg.mouse.click(*at(pg, x, -3, 2.9))
+            pg.wait_for_function(f"game.s.items.filter(i=>i.t==='frame').length==={n}")
+            settle(pg, 300)
+            if pg.evaluate('!!game.chosen'):
+                pg.click('.isl-edit button:has-text("다 됐어")')
+                settle(pg, 200)
+        pg.wait_for_function('game.asks.ready')
+        pg.click('.isl-ask')
+        pg.click('.isl-wish .go:has-text("보여 주기")')
+        pg.wait_for_function('game.revealing?.past>1')
+        assert pg.evaluate(f'({SIGHT})(game.revealing.c)') == 0, 'nothing stands in front of the friend'
+        pg.wait_for_selector('.isl-wish.done', timeout=40000)
+        settle(pg)
+        shot(pg, '12-wish-done')
+        pg.click('.isl-wish .go')
+        pg.wait_for_function("JSON.parse(localStorage.getItem('kkokkone-home-v2')).wish.done['p0-1']")
+        pg.reload()
+        ready(pg)
+        settle(pg)
+        pg.evaluate('game.asks.album()')
+        assert pg.locator('.isl-album .snap img').count() == 1, 'the photograph is in the album'
+        shot(pg, '13-album')
+    return 'a wish by hand ok'
+
+
+def wish_all(page):
+    """All fifty-one, built by the same rules the game reads, in the order the game asks."""
+    save = mansion(11, 8, open=True, xp=300, level=99, family=['p0', 'p1', 'acat', 'p2', 'adog', 'p3', 'arabbit', 'p4', 'achick', 'p5', 'aduck', 'p6', 'asheep', 'p7', 'ahen', 'p8', 'p9'],
+                   seen=dict(hello=1, feast=1), study=dict(age=8, solved=900, gifts=15))
+    with play(page, query='?debug&tier=0', save=save) as pg:
+        settle(pg)
+        r = pg.evaluate(WISH)
+        if SHOTS:
+            SHOTS.mkdir(parents=True, exist_ok=True)
+            (SHOTS / 'wishes.json').write_text(json.dumps(r['shots'], ensure_ascii=False), encoding='utf-8')
+        assert r['done'] == 51 and not r['out'] and r['left'] is None, (r['done'], r['out'], r['left'])
+        slow = [s[0] for s in r['shots'] if s[3]]
+        pg.wait_for_function("Object.keys(JSON.parse(localStorage.getItem('kkokkone-home-v2')).wish?.done||{}).length===51")
+        pg.reload()
+        ready(pg)
+        assert pg.evaluate('game.asks.count') == 51, 'all wishes stay fulfilled'
+    assert len(r['hid']) <= 3, ('something stands in front of the friend', r['hid'])
+    return f"all 51 wishes ok, {r['hid']} behind something, photographs {r['bytes'] // 1024}KB, {len(slow)} walked slowly {slow}"
+
+
+def old_page(page):
+    """A page older than the house on this device must not write over it."""
+    with play(page) as pg:
+        pg.evaluate("()=>{game.gain(2,{x:600,y:400});game.flush()}")
+        kept = pg.evaluate("localStorage.getItem('kkokkone-home-v2')")
+        # Another tab has run a newer page: this one may not save any more.
+        pg.evaluate("()=>{localStorage.setItem('kkokkone-home-edition-v1','99');game.s.xp+=5;game.save();game.flush()}")
+        pg.wait_for_selector('.isl-renew')
+        shot(pg, '14-renew')
+        assert pg.evaluate("localStorage.getItem('kkokkone-home-v2')") == kept, 'a page that is out of date saves nothing'
+        pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('kkokkone-home-v2'));s.edition=99;s.items[0].t='rocket';localStorage.removeItem('kkokkone-home-edition-v1');localStorage.setItem('kkokkone-home-v2',JSON.stringify(s))}")
+        kept = pg.evaluate("localStorage.getItem('kkokkone-home-v2')")
+        pg.reload()
+        pg.wait_for_selector('.isl-renew')
+        assert not pg.evaluate('!!window.game') and pg.evaluate("localStorage.getItem('kkokkone-home-v2')") == kept, 'a newer house is left alone'
+    return 'an old page leaves the house alone'
+
+
+def wishes(page):
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        return '\n'.join(pool.map(lambda part: part(page), (wish_all, wish_by_hand, old_page)))
+
+
+SHELVES = """()=>{const B=window.__parts.books,N=window.__bank.nextLesson,out=[],sum={};for(const b of [6,7,8,9,10]){let all=0;for(const j of [0,1,2]){const W=B.way(b,j),s={at:{},read:{},miss:{}},id=b+'-'+j,done=[];let q=W[0],page=0;if(new Set(W).size!==W.length)out.push(id+' a question is in two books');for(let n=0;n<W.length*1.3;n++){const k=B.turnPage(s,b,j,q);if(k>=0)done.push(k);q=N(b,j,q);s.at[id]=q;const old=B.pagesRead({at:s.at},b,j);if(n<W.length-1&&old!==B.pagesRead(s,b,j))out.push(id+' a child from before starts at '+old);page=B.pagesRead(s,b,j)}
+if(done.join()!==[...Array(B.count(b,j)).keys()].join())out.push(id+' books '+done);if(page!==W.length)out.push(id+' pages '+page);for(const o of [0,1,2])if(o!==j&&B.pagesRead(s,b,o))out.push(id+' fills another shelf');let held=0;for(let k=0;k<B.count(b,j);k++){const [a,e]=B.range(b,j,k);if(e-a<12)out.push(id+' a thin book');s.miss[id]=W.slice();held+=B.missedIn(s,b,j,k).length}if(held!==W.length)out.push(id+' mistakes lost '+held);all+=B.count(b,j)}sum[b]=all}return {out,sum}}"""
+
+
+def books(page):
+    """Twelve questions make a book, mistakes wait in it, and every question of every age has its place on one shelf."""
+    with play(page, 390, 844, True) as pg:
+        r = pg.evaluate(SHELVES)
+        assert not r['out'] and r['sum']['8'] == 39, r
+        # A child who had answered ten questions before there were shelves, with one mistake waiting in English.
+        pg.evaluate("()=>{const s=game.s,B=__parts.books;s.seen.hello=1;s.study.age=8;s.study.gifts=15;s.study.at={'8-0':B.way(8,0)[10]};s.study.back={'8-1':{n:3,last:-9,q:[[B.way(8,1)[0],9,1]]}};delete s.study.read;game.flush()}")
+        pg.reload()
+        ready(pg)
+        pg.locator('.isl-study').tap()
+        pg.wait_for_function('game.study&&!game.busy')
+        assert '1권' in pg.locator('.isl-books').get_attribute('aria-label') and '10쪽' in pg.locator('.isl-books').get_attribute('aria-label')
+        answer(pg, False)
+        pg.click('.isl-foot .go:has-text("비슷한 문제")', force=True)
+        answer(pg)
+        pg.wait_for_selector('.isl-foot .go')
+        settle(pg)
+        pg.click('.isl-foot .go', force=True)
+        answer(pg)
+        pg.click('.isl-foot .go:has-text("책장에 꽂기")', force=True)
+        pg.wait_for_selector('.isl-book.fresh')
+        settle(pg, 900)
+        shot(pg, '15-shelf')
+        assert pg.evaluate("[...document.querySelectorAll('.isl-row')].map(r=>r.querySelectorAll('.full').length)") == [1, 0, 0], 'one book, on its own shelf'
+        assert pg.evaluate("[...document.querySelectorAll('.isl-row')].map(r=>r.querySelectorAll('.isl-book u').length)") == [1, 1, 0], 'mistakes are shown on the books that hold them'
+        box = pg.evaluate("[...document.querySelectorAll('.isl-book')].map(b=>b.getBoundingClientRect()).every(r=>r.left>=0&&r.right<=innerWidth&&r.width>=36)")
+        assert box, 'the books are on the screen and large enough'
+        pg.click('.isl-book.fresh')
+        assert pg.locator('.isl-pages .miss').count() == 1 and pg.locator('.isl-pages .on').count() == 11
+        pg.click('.isl-pages .miss')
+        solved, xp = pg.evaluate('[game.s.study.read["8-0"],game.s.xp]')
+        answer(pg)
+        pg.click('.isl-foot .go:has-text("책 보기")', force=True)
+        pg.wait_for_selector('.isl-pages')
+        assert pg.locator('.isl-pages .on').count() == 12 and pg.evaluate('[game.s.study.read["8-0"],game.s.xp]') == [12, xp + 1] and solved == 12, 'a second reading gives one star and turns no page'
+        pg.evaluate('game.flush()')
+        pg.reload()
+        ready(pg)
+        pg.locator('.isl-study').tap()
+        pg.wait_for_function('game.study&&!game.busy')
+        assert '2권' in pg.locator('.isl-books').get_attribute('aria-label') and pg.evaluate("[(game.s.study.miss['8-0']||[]).length,game.s.study.miss['8-1'][0]===__parts.books.way(8,1)[0]]") == [0, True], 'the shelves are saved'
+    return f"books ok, {r['sum']}"
+
+
 def account(_):
     """Two devices, one account. The server is real Postgres with schema.sql, run on this computer."""
     global IGNORE
@@ -427,6 +578,8 @@ def account(_):
     sync = lambda pg: pg.evaluate("async()=>{if(game.saving)game.flush();await game.host.account.turn();return game.host.account.state}")
     wealth = lambda pg: pg.evaluate("[game.s.xp,game.s.items.length,Object.keys(game.s.cells).length]")
     grow = lambda pg, n: (pg.evaluate("n=>{game.choose(null,true);game.s.xp+=n;const i=game.s.items[0];game.s.items.push({...i,id:game.s.seq++,t:'lamp',v:'plain',n:1,c:0,x:-5+game.s.items.length%4*.9,z:-2.3,q:0});game.save()}", n), wealth(pg))[1]
+    rpc = lambda pg, name, **body: pg.evaluate("async([u,body])=>{const k=JSON.parse(localStorage.getItem('kkokkone-account-v1')).access;return (await fetch(u,{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_test',authorization:'Bearer '+k},body:JSON.stringify(body)})).json()}", [site + 'rest/v1/rpc/' + name, body])
+    photos = lambda pg: pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('kkokkone-home-photo-v1:')).length")
     records = lambda pg: pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('kkokkone-study-journal-v1:a:')).length")
 
     def gate(pg):
@@ -570,6 +723,29 @@ def account(_):
                 a.evaluate("()=>{if(game.saving)game.flush();game.host.account.turn()}")
             ready(a)
             assert wealth(a) == real, (wealth(a), real)
+            # Every wish granted on one device: the album with all its photographs opens on the other.
+            b.evaluate("()=>{const g=game;for(const w of __parts.wish.wishes){g.s.wish.done[w.id]=20270101;g.host.photo(w.id,{at:20270101,img:'data:image/jpeg;base64,'+w.id.padEnd(14900,'A')})}g.save()}")
+            full = b.evaluate('__parts.wish.wishes.length')
+            assert photos(b) == full and sync(b) == 'ok' and ask('rows')['journal'] == full, ask('rows')
+            with a.expect_navigation():
+                a.evaluate("()=>{game.host.account.look()}")
+            ready(a)
+            a.wait_for_function("n=>Object.keys(localStorage).filter(k=>k.startsWith('kkokkone-home-photo-v1:')).length===n", arg=full, timeout=30000)
+            assert a.evaluate("Object.keys(game.s.wish.done).length") == full and a.evaluate("game.host.photo('p0-1').img") == b.evaluate("game.host.photo('p0-1').img")
+            # A page from before editions, or one that names an older one, cannot write over this house.
+            now = rpc(a, 'open_home', p_full=True)
+            for more in ({}, {'p_edition': now['edition'] - 1}):
+                r = rpc(a, 'save_home', p_data={'v': 1, 'xp': 1}, p_rev=now['rev'], p_device='old', **more)
+                assert r['ok'] is False and r['edition'] == now['edition'] and r['rev'] == now['rev'], r
+            assert rpc(a, 'open_home', p_full=True) == now, 'the house in the account is as it was'
+            # And when a newer page has saved, this one sends nothing and asks to be opened again. What was built here stays here.
+            data = {**now['data'], 'edition': now['edition'] + 1, 'later': ['a boat']}
+            assert rpc(a, 'save_home', p_data=data, p_rev=now['rev'], p_device='new', p_edition=now['edition'] + 1)['ok']
+            mine = grow(b, 2)
+            b.evaluate("()=>{game.flush();game.host.account.turn()}")
+            b.wait_for_selector('.isl-renew')
+            shot(b, 'account-6-renew')
+            assert rpc(a, 'open_home', p_full=True)['data'] == data and b.evaluate("JSON.parse(localStorage.getItem('kkokkone-home-v2')).xp") == mine[0]
     finally:
         server.kill()
     return 'account ok'
@@ -582,13 +758,17 @@ def main():
         given = str(pathlib.Path(tempfile.mkdtemp()) / 'home.html')
         subprocess.run(['node', str(HERE / 'build.mjs'), '--dev', given], check=True)
     page = pathlib.Path(given).resolve().as_uri()
-    what = next((a for a in args if a in ('flow', 'ending', 'rules', 'bank', 'fuzz', 'large', 'account', 'all')), 'all')
+    what = next((a for a in args if a in ('flow', 'ending', 'wishes', 'books', 'rules', 'bank', 'fuzz', 'large', 'account', 'all')), 'all')
     only = [s for s in SIZES if f'{s[0]}x{s[1]}' in args]
     start = time.time()
     if what in ('flow', 'all'):
         print(flow(page))
     if what in ('ending', 'all'):
         print(ending(page))
+    if what in ('wishes', 'all'):
+        print(wishes(page))
+    if what in ('books', 'all'):
+        print(books(page))
     if what in ('account', 'all'):
         print(account(page))
     if what in ('large', 'all'):

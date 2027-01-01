@@ -42,6 +42,10 @@ jobs:
       - if: ${{ !cancelled() }}
         run: python work/home/qa.py ending home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
       - if: ${{ !cancelled() }}
+        run: python work/home/qa.py wishes home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
+      - if: ${{ !cancelled() }}
+        run: python work/home/qa.py books home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
+      - if: ${{ !cancelled() }}
         run: python work/home/qa.py account home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
       - if: ${{ !cancelled() }}
         run: python work/home/qa.py large home.html --shots shots ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
