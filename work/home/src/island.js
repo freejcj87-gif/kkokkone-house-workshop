@@ -91,9 +91,10 @@ export class Island {
   // While something is dragged near the edge of the screen the view follows, so nothing is ever out of reach.
   drift(dt) {
     const a = this.act_, w = this.world, p = this.pulling || this.pointers.size === 1 && [...this.pointers.values()][0]; if (!a || !p?.far || this.player?.on || !['draw', 'fence', 'plant', 'shift', 'carry', 'move', 'house', 'erase', 'thing', 'drop', 'grow', 'person', 'pull', 'line'].includes(a.k)) { this.drifting = 0; return; }
-    const m = min(64, w.w * .11), low = w.h - m, t = min(dt, .05), x = p.x < m ? p.x - m : p.x > w.w - m ? p.x - w.w + m : 0, y = p.y < m + 24 ? p.y - m - 24 : p.y > low ? p.y - low : 0; if (!x && !y) { this.drifting = 0; return; } this.drifting = (this.drifting || 0) + t; if (this.drifting < .3) return;
+    const m = min(64, w.w * .11), low = w.h - m, t = min(dt, .05), x = p.x < m ? p.x - m : p.x > w.w - m ? p.x - w.w + m : 0, y = p.y < m + 24 ? p.y - m - 24 : p.y > low ? p.y - low : 0; if (!x && !y || a.stuck) { this.drifting = 0; return; } // a wall that can go no further keeps the view with it
+    this.drifting = (this.drifting || 0) + t; if (this.drifting < .3) return;
     const v = w.want, was = [v.x, v.z], pace = min(1, .18 + (this.drifting - .3) * .34), go = k => clamp(k / m * 1.6, -1, 1) * w.h * .62 * t * pace; // slow at first, so a wall held near the edge does not run away
-    this.pan(-go(x), -go(y), true); if (hypot(v.x - was[0], v.z - was[1]) < .001) return; w.place(); if (this.pulling || a.home) this.homeMove(a, p); else this.follow(a, p);
+    this.pan(-go(x), -go(y), true); if (a.k === 'pull') { if (a.g.k === 'h') v.x = w.view.x = was[0]; else v.z = w.view.z = was[1]; } if (hypot(v.x - was[0], v.z - was[1]) < .001) return; w.place(); if (this.pulling || a.home) this.homeMove(a, p); else this.follow(a, p);
   }
   pan(dx, dy, now) { const v = this.world.want, k = 2 * Math.tan(this.world.camera.fov * PI / 360) * v.dist / this.world.h, a = -dx * k, b = -dy * k / max(.35, sin(v.pitch)); v.x += cos(v.yaw) * a + sin(v.yaw) * b; v.z += -sin(v.yaw) * a + cos(v.yaw) * b; this.bound(); if (now) { this.world.view.x = v.x; this.world.view.z = v.z; } }
   up(e, lost) {

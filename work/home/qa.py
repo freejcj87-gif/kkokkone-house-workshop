@@ -303,6 +303,22 @@ def large(page):
         until(pg, 'game.home.box.w===11', 'undo takes the whole pull back')
         pg.evaluate('game.redo()')
         until(pg, f'game.home.box.w==={wide}', 'redo')
+    with play(page, 390, 844, True) as pg:
+        settle(pg)
+        pg.click('.isl-tool:nth-child(2)')
+        settle(pg, 300)
+        x, y = pg.evaluate("(()=>{const r=game.ui.pulls.filter(b=>!b.hidden).map(b=>b.getBoundingClientRect()).filter(r=>r.x>0&&r.right<390&&r.y>130&&r.bottom<640).sort((a,b)=>b.x-a.x)[0];return [r.x+r.width/2,r.y+r.height/2]})()")
+        pg.mouse.move(x, y)
+        pg.mouse.down()
+        pg.mouse.move(386, y + 20, steps=8)
+        until(pg, 'game.act_.stuck', 'a pull held on a phone goes on to the end of the land')
+        pg.wait_for_timeout(1500)
+        b = pg.evaluate('game.home.box')
+        end = at(pg, b['x1'], 0)
+        pg.mouse.up()
+        settle(pg, 300)
+        shot(pg, '7-phone')
+        assert b['x1'] == 30 and 60 < end[0] < 420 and 130 < end[1] < 640, (b, end, 'the view stays with a wall that can go no further')
     with play(page, save=mansion()) as pg:
         settle(pg)
         assert pg.evaluate('[game.home.box.w,game.home.box.d,game.s.items.length]') == [60, 44, 60], 'the largest house opens whole'
