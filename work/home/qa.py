@@ -1,17 +1,19 @@
-"""Checks for the home game. Usage: python work/home/qa.py [flow|large|rules|bank|fuzz|all] [game.html] [--webkit] [--soft] [--shots DIR]
+"""Checks for the home game. Usage: python work/home/qa.py [flow|ending|large|rules|bank|fuzz|account|all] [game.html] [--webkit] [--soft] [--shots DIR]
 
 flow  opens a fresh home and plays it: rooms, walls, paper, furniture, study, gift, levels, the island, saving
+ending goes from the study to the island, collects the last gift and the last neighbour, and holds the party
+account signs two devices in to one account on a test server (npm ci in work/home/server first) and passes one house between them
 bank  shows every question of the bank at three screen sizes and looks for text that does not fit
 rules answers hundreds of questions of every age and subject and checks which question comes next
 fuzz  presses and drags at random for 30 seconds and checks that nothing overlaps, leaves the house or is lost on reload
 
 --webkit uses Safari's engine. --soft draws without a graphics card, as GitHub does; it is the default outside Windows.
 """
-import concurrent.futures, contextlib, json, os, pathlib, subprocess, sys, tempfile, threading, time, traceback
+import concurrent.futures, contextlib, json, os, pathlib, re, socket, subprocess, sys, tempfile, threading, time, traceback, urllib.request
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
-IGNORE = ("parameter 'defines'", 'X3595', 'AudioContext was not allowed', 'GL Driver Message', 'software WebGL')
+IGNORE = ("parameter 'defines'", 'X3595', 'AudioContext was not allowed', 'AudioContext encountered an error from the audio device', 'GL Driver Message', 'software WebGL')
 WEBKIT = '--webkit' in sys.argv
 SOFT = '--soft' in sys.argv or sys.platform != 'win32'
 SHOTS = pathlib.Path(sys.argv[sys.argv.index('--shots') + 1]) if '--shots' in sys.argv else None
@@ -371,6 +373,190 @@ def large(page):
     return f'large ok, one pull made {wide} cells, save {len(saved) // 1024}KB'
 
 
+def ending(page):
+    """The way a child gets there: levels reached inside the study, then the door, the island, the last gift and the party."""
+    ready_to_go = "game.s.seen.hello=1;game.s.study.age=7;"
+    with play(page, 390, 844, True) as pg:
+        pg.evaluate("()=>{" + ready_to_go + "game.s.xp=29;game.s.level=4}")
+        pg.locator('.isl-study').tap()
+        pg.wait_for_function('game.study&&!game.busy')
+        answer(pg)
+        pg.click('.isl-foot .go:has-text("나가 보기")', force=True)
+        pg.wait_for_function("game.s.open&&!game.revealing&&game.mode==='isle'", timeout=180000)
+        pg.evaluate("()=>{" + ready_to_go + "const s=game.s;s.xp=107;s.level=9;s.study.gifts=14;s.study.stars=4;game.flush()}")
+        pg.reload()
+        ready(pg)
+        pg.locator('.isl-study').tap()
+        pg.wait_for_function('game.study&&!game.busy')
+        answer(pg)
+        pg.click('.isl-foot .go:has-text("선물")', force=True)
+        pg.wait_for_selector('.isl-q.prize')
+        settle(pg)
+        pg.click('.isl-q.prize button:has-text("더 풀기")', force=True)
+        answer(pg)
+        pg.click('.isl-foot .go:has-text("모두 모였대")', force=True)
+        pg.wait_for_function('game.revealing?.feast', timeout=60000)
+        pg.wait_for_selector('.isl-finale', timeout=180000)
+        settle(pg, 900)
+        shot(pg, '8-finale')
+        box = pg.evaluate("(()=>{const c=document.querySelector('.isl-finale'),r=c.getBoundingClientRect();return [c.scrollHeight-c.clientHeight,r.top,innerHeight-r.bottom]})()")
+        assert box[0] <= 2 and box[1] >= 0 and box[2] >= 0, box
+        pg.click('.isl-finale .go')
+        pg.wait_for_function("JSON.parse(localStorage.getItem('kkokkone-home-v2')).seen.feast")
+        pg.reload()
+        ready(pg)
+        settle(pg, 3000)
+        assert not pg.evaluate("!!game.revealing||!!document.querySelector('.isl-finale')"), 'the party is held once'
+        pg.click('.isl-level')
+        pg.click('.isl-ladder button:has-text("잔치 다시")')
+        pg.wait_for_function('game.revealing?.feast', timeout=60000)
+    return 'ending ok'
+
+
+def account(_):
+    """Two devices, one account. The server is real Postgres with schema.sql, run on this computer."""
+    global IGNORE
+    IGNORE += ('Failed to load resource',)  # wrong codes and a server that is switched off are part of this check
+    with socket.socket() as free:
+        free.bind(('127.0.0.1', 0))
+        port = free.getsockname()[1]
+    site, file = f'http://127.0.0.1:{port}/', str(pathlib.Path(tempfile.mkdtemp()) / 'account.html')
+    subprocess.run(['node', str(HERE / 'build.mjs'), '--dev', f'--account={site},sb_publishable_test', file], check=True, stdout=subprocess.DEVNULL)
+    server = subprocess.Popen(['node', str(HERE / 'server/fake.mjs'), str(port), file], stdout=subprocess.PIPE, text=True)
+    ask = lambda path: json.loads(urllib.request.urlopen(site + path, timeout=20).read())
+    sync = lambda pg: pg.evaluate("async()=>{if(game.saving)game.flush();await game.host.account.turn();return game.host.account.state}")
+    wealth = lambda pg: pg.evaluate("[game.s.xp,game.s.items.length,Object.keys(game.s.cells).length]")
+    grow = lambda pg, n: (pg.evaluate("n=>{game.choose(null,true);game.s.xp+=n;const i=game.s.items[0];game.s.items.push({...i,id:game.s.seq++,t:'lamp',v:'plain',n:1,c:0,x:-5+game.s.items.length%4*.9,z:-2.3,q:0});game.save()}", n), wealth(pg))[1]
+    records = lambda pg: pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('kkokkone-study-journal-v1:a:')).length")
+
+    def gate(pg):
+        pg.click('.isl-me')
+        a, b = map(int, re.findall(r'\d+', pg.inner_text('.isl-login p')))
+        pg.fill('.isl-login input', str(a * b))
+        pg.click('.isl-login .go')
+
+    def sign_in(pg, mail, wrong=False):
+        gate(pg)
+        pg.fill('.isl-login input[type=email]', mail)
+        pg.click('.isl-login .go')
+        pg.wait_for_selector('.isl-login .say:has-text("동의")')
+        pg.check('.isl-login input[type=checkbox]')
+        shot(pg, 'account-1-mail')
+        pg.click('.isl-login .go')
+        pg.wait_for_selector('.isl-login input.code')
+        if wrong:
+            pg.fill('.isl-login input.code', '000000')
+            pg.click('.isl-login .go')
+            pg.wait_for_selector('.isl-login .say:has-text("맞지 않거나")')
+            shot(pg, 'account-2-code')
+        pg.fill('.isl-login input.code', ask('mail?email=' + mail)['code'])
+        pg.click('.isl-login .go')
+    try:
+        assert 'ready' in server.stdout.readline()
+        with play(site, 390, 844, True) as a, play(site, 1280, 800) as b:
+            # The first device: its house goes up.
+            had = grow(a, 8)
+            pg_button = a.locator('.isl-me').bounding_box()
+            assert pg_button and pg_button['width'] >= 44, 'the button is on the screen'
+            sign_in(a, 'parent@example.test', True)
+            a.wait_for_selector('.isl-login .mail')
+            a.wait_for_selector('.isl-login p:has-text("계정에 저장했어요")')
+            shot(a, 'account-3-desk')
+            a.click('.isl-login .go')
+            assert ask('rows')['homes'] == 1
+            # An answer given on the first device is in the record of the second.
+            a.evaluate('game.s.study.age=7')
+            a.locator('.isl-study').tap()
+            a.wait_for_function('game.study&&!game.busy')
+            answer(a)
+            a.wait_for_selector('.isl-foot .go')
+            a.evaluate('game.closeStudy()')
+            a.wait_for_function('!game.study&&!game.veiled')
+            had = wealth(a)
+            assert sync(a) == 'ok' and ask('rows')['journal'] == 2
+            # The second device, never used before, takes that house without asking.
+            assert wealth(b)[0] == 0
+            with b.expect_navigation():
+                sign_in(b, 'parent@example.test')
+            ready(b)
+            assert wealth(b) == had and records(b) == 1, (wealth(b), had)
+            b.wait_for_function("game.ui.last?.textContent.includes('불러왔어')")  # shown for five seconds, which a slow computer can miss
+            # Saved by itself a few seconds after building, and there when the first device is opened again.
+            more = grow(b, 3)
+            b.wait_for_function("game.host.account.state==='wait'")
+            b.wait_for_function("game.host.account.state==='ok'", timeout=30000)
+            a.reload()
+            ready(a)
+            assert wealth(a) == more, (wealth(a), more)
+            # Left open, it takes the newer house when the child comes back to it.
+            more = grow(b, 2)
+            assert sync(b) == 'ok'
+            with a.expect_navigation():
+                a.evaluate("()=>{game.host.account.look()}")
+            ready(a)
+            assert wealth(a) == more
+            # An old access key is renewed without a word.
+            ask('life?s=0')
+            time.sleep(.1)
+            ask('life?s=3600')
+            more = grow(a, 1)
+            assert sync(a) == 'ok'
+            # A reply lost on the way is not taken for another house.
+            a.context.route('**/rpc/save_home', lambda route: (route.fetch(), route.abort()), times=1)
+            more = grow(a, 1)
+            sync(a)
+            more = grow(a, 1)
+            assert sync(a) == 'ok', a.evaluate('game.host.account.state')
+            # Without the server the child plays on, and the house goes up later.
+            a.context.route('**/v1/**', lambda route: route.abort())
+            mine = grow(a, 5)
+            assert sync(a) == 'wait'
+            a.reload()
+            ready(a)
+            assert wealth(a) == mine, 'the house on the device is safe'
+            # Meanwhile the second device builds too: now someone has to choose, and nothing is thrown away.
+            with b.expect_navigation():
+                b.evaluate('()=>{game.host.account.look()}')
+            ready(b)
+            other = grow(b, 2)
+            assert sync(b) == 'ok'
+            a.context.unroute('**/v1/**')
+            assert sync(a) == 'clash'
+            assert '골라 줘' in a.evaluate('game.ui.last.textContent')
+            a.click('.isl-me')
+            a.wait_for_selector('.isl-login .two')
+            settle(a, 900)
+            shot(a, 'account-4-two')
+            with a.expect_navigation():
+                a.locator('.isl-login .house').nth(1).click()
+            ready(a)
+            assert wealth(a) == other, (wealth(a), other)
+            assert a.evaluate("JSON.parse(localStorage.getItem('kkokkone-home-spare-v1')).xp") == mine[0], 'the other house is kept'
+            # Signing out leaves an empty house here; another family has its own.
+            gate(a)
+            a.click('.isl-login .more button:has-text("로그아웃")')
+            with a.expect_navigation():
+                a.click('.isl-login .bad')
+            ready(a)
+            assert wealth(a)[0] == 0 and records(a) == 0 and ask('rows')['homes'] == 1
+            assert a.evaluate("Object.keys(localStorage).filter(k=>/account|spare/.test(k)).length") == 0
+            grow(a, 4)
+            sign_in(a, 'other@example.test')
+            a.wait_for_selector('.isl-login p:has-text("계정에 저장했어요")')
+            assert ask('rows') == {'users': 2, 'homes': 2, 'journal': 2}
+            a.click('.isl-login .go')
+            # Leaving for good: the account is gone at once and the house stays on the device.
+            gate(b)
+            b.click('.isl-login .more button:has-text("계정 지우기")')
+            shot(b, 'account-5-erase')
+            b.click('.isl-login .bad')
+            b.wait_for_function("game.host.account.state==='guest'")
+            assert ask('rows') == {'users': 1, 'homes': 1, 'journal': 0} and wealth(b) == other
+    finally:
+        server.kill()
+    return 'account ok'
+
+
 def main():
     args = sys.argv[1:]
     given = next((a for a in args if a.endswith('.html')), None)
@@ -378,11 +564,15 @@ def main():
         given = str(pathlib.Path(tempfile.mkdtemp()) / 'home.html')
         subprocess.run(['node', str(HERE / 'build.mjs'), '--dev', given], check=True)
     page = pathlib.Path(given).resolve().as_uri()
-    what = next((a for a in args if a in ('flow', 'rules', 'bank', 'fuzz', 'large', 'all')), 'all')
+    what = next((a for a in args if a in ('flow', 'ending', 'rules', 'bank', 'fuzz', 'large', 'account', 'all')), 'all')
     only = [s for s in SIZES if f'{s[0]}x{s[1]}' in args]
     start = time.time()
     if what in ('flow', 'all'):
         print(flow(page))
+    if what in ('ending', 'all'):
+        print(ending(page))
+    if what in ('account', 'all'):
+        print(account(page))
     if what in ('large', 'all'):
         print(large(page))
         print(fuzz(page, 1, True))

@@ -8,7 +8,7 @@ import { goods, firstShape, locked, gifts, giftKey, colorsOf } from './goods.js'
 import { papers, floors } from './look.js';
 import { grab, room4, depthOf, extend, shrink, divide, unwall, openHole, rooms, runs, side, unkey, key, has, holeAt, passable, prune, fits, nearby, growYard, yardOf, PULL } from './plan.js';
 import { baseOf, place, shrinkToFit, moveTo, tidy, riders, deckOf, solids, boxOf, spec, roomKinds } from './layout.js';
-import { levelOf, need, ISLAND, MAX, guests, guestName, owned, reveal } from './state.js';
+import { levelOf, need, ISLAND, LAST, MAX, guests, guestName, owned, reveal } from './state.js';
 import { Study } from './study.js';
 import { Chart } from './map.js';
 const { PI, sin, cos, abs, min, max, round, floor, hypot } = Math, copy = o => JSON.parse(JSON.stringify(o));
@@ -22,7 +22,7 @@ const fix = n => round(n * 100) / 100;
 export class Game extends Island {
   constructor(host) { super(host); this.mode = 'home'; this.chosen = null; Object.assign(this.pick, { room: 'grow', paper: 'pink', floor: 'pale', window: 'window', goods: 'sofa', small: 'pot' }); this.ui.root.dataset.place = 'home'; }
   prepare(w) { this.home = new Home(w); this.family = new Family(this.home, n => this.sound.play(n)); this.family.onSay = (c, text) => this.ui.say(c.type === 'pal' ? c.name : '', text, () => [c.model.root.position.x, c.model.root.position.y + (c.lie > .5 ? 1.1 : c.type === 'pal' ? 2.05 : 1.25 * c.scale), c.model.root.position.z]); this.home.onPlaced = e => { const { x, y, z } = e.mesh.position; this.sound.play('knock'); w.burst.ring(x, y + DECK, z, .5, ['#fff2da', '#ffe4b0'], 9); }; this.home.sync(this.s, 'still'); w.clouds.fit(yardOf(this.s), 9); w.clouds.part(this.s.open ? 1 : 0); this.chart = new Chart(this, this.ui.map); }
-  arrive(w) { this.sound.wet = !!this.s.open; this.sound.prepare(); this.family.sync(this.s, true); this.frameHome(true); Object.assign(w.view, w.want, { dist: w.want.dist * 1.5, yaw: w.want.yaw - .35 }); this.home.duck(w.view.yaw, 0); this.ui.place('home'); this.ui.stars(); if (!this.s.seen.hello) { this.s.seen.hello = 1; this.later.push([1.4, () => this.ui.toast('우리 집에 온 걸 환영해! 벽도 가구도 마음대로 끌어 봐.', 'pal:0')]); } else if (levelOf(this.s.xp) >= ISLAND && !this.s.open) this.later.push([1.6, () => this.reveal()]); }
+  arrive(w) { this.sound.wet = !!this.s.open; this.sound.prepare(); this.family.sync(this.s, true); this.frameHome(true); Object.assign(w.view, w.want, { dist: w.want.dist * 1.5, yaw: w.want.yaw - .35 }); this.home.duck(w.view.yaw, 0); this.ui.place('home'); this.ui.stars(); if (!this.s.seen.hello) { this.s.seen.hello = 1; this.later.push([1.4, () => this.ui.toast('우리 집에 온 걸 환영해! 벽도 가구도 마음대로 끌어 봐.', 'pal:0')]); } else if (levelOf(this.s.xp) >= ISLAND && !this.s.open) this.later.push([1.6, () => this.reveal()]); else if (!this.s.seen.feast && this.complete()) this.later.push([2, () => this.feast()]); }
   // ---- framing
   // From how far away the whole house is seen.
   homeDist() { const b = this.home.box, need = max(b.w + 1.5, (b.d + 1) * 1.35, 9); return max(15, this.wide() ? need * mix(1.95, 2.2, smooth(16, 34, need)) : need * mix(3.6, 4.5, smooth(16, 34, need))); }
@@ -46,7 +46,18 @@ export class Game extends Island {
   first(k, at) { if (this.s.seen[k]) return; this.s.seen[k] = 1; this.later.push([.35, () => this.gain(1, at)]); }
   levelUp(n) {
     const w = this.world, last = this.s.level || 1, news = guests.filter(g => g[1] > last && g[1] <= n).map(g => g[0]).filter(k => !this.s.family.includes(k)), room = MAX.family - this.s.family.length, come = news.slice(0, max(0, room)); this.s.level = n; this.sound.play('level'); this.ui.party(this.still ? 0 : 70); if (come.length) { this.s.family.push(...come); this.family.sync(this.s); }
-    const who = come.map(guestName), text = `레벨 ${n}! ` + (who.length ? who.join(', ') + this.i(who.at(-1)) + ' 놀러 왔어!' : '집이 점점 멋져지고 있어!'); if (n >= ISLAND && !this.s.open) { this.later.push([1.3, () => this.reveal()]); return; } this.ui.toast(text, come[0] ? (come[0][0] === 'p' ? 'pal:' + come[0].slice(1) : 'animal:' + come[0].slice(1)) : 'pic:star', null, 5200); this.save(); void w;
+    const who = come.map(guestName), text = `레벨 ${n}! ` + (who.length ? who.join(', ') + this.i(who.at(-1)) + ' 놀러 왔어!' : '집이 점점 멋져지고 있어!'); if (n >= ISLAND && !this.s.open) { this.later.push([1.3, () => this.reveal()]); return; } this.ui.toast(text, come[0] ? (come[0][0] === 'p' ? 'pal:' + come[0].slice(1) : 'animal:' + come[0].slice(1)) : 'pic:star', null, 5200); this.save(); if (this.complete()) this.later.push([3.2, () => this.feast()]); void w;
+  }
+  // Every gift and every neighbour: one evening party, and then the building goes on as before.
+  complete() { const s = this.s; return s.open && s.study.gifts >= gifts.length && levelOf(s.xp) >= LAST; }
+  feast(again) {
+    if (this.revealing || !again && (this.s.seen.feast || !this.complete())) return; if (this.study || this.veiled || this.player?.on || this.act_ || this.room || this.chosen) { this.later.push([.6, () => this.feast(again)]); return; }
+    this.cancel(); if (this.mode === 'isle') this.toHome(); this.setTool('look', true); this.ui.last?.remove(); this.revealing = { t: 0, n: .9, k: 0, hour: this.s.hour, feast: true }; this.ui.root.dataset.show = 1; this.ui.caption('모두 모였어. 잔치를 열자!'); this.setHour(19.4); this.sound.play('join'); this.frameHome(); const w = this.world.want; w.dist *= 1.12; w.yaw -= .3;
+  }
+  feastTick(dt) {
+    const R = this.revealing, was = R.t, at = n => was < n && R.t >= n, P = this.ui.partyOf(); R.t += dt * (this.still ? 2 : 1); this.world.want.yaw += dt * .07; if (at(.5) || at(3.4) || at(6)) for (const c of this.family.all.values()) this.family.greet(c); if (at(.6) || at(6.2)) this.sound.play('level'); if (at(3.2)) this.ui.caption('선물도 친구도 모두 모았네!');
+    if (!this.still && (R.n -= dt) < 0 && R.t < 7.2) { P.fit(); R.n = .42; P.firework(P.w * (.14 + (R.k * .37) % .74), P.h * (.14 + (R.k * .29) % .2), ['#ff6f91', '#ffc93c', '#5cc8f2', '#7ed07a', '#b18cf0'][R.k++ % 5]); if (R.k % 2) this.sound.play('pop'); } if (at(4.4) && !this.still) { P.bow(P.w / 2, P.h * .5, min(P.w * .46, P.h * .44)); P.rain(70); }
+    if (at(7.8)) { this.render(0); this.ui.canvas.toBlob(b => { const url = b && URL.createObjectURL(b), first = !this.s.seen.feast; this.revealing = null; delete this.ui.root.dataset.show; this.ui.caption(''); this.s.seen.feast = 1; this.save(); this.ui.finale(url, () => { this.setHour(R.hour); this.frameHome(); if (url) URL.revokeObjectURL(url); if (first) this.ui.toast('이제부터는 마음껏! 집도 섬도 계속 꾸며 봐.', 'pic:star', null, 6000); }); }, 'image/jpeg', .9); }
   }
   invite(k) { const f = this.s.family, on = f.includes(k); if (on && f.length === 1) { this.ui.hint('한 명은 집을 지켜야지'); this.sound.play('no'); return; } if (!on && f.length >= MAX.family) { this.ui.hint('집이 꽉 찼어. 한 명을 먼저 배웅해 줘'); this.sound.play('no'); return; } if (on) f.splice(f.indexOf(k), 1); else f.push(k); this.sound.play(on ? 'erase' : 'join'); this.family.sync(this.s); this.life.sync(this.s); this.save(); this.ui.tray('friend'); this.ui.hint(on ? guestName(k) + this.i(guestName(k)) + ' 집에 갔어. 다시 누르면 또 와' : guestName(k) + this.i(guestName(k)) + ' 놀러 왔어!'); if (!on) this.first('t:friend'); }
   // ---- tools
@@ -169,7 +180,7 @@ export class Game extends Island {
   leave() { if (this.room) { this.leaveRoom(); return; } if (this.player?.on) { this.stopWalk(); return; } if (this.mode === 'isle') this.toHome(); }
   // The clouds drift apart, the ground rises, and trees come up one after another.
   reveal() {
-    if (this.s.open || this.revealing) return; if (this.study || this.player?.on || this.act_ || this.room) { this.later.push([.6, () => this.reveal()]); return; } this.cancel(); this.choose(null, true); this.setTool('look', true); this.revealing = { t: 0, n: 0 }; this.ui.root.dataset.show = 1; this.ui.caption('어? 구름이 움직여!'); this.sound.play('wind'); this.past = []; this.future = []; const w = this.world, hour = this.s.hour; if (hour < 6.5 || hour > 17) this.setHour(9.5); Object.assign(w.want, { x: this.home.box.x, z: this.home.box.z, pitch: .56, yaw: .42, dist: max(this.wide() ? 34 : 60, this.homeDist() * 1.1) });
+    if (this.s.open || this.revealing) return; if (this.study || this.player?.on || this.act_ || this.room || this.chosen) { this.later.push([.6, () => this.reveal()]); return; } this.cancel(); this.choose(null, true); this.setTool('look', true); this.revealing = { t: 0, n: 0 }; this.ui.root.dataset.show = 1; this.ui.caption('어? 구름이 움직여!'); this.sound.play('wind'); this.past = []; this.future = []; const w = this.world, hour = this.s.hour; if (hour < 6.5 || hour > 17) this.setHour(9.5); Object.assign(w.want, { x: this.home.box.x, z: this.home.box.z, pitch: .56, yaw: .42, dist: max(this.wide() ? 34 : 60, this.homeDist() * 1.1) });
   }
   // While the island is still rising its last pieces are kept aside; a save in that moment includes them.
   flush() { if (!this.waiting) return super.flush(); clearTimeout(this.saving); this.saving = 0; this.host.save({ ...this.s, ...this.waiting }); }
@@ -182,11 +193,11 @@ export class Game extends Island {
   openStudy() { if (this.study || this.revealing) return; if (this.player?.on) this.stopWalk(); this.cancel(); this.choose(null, true); if (this.sel) this.select(null, true); this.sound.play('door'); this.veil(() => { this.ui.last?.remove(); this.study = new Study(this); this.ui.root.dataset.study = 1; }); }
   // Coming home: any level reached in the study is celebrated here, and a new gift can be placed at once.
   closeStudy(gift) {
-    if (!this.study || this.veiled) return; this.sound.play('door'); const from = this.study.level; this.veil(() => { this.study.dispose(); this.study = null; delete this.ui.root.dataset.study; const w = this.world; w.lensTo(30, 0); if (this.mode === 'isle' && gift) this.toHome(); w.aim(0); this.ui.stars(); if (gift) this.useGift(gift); else this.ui.tray(this.tool); const now = levelOf(this.s.xp); if (now > from) this.later.push([.8, () => this.levelUp(now)]); this.ui.canvas.focus({ preventScroll: true }); });
+    if (!this.study || this.veiled) return; this.sound.play('door'); const from = this.study.level; this.veil(() => { this.study.dispose(); this.study = null; delete this.ui.root.dataset.study; const w = this.world; w.lensTo(30, 0); if (this.mode === 'isle' && gift) this.toHome(); w.aim(0); this.ui.stars(); if (gift) this.useGift(gift); else this.ui.tray(this.tool); const now = levelOf(this.s.xp); if (now > from) this.later.push([.8, () => this.levelUp(now)]); else if (this.complete()) this.later.push([2.4, () => this.feast()]); this.ui.canvas.focus({ preventScroll: true }); });
   }
   useGift(g) { const [kind, id, v] = g; if (kind === 'goods') { const p = goods[id]; this.pick[p.shelf] = id; this.setTool(p.shelf, true); const base = this.snap(), b = this.home.info.slice().sort((x, y) => y.cells.length - x.cells.length)[0], a = { base }, it = this.newItem(a, [b.x, b.z]); if (!it) return; it.v = v; it.c = 0; const at = shrinkToFit(this.s, it, { fresh: true }); if (!at) { this.redo_(a); this.home.sync(this.s, 'live'); this.ui.toast('집이 꽉 찼어. 방을 넓힌 다음 놓아 줘', giftKey(g)); return; } Object.assign(it, at); this.settled(a); this.ui.hint('끌어서 마음에 드는 자리로 옮겨 봐'); } else { this.pick[kind] = id; this.setTool(kind, true); this.ui.hint('바꾸고 싶은 방을 톡 눌러 봐', 6000); } }
   // ---- the clock
-  homeTick(dt) { const w = this.world; if (this.study || this.room) return; if (!this.player?.on) this.chart.tick(dt); this.family.night = U.uNight.value; this.home.duck(this.player?.on ? this.player.cam.yaw : w.view.yaw, dt); this.family.tick(dt, w.time); if (this.revealing) this.revealTick(dt); }
+  homeTick(dt) { const w = this.world; if (this.study || this.room) return; if (!this.player?.on) this.chart.tick(dt); this.family.night = U.uNight.value; this.home.duck(this.player?.on ? this.player.cam.yaw : w.view.yaw, dt); this.family.tick(dt, w.time); if (this.revealing?.feast) this.feastTick(dt); else if (this.revealing) this.revealTick(dt); }
   greet(c) { super.greet(c); }
   pointerless() { return !this.pointers.size; }
 }

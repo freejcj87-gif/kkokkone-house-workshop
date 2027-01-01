@@ -9,12 +9,12 @@ import { HALF } from './shared.js';
 import { LIMIT, prune, key, unkey, side, bounds, growYard } from './plan.js';
 import { tidy } from './layout.js';
 const { round, min, max } = Math;
-export const BASE_COST = {}, MAX = { houses: 40, plants: CAP, props: 160, fences: 60, animals: 60, points: 24000, items: 400, family: 16 };
+export const BASE_COST = {}, MAX = { houses: 40, plants: CAP, props: 160, fences: 60, animals: 60, points: 24000, items: 400, family: 18 };
 // How large a house on the island may be: least, most.
 export const SIZE = { w: [4, 14], d: [4, 12], f: [1, 5] };
 export const total = () => ({});
 // Stars needed to reach each level. The island appears at ISLAND.
-export const ISLAND = 5, steps = [0, 5, 12, 20, 30]; export const need = n => n <= steps.length ? steps[n - 1] : steps.at(-1) + (n - steps.length) * (n - steps.length + 11); export const levelOf = xp => { let n = 1; while (need(n + 1) <= xp) n++; return n; };
+export const ISLAND = 5, LAST = 10, steps = [0, 5, 12, 20, 30]; export const need = n => n <= steps.length ? steps[n - 1] : steps.at(-1) + (n - steps.length) * (n - steps.length + 11); export const levelOf = xp => { let n = 1; while (need(n + 1) <= xp) n++; return n; };
 // Who may live here: [key, level]
 export const guests = [['p0', 1], ['p1', 1], ['acat', 1], ['p2', 2], ['adog', 2], ['p3', 3], ['arabbit', 3], ['p4', 4], ['achick', 4], ['p5', 6], ['aduck', 6], ['p6', 7], ['asheep', 7], ['p7', 8], ['ahen', 8], ['p8', 9], ['p9', 10]].filter(([k]) => k[0] === 'p' ? neighbours[+k.slice(1)] : friends[k.slice(1)]);
 export const guestName = k => k[0] === 'p' ? neighbours[+k.slice(1)][0] : friends[k.slice(1)].name;
