@@ -1,6 +1,8 @@
 # 계정 서버 켜기
 
-보호자 이메일로 로그인하면 여러 기기에서 같은 집을 이어서 꾸밉니다. 서버는 Supabase를 씁니다. 아래를 마치기 전에는 게임에 계정 단추가 나오지 않습니다.
+보호자 이메일로 로그인하면 여러 기기에서 같은 집을 이어서 꾸밉니다. 서버는 Supabase를 씁니다. `work/home/account.json`이 없으면 게임에 계정 단추가 나오지 않습니다.
+
+지금은 서울 지역의 무료 프로젝트 `kkokkone-home`이 연결되어 있습니다(2027-01-01). 아래는 새로 만들거나 다시 맞출 때의 순서입니다.
 
 ## 처음 한 번 할 일
 
@@ -8,10 +10,12 @@
 2. 왼쪽 **SQL Editor**에 `schema.sql` 내용을 모두 붙여 넣고 실행합니다.
 3. **Authentication > Emails > SMTP Settings**에서 메일 보내는 곳을 정합니다. 무료 요금제의 새 프로젝트는 이 설정이 있어야 숫자 코드 메일을 보낼 수 있습니다. 시험할 때는 시험용 Gmail 계정의 앱 비밀번호로 충분합니다.
    - Host `smtp.gmail.com`, Port `465`, Username은 Gmail 주소, Password는 앱 비밀번호
+   - 개인용 메일이라는 노란 안내는 오류가 아닙니다. 메일이 안 나가면 **Logs > Auth**를 봅니다. `535`는 비밀번호가 틀렸다는 뜻입니다.
+   - Host 칸에는 메일 주소가 아니라 `smtp.gmail.com`을 그대로 넣습니다.
 4. **Authentication > Emails > Templates**에서 **Magic link or OTP**와 **Confirm sign up** 두 양식을 모두 아래처럼 바꿉니다.
    - 제목: `꼬꼬네 집 꾸미기 로그인 숫자`
-   - 내용: `<p>로그인 숫자는 <b>{{ .Token }}</b> 입니다.</p><p>요청하지 않았다면 이 메일을 지워 주세요.</p>`
-5. **Authentication > Sign In / Providers > Email**에서 **Email OTP expiration**을 600초로 줄입니다.
+   - 내용: `<p>로그인 숫자는 <b style="font-size:22px">{{ .Token }}</b> 입니다.</p><p>10분 안에 게임 화면에 넣어 주세요. 요청하지 않았다면 이 메일을 지워 주세요.</p>`
+5. **Authentication > Sign In / Providers > Email**에서 **Email OTP expiration**을 600초로 줄입니다. 숫자는 8자리로 옵니다.
 6. **Settings > API Keys**의 프로젝트 주소와 **Publishable key**를 `work/home/account.json`에 적고 다시 빌드합니다.
 
 ```json

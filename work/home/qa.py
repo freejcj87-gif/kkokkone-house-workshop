@@ -552,6 +552,24 @@ def account(_):
             b.click('.isl-login .bad')
             b.wait_for_function("game.host.account.state==='guest'")
             assert ask('rows') == {'users': 1, 'homes': 1, 'journal': 0} and wealth(b) == other
+        with play(site, 1280, 800) as a, play(site, 390, 844, True) as b:
+            # Signed in before anything was built: nothing is called saved yet.
+            sign_in(a, 'early@example.test')
+            a.wait_for_selector('.isl-login p:has-text("이제부터 꾸미는 집")')
+            a.click('.isl-login .go')
+            assert ask('rows')['homes'] == 1
+            # A house without a star never stands against a real one, whichever device saves first.
+            grow(a, 0)
+            assert sync(a) == 'ok' and ask('rows')['homes'] == 2
+            real = grow(b, 6)
+            sign_in(b, 'early@example.test')
+            b.wait_for_selector('.isl-login p:has-text("계정에 저장했어요")')
+            assert b.evaluate('game.host.account.state') == 'ok' and wealth(b) == real
+            grow(a, 0)
+            with a.expect_navigation():
+                a.evaluate("()=>{if(game.saving)game.flush();game.host.account.turn()}")
+            ready(a)
+            assert wealth(a) == real, (wealth(a), real)
     finally:
         server.kill()
     return 'account ok'

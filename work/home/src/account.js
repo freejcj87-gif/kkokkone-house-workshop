@@ -1,8 +1,9 @@
 // One parent's account keeps the same house and study record on every device. Everything is saved on the device first, so the game never waits for it.
 const { url: SITE, key: KEY } = __ACCOUNT__, { min } = Math;
 const sign = t => { let h = 2166136261, g = 5381; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h = Math.imul(h ^ c, 16777619); g = Math.imul(g, 33) + c | 0; } return (h >>> 0).toString(36) + (g >>> 0).toString(36); };
+// A house without one star has not been touched, so it gives way without a question (blank).
 // What counts as building: the hour, the season or a hint already seen do not make two houses different.
-const core = s => sign(JSON.stringify({ ...s, hour: 0, season: 0, sound: 0, seen: 0, level: 0 })), lock = (name, fn) => navigator.locks ? navigator.locks.request(name, fn) : fn();
+const core = s => sign(JSON.stringify({ ...s, hour: 0, season: 0, sound: 0, seen: 0, level: 0 })), blank = s => !s?.xp, lock = (name, fn) => navigator.locks ? navigator.locks.request(name, fn) : fn();
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch { return false; } };
 const device = () => { const a = navigator.userAgent, pad = /iPad|Tablet/i.test(a) || /Macintosh/.test(a) && navigator.maxTouchPoints > 1 || /Android/.test(a) && !/Mobile/.test(a); return pad ? '태블릿' : /iPhone|Android/i.test(a) ? '휴대폰' : '컴퓨터'; };
 export class Account {
@@ -26,11 +27,11 @@ export class Account {
   }
   // ---- signing in and out
   sendCode(email) { return this.call('/auth/v1/otp', { email, create_user: true }, false); }
-  // Returns 'took' when the account's house came to this device, 'kept' when this device's house went up, or 'clash' when someone must choose.
+  // Returns 'took' when the account's house came to this device, 'kept' when this device's house went up, 'new' when there is none yet, or 'clash' when someone must choose.
   async enter(email, code) {
     const r = await this.call('/auth/v1/verify', { type: 'email', email, token: code }, false), old = this.me?.id === r.user.id ? this.me : {}; this.me = { rev: 0, mark: '', at: '', ...old, id: r.user.id, email, ...this.session(r), lost: 0 }; this.keep();
-    const got = await this.rpc('open_home'), mine = this.house(), same = old.id && got && got.rev === this.me.rev; if (got && !same) { if (!mine?.xp || core(mine) === core(got.data) || old.id && core(mine) === this.me.mark) { this.take(got, 'took'); await this.journal().catch(() => { }); return 'took'; } this.clash = got; this.tell(); return 'clash'; }
-    if (!got) this.me.rev = 0; await this.push(); await this.journal().catch(() => { }); return 'kept';
+    const got = await this.rpc('open_home'), mine = this.house(), same = old.id && got && got.rev === this.me.rev; if (got && !same) { if (blank(mine) || core(mine) === core(got.data) || old.id && core(mine) === this.me.mark) { this.take(got, 'took'); await this.journal().catch(() => { }); return 'took'; } if (!blank(got.data)) { this.clash = got; this.tell(); return 'clash'; } Object.assign(this.me, { rev: got.rev, mark: '' }); }
+    if (!got) this.me.rev = 0; await this.push(); await this.journal().catch(() => { }); return this.clash ? 'clash' : mine ? 'kept' : 'new';
   }
   // Only a house that is safely in the account leaves this device.
   async leave() { if (this.signed) { await this.push(); if (this.clash || this.behind) throw Error('not saved'); await this.journal(); await this.call('/auth/v1/logout?scope=local', {}).catch(() => { }); } this.gone = true; this.me = null; for (const k of [...this.records().map(k => this.names.journal + k), ...Object.values(this.names).slice(0, 4)]) localStorage.removeItem(k); }
@@ -42,15 +43,16 @@ export class Account {
   look(reload = true) { return this.queue(() => this.check(reload)); }
   async check(reload) {
     if (!this.signed || this.clash || this.gone) return; const head = await this.rpc('open_home', { p_full: false }); if (!head) { this.me.rev = 0; this.keep(); return this.send(); } if (head.rev === this.me.rev) return; const got = await this.rpc('open_home'); if (!got || this.drawn && !reload) return; this.flush?.(); const mine = this.house(); // read last, so nothing built meanwhile is missed
-    if (!mine || core(mine) === this.me.mark || core(mine) === core(got.data)) { this.take(got, 'moved'); if (this.drawn) { this.gone = true; location.reload(); } return 'moved'; } this.clash = got; this.tell(); return 'clash';
+    if (blank(mine) || core(mine) === this.me.mark || core(mine) === core(got.data)) return this.move(got); if (blank(got.data)) { Object.assign(this.me, { rev: got.rev, mark: '' }); this.keep(); return this.send(); } this.clash = got; this.tell(); return 'clash';
   }
+  move(got) { this.take(got, 'moved'); if (this.drawn) { this.gone = true; location.reload(); } return 'moved'; }
   // One save at a time. A reply lost on the way is recognised by its own mark, not taken for somebody else's house.
   queue(job) { return this.line = (this.line || Promise.resolve()).catch(() => { }).then(job); }
   push(keepalive) { return this.queue(() => this.send(keepalive)); }
   async send(keepalive) {
     if (!this.signed || this.clash || this.gone) return; const s = this.house(); if (!s) return; const mark = core(s); if (mark === this.me.mark) { this.behind = false; this.tell(); return; } this.behind = true; const tried = this.me.tried; this.me.tried = mark; this.keep();
     const out = await this.rpc('save_home', { p_data: s, p_rev: this.me.rev, p_device: device() }, keepalive); if (out.ok) { Object.assign(this.me, { rev: out.rev, mark, saved: Date.now() }); this.behind = core(this.house() || s) !== mark; this.wait = 30000; this.keep(); return; }
-    const got = await this.rpc('open_home'), theirs = got && core(got.data); if (!got || theirs === mark || theirs === tried) { Object.assign(this.me, { rev: got?.rev || 0, mark: theirs || '' }); this.keep(); if (theirs !== mark) return this.send(keepalive); this.behind = false; this.tell(); return; } this.clash = got; this.tell();
+    const got = await this.rpc('open_home'), theirs = got && core(got.data); if (!got || theirs === mark || theirs === tried) { Object.assign(this.me, { rev: got?.rev || 0, mark: theirs || '' }); this.keep(); if (theirs !== mark) return this.send(keepalive); this.behind = false; this.tell(); return; } if (blank(s)) return this.move(got); if (blank(got.data)) { Object.assign(this.me, { rev: got.rev, mark: '' }); this.keep(); return this.send(keepalive); } this.clash = got; this.tell();
   }
   // The child picks one of two houses; the other stays on this device and can be brought back.
   async choose(theirs) { const got = this.clash; if (theirs) { this.take(got, 'took'); await this.journal().catch(() => { }); return; } put(this.names.spare, got.data); Object.assign(this.me, { rev: got.rev, mark: '' }); this.clash = null; this.keep(); await this.push(); await this.journal().catch(() => { }); }
