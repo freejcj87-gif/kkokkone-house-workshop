@@ -48,6 +48,8 @@ export class Carve {
           const A = pts[0], B = pts[1], C = pts[2], cx = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), cy = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), cz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
           poly(cx * N[0] + cy * N[1] + cz * N[2] < 0 ? pts.reverse() : pts, N);
         }
+        // Soft, wide bevels leave a hole at each corner big enough to see through.
+        if (b > .03) corner.forEach((q, i) => poly(q[0] * q[1] * q[2] > 0 ? s[i] : [s[i][0], s[i][2], s[i][1]], q.map(v => v * .57735)));
       }
       this.held--; if (this.held) this.pieces--;
       return k0;

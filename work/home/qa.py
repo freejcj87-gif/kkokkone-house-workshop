@@ -1,7 +1,7 @@
 """Checks for the home game. Usage: python work/home/qa.py [flow|ending|wishes|books|large|rules|bank|fuzz|account|all] [game.html] [--webkit] [--soft] [--shots DIR]
 
 flow  opens a fresh home and plays it: rooms, walls, paper, furniture, study, gift, levels, the island, saving
-ending goes from the study to the island, collects the last gift and the last neighbour, and holds the party
+ending goes from the study to the island, holds the party of each chapter, comes back with a house from before the sea, and plays a fresh house to the end of the story
 account signs two devices in to one account on a test server (npm ci in work/home/server first) and passes one house between them
 wishes grants every wish of every neighbour, looks at each photograph, and sends an older page away from a newer house
 books fills the shelves, answers a mistake again inside its book, and checks that no question is left out
@@ -196,7 +196,7 @@ def flow(page):
     return f'flow ok, picture scale {light[0]}, calm {light[1]}, {light[2]}ms a frame'
 
 
-BANK = """async ages=>{const S=game.study,s=S.s,out=[],B=window.__bank;let n=0;const look=tag=>{n++;const c=S.hold.querySelector('.isl-q'),q=S.now.q,R=c.getBoundingClientRect(),e=[];if(c.scrollHeight>c.clientHeight+2)e.push('scroll '+(c.scrollHeight-c.clientHeight));if(R.bottom>innerHeight+1||R.top<0)e.push('outside');if(c.scrollWidth>c.clientWidth+1)e.push('sideways '+(c.scrollWidth-c.clientWidth));const ps=[...c.querySelectorAll('.isl-pick')];if(!ps.some(p=>p.dataset.k===q.answer))e.push('answer missing');if(new Set(ps.map(p=>p.dataset.k)).size!==ps.length)e.push('same choice twice');for(const p of ps)if(p.clientWidth&&p.scrollWidth>p.clientWidth+1)e.push('wide '+p.dataset.k);if(e.length)out.push(tag+' '+e.join(', '))};
+BANK = """async ages=>{const S=game.study,s=S.s,out=[],B=window.__bank;let n=0;const look=tag=>{n++;const c=S.hold.querySelector('.isl-q'),q=S.now.q,R=c.getBoundingClientRect(),e=[];if(c.scrollHeight>c.clientHeight+2)e.push('scroll '+(c.scrollHeight-c.clientHeight));if(R.bottom>innerHeight+1||R.top<0)e.push('outside');const G=S.gauge.getBoundingClientRect();if(G.right>R.left+1&&G.left<R.right-1&&G.bottom>R.top+1&&G.top<R.bottom-1)e.push('under the stars '+Math.round(G.bottom-R.top));if(c.scrollWidth>c.clientWidth+1)e.push('sideways '+(c.scrollWidth-c.clientWidth));const ps=[...c.querySelectorAll('.isl-pick')];if(!ps.some(p=>p.dataset.k===q.answer))e.push('answer missing');if(new Set(ps.map(p=>p.dataset.k)).size!==ps.length)e.push('same choice twice');for(const p of ps)if(p.clientWidth&&p.scrollWidth>p.clientWidth+1)e.push('wide '+p.dataset.k);if(e.length)out.push(tag+' '+e.join(', '))};
 for(const age of ages){s.age=age;const b=S.band;for(let j=0;j<3;j++){s.sub=j;const id=b+'-'+j;for(let i=0;i<B.LEARNING[b][j].length;i++){delete s.practice[id];s.at[id]=i;S.ask();look(id+'-'+i);s.practice[id]={base:i,check:null,seen:[],misses:['x']};S.ask();look(id+'-'+i+' solved')}for(let i=0;i<B.checkBank[b][j].length;i++){s.practice[id]={base:0,check:i,seen:[i],misses:[],choices:null};S.ask();look(id+'-again-'+i)}delete s.practice[id]}await new Promise(r=>setTimeout(r,10))}return {n,out}}"""
 
 
@@ -205,7 +205,8 @@ SIZES = ((1280, 800, False), (390, 844, True), (360, 640, True))
 
 def bank(page, w=1280, h=800, touch=False, ages=(6, 7, 8, 9, 10)):
     with play(page, w, h, touch, '?debug&tier=0') as pg:
-        pg.evaluate('game.s.study.age=6;game.openStudy()')
+        # Ten stars for a gift from the sea stand in two rows: the least room a question ever has.
+        pg.evaluate('game.s.study.age=6;game.s.seen.feast=1;game.s.study.gifts=18;game.openStudy()')
         pg.wait_for_function('game.study&&!game.busy')
         pg.wait_for_timeout(500)
         pg.add_style_tag(content='.isl-q,.isl-q *{animation:none!important}')
@@ -232,7 +233,7 @@ def rules(page):
     return f"rules ok, {r['n']} questions answered, {r['backs']} of them came back after a mistake"
 
 
-FUZZ = """async ([seed,large])=>{let q=seed*7919;const R=()=>{q=(q*1103515245+12345)&0x7fffffff;return q/0x7fffffff};Element.prototype.setPointerCapture=()=>{};Element.prototype.releasePointerCapture=()=>{};const g=game;g.s.xp=60;g.s.level=99;g.s.study.gifts=15;
+FUZZ = """async ([seed,large])=>{let q=seed*7919;const R=()=>{q=(q*1103515245+12345)&0x7fffffff;return q/0x7fffffff};Element.prototype.setPointerCapture=()=>{};Element.prototype.releasePointerCapture=()=>{};const g=game;g.s.xp=60;g.s.level=99;g.s.study.gifts=window.__gifts.length;
 const C=document.querySelector('.isl-view'),ev=(el,t,x,y,b=1)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,pointerType:'mouse',isPrimary:true,clientX:x,clientY:y,button:t==='pointermove'?-1:0,buttons:b}));const bad=[],vis=c=>[...document.querySelectorAll(c)].filter(b=>b.offsetParent),any=a=>a[R()*a.length|0],W=()=>{const v=g.world.want,p=large?g.world.screen(v.x-12+R()*24,1.6+(R()<.3?1.4:0),v.z-8+R()*16):g.world.screen(-7+R()*14,1.6+(R()<.3?1.4:0),-4+R()*8);return [p.x,p.y]};
 const check=()=>{const s=g.s,e=[],f=Number.isFinite;for(const i of s.items){if(![i.x,i.z,i.n].every(f))e.push('nan '+i.t);if(!g.home.has(i.x,i.z))e.push('outside '+i.t)}if(new Set(s.items.map(i=>i.id)).size!==s.items.length)e.push('two pieces share an id');if(!Object.keys(s.cells).length)e.push('no house');const A=JSON.parse(JSON.stringify(s)),B=JSON.parse(JSON.stringify(window.__repair(JSON.parse(JSON.stringify(s)))));for(const k of ['cells','walls','holes','items','family','xp'])if(JSON.stringify(A[k])!==JSON.stringify(B[k]))e.push('reload changes '+k);return e};
 addEventListener('error',e=>bad.push(e.message));let n=0;const t0=performance.now();while(performance.now()-t0<30000&&!bad.length){n++;const k=R();let what='';if(k<.16)any([...document.querySelectorAll('.isl-tool')]).click();else if(k<.30){const b=any(vis('.isl-opt'));b&&(what=b.textContent,b.click())}else if(k<.44){const b=any(vis('.isl-edit button'));b&&(what=b.textContent,b.click())}else if(k<.47)g.undo();else if(k<.48)g.redo();else if(large&&k<.5){const b=g.home.box;Object.assign(g.world.want,{x:b.x0+R()*b.w,z:b.z0+R()*b.d,dist:14+R()*60})}else if(k<.54){const b=any(vis('.isl-pull'));if(b){const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,dx=(R()-.5)*420,dy=(R()-.5)*360;what='pull';ev(b,'pointerdown',x,y);for(let i=1;i<=4;i++)ev(b,'pointermove',x+dx*i/4,y+dy*i/4);ev(b,'pointerup',x+dx,y+dy,0)}}else{const [x,y]=W(),[u,v]=W();what=(k<.7?'tap ':'drag ')+g.tool;ev(C,'pointerdown',x,y);if(k>=.7)for(let i=1,m=R()<.2?1:5;i<=m;i++)ev(C,'pointermove',x+(u-x)*i/m,y+(v-y)*i/m);ev(C,'pointerup',k<.7?x:u,k<.7?y:v,0)}const e=check();if(e.length)bad.push(what,...e.slice(0,3));if(n%25===0)await new Promise(r=>requestAnimationFrame(r))}return {n,bad,items:g.s.items.length,rooms:g.home.info.length}}"""
@@ -375,7 +376,7 @@ def large(page):
     return f'large ok, one pull made {wide} cells, save {len(saved) // 1024}KB'
 
 
-def ending(page):
+def first_party(page):
     """The way a child gets there: levels reached inside the study, then the door, the island, the last gift and the party."""
     ready_to_go = "game.s.seen.hello=1;game.s.study.age=7;"
     with play(page, 390, 844, True) as pg:
@@ -404,15 +405,94 @@ def ending(page):
         box = pg.evaluate("(()=>{const c=document.querySelector('.isl-finale'),r=c.getBoundingClientRect();return [c.scrollHeight-c.clientHeight,r.top,innerHeight-r.bottom]})()")
         assert box[0] <= 2 and box[1] >= 0 and box[2] >= 0, box
         pg.click('.isl-finale .go')
-        pg.wait_for_function("JSON.parse(localStorage.getItem('kkokkone-home-v2')).seen.feast")
+        pg.wait_for_function("JSON.parse(localStorage.getItem('kkokkone-home-v2')).seen.feast===1")
+        pg.wait_for_selector('.isl-toast:has-text("바다에서 새 선물")')
         pg.reload()
         ready(pg)
         settle(pg, 3000)
         assert not pg.evaluate("!!game.revealing||!!document.querySelector('.isl-finale')"), 'the party is held once'
         pg.click('.isl-level')
-        pg.click('.isl-ladder button:has-text("잔치 다시")')
-        pg.wait_for_function('game.revealing?.feast', timeout=60000)
-    return 'ending ok'
+        pg.click('.isl-ladder button:has-text("집 잔치 다시")')
+        pg.wait_for_function('game.revealing?.feast===1', timeout=60000)
+    return 'the first party ok'
+
+
+def sea_party(page):
+    """A house finished before there was a sea goes on from there, and the last gift stands on the island before the second party."""
+    with play(page, 390, 844, True, save=mansion(12, 9, open=True, edition=1, xp=200, level=13, family=['p0', 'acat'], seen=dict(hello=1, feast=1), study=dict(age=7, solved=70, gifts=15))) as pg:
+        pg.wait_for_selector('.isl-toast:has-text("찰랑이")')
+        pg.wait_for_selector('.isl-toast:has-text("바다에서 새 선물")', timeout=60000)
+        r = pg.evaluate("()=>{const s=game.s,W=__parts.wish,ask=()=>W.choose({...s,family:['p10']})?.id||null;const a=[s.family.includes('p10'),s.items.length,s.study.gifts,s.seen.feast,s.edition,ask()];s.wish.done={'p10-1':1};a.push(ask());s.study.gifts=20;a.push(ask());s.study.gifts=15;s.wish.done={};return a}")
+        assert r == [True, 2, 15, 1, 2, 'p10-1', None, 'p10-2'], ('the house is kept, and a wish for a gift waits for that gift', r)
+        pg.click('.isl-toast .go')
+        pg.wait_for_function('game.study&&!game.busy')
+        answer(pg)
+        pg.wait_for_selector('.isl-foot .go')
+        assert pg.evaluate("[game.s.study.stars,document.querySelectorAll('.isl-gauge u i').length,game.s.study.gifts]") == [2, 10, 15], 'ten stars for a gift from the sea'
+        box = pg.evaluate("[...document.querySelectorAll('.isl-gauge u i')].map(e=>e.getBoundingClientRect()).every(r=>r.left>=0&&r.right<=innerWidth)&&document.querySelector('.isl-gauge').getBoundingClientRect().bottom<=document.querySelector('.isl-q').getBoundingClientRect().top+1")
+        assert box, 'the stars fit above the card'
+        pg.evaluate("()=>{const s=game.s;s.xp=181;s.level=12;s.seen.p10=1;s.study.gifts=24;s.study.stars=8;game.flush()}")
+        pg.reload()
+        ready(pg)
+        pg.locator('.isl-study').tap()
+        pg.wait_for_function('game.study&&!game.busy')
+        answer(pg)
+        pg.click('.isl-foot .go:has-text("선물")', force=True)
+        pg.wait_for_selector('.isl-q.prize')
+        settle(pg)
+        pg.click('.isl-q.prize button:has-text("섬에 세우기")', force=True)
+        pg.wait_for_function("!game.study&&!game.veiled&&game.mode==='isle'&&game.tool==='prop'&&game.pick.prop==='lighthouse'")
+        settle(pg, 3000)
+        spot = pg.evaluate("()=>{const w=game.world,b=game.home.box;for(let r=7;r<20;r++)for(let a=0;a<24;a++){const x=b.x+Math.cos(a)*r,z=b.z+Math.sin(a)*r,p=w.dry(x,z)&&!w.houseAt(x,z,2)&&w.screen(x,w.floor(x,z),z);if(p&&p.ok&&document.elementFromPoint(p.x,p.y)===game.ui.canvas)return [p.x,p.y]}}")
+        pg.touchscreen.tap(*spot)
+        pg.wait_for_function("game.s.props.filter(p=>p.t==='lighthouse').length===1")
+        pg.wait_for_function('game.revealing?.feast===2', timeout=60000)
+        pg.wait_for_function('!game.revealing||game.revealing.t>3', timeout=60000)
+        shot(pg, '9-sea-party')
+        pg.wait_for_selector('.isl-finale:has-text("바다 잔치")', timeout=180000)
+        settle(pg, 900)
+        shot(pg, '10-sea-finale')
+        pg.click('.isl-finale .go')
+        pg.wait_for_function("JSON.parse(localStorage.getItem('kkokkone-home-v2')).seen.feast===2")
+        pg.reload()
+        ready(pg)
+        settle(pg, 3000)
+        assert not pg.evaluate("!!game.revealing||!!document.querySelector('.isl-finale')"), 'the second party is held once'
+        pg.click('.isl-level')
+        assert pg.locator('.isl-ladder button:has-text("잔치 다시")').count() == 2, 'both parties can be held again'
+    return 'the party by the sea ok'
+
+
+# A fresh house played to the end of the story, one answer in five wrong, pressing whatever button the game offers next.
+STORY = """async seed=>{const g=game,s=g.s,$=c=>document.querySelector(c),wait=ms=>new Promise(r=>setTimeout(r,ms)),{goods}=window.__parts,gifts=[],feasts=[],out=[];let q=seed,asked=0,mark='',since=performance.now();const R=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff,level=()=>s.level||1;g.still=true;s.study.age=8;
+const spot=()=>{const w=g.world,b=g.home.box;for(let r=7;r<30;r++)for(let a=0;a<24;a++){const x=b.x+Math.cos(a)*r,z=b.z+Math.sin(a)*r;if(w.dry(x,z)&&!w.houseAt(x,z,2))return {x,z}}};
+while(true){await wait(12);const now=[asked,s.study.gifts,s.seen.feast,g.mode,!!g.study,!!g.revealing,$('.isl-q')?.className].join();if(now!==mark){mark=now;since=performance.now()}else if(performance.now()-since>60000){out.push('stuck at '+now);break}
+const end=$('.isl-finale .go');if(end){feasts.push([asked,level(),s.study.gifts]);end.click();continue}if(g.revealing||g.veiled||g.busy)continue;if((s.seen.feast|0)>=2)break;
+if(!g.study){if(g.toPlace&&g.mode==='isle'){const a=g.put(g.snap(),spot());g.commit(a.base);continue}if(g.chosen)g.choose(null);if(g.complete()||!s.open&&level()>=5)continue;g.openStudy();await wait(40);continue}
+const prize=$('.isl-q.prize');if(prize){const got=window.__gifts[s.study.gifts-1];gifts.push([asked,got.join(':'),s.study.stars]);const use=gifts.length%4===1||got[0]==='prop',n=s.items.length;prize.querySelectorAll('.isl-foot button')[use?1:0].click();if(use){for(let i=0;i<400&&(g.study||g.veiled);i++)await wait(20);if(got[0]==='goods'&&!s.items.some(i=>i.t===got[1]&&i.v===got[2])&&!g.ui.last?.textContent.includes('꽉 찼어'))out.push(got.join(':')+' is not in the house, '+n)}else for(let i=0;i<50&&$('.isl-q.prize');i++)await wait(10);continue}
+const go=$('.isl-foot .go');if(go){go.click();await wait(20);continue}const S=g.study,card=$('.isl-pick');if(!S.now||S.busy||!card||$('.isl-q.solved'))continue;const all=[...document.querySelectorAll('.isl-pick')],ok=all.find(b=>b.dataset.k===S.now.q.answer);if(!ok)continue;asked++;(R()<.2?all.find(b=>b!==ok):ok).click();await wait(30)}
+g.flush();return {asked,solved:s.study.solved,xp:s.xp,gifts,feasts,out,family:s.family.length,items:s.items.length}}"""
+
+
+def story(page):
+    """Nobody gets stuck between a new house and the end of the second chapter, and the gifts come as often as planned."""
+    with play(page, query='?debug&tier=0') as pg:
+        r = pg.evaluate(STORY, 5)
+        assert not r['out'] and [g[1] for g in r['gifts']] == pg.evaluate("__gifts.map(g=>g.join(':'))"), r
+        first, sea = [g[0] for g in r['gifts'][:15]], [g[0] for g in r['gifts'][15:]]
+        gaps = [b - a for a, b in zip(sea, sea[1:])]
+        assert [f[2] for f in r['feasts']] == [15, 25] and first[-1] <= r['feasts'][0][0] <= sea[0], r
+        assert sea[0] - r['feasts'][0][0] <= 9 and max(gaps) <= 11 and 90 <= r['feasts'][1][0] <= 160, r
+        before = pg.evaluate("[game.s.items.length,game.s.props.length,game.s.family.length,game.s.xp]")
+        pg.reload()
+        ready(pg)
+        assert pg.evaluate("[game.s.items.length,game.s.props.length,game.s.family.length,game.s.xp]") == before and pg.evaluate("game.s.family.includes('p10')&&game.s.study.gifts===25")
+    return f"story ok, parties after {[f[0] for f in r['feasts']]} answers at levels {[f[1] for f in r['feasts']]}, {r['solved']} right, sea gifts after {sea}"
+
+
+def ending(page):
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        return '\n'.join(pool.map(lambda part: part(page), (story, first_party, sea_party)))
 
 
 # What really stands between the camera and a friend: walls, furniture and houses as they are drawn.
@@ -430,7 +510,7 @@ let seed=7;const R=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff,dry=
 const line=L=>{for(let i=0;i<9000;i++){const c=spot(2),a=R()*3.14,p=[];for(let d=0;d<=L;d+=1)p.push(+(c.x+Math.cos(a)*d).toFixed(2),+(c.z+Math.sin(a)*d).toFixed(2));let ok=true;for(let j=0;j<p.length;j+=2)ok&&=dry(p[j],p[j+1],1.5);if(ok)return p}throw Error('no dry line')};
 const isle=N=>{const base=g.snap();if(N.plant){const c=spot(1.6);s.plants.push({id:g.id(),t:N.plant,x:c.x,z:c.z,s:1,r:0,born:0});g.commit(base)}else if(N.prop){const fire=N.near&&s.props.find(p=>p.t===N.near);g.pick.prop=N.near&&!fire?N.near:N.prop;const c=spot(1.2,fire);g.commit(g.put(base,c).base)}else if(N.animal){g.pick.animal=N.animal;const a=g.release(base,spot(1.6));a.beast.held=false;g.commit(a.base)}else if(N.house!=null){g.pick.house=N.house||'timber';const c=spot(5);g.build({base},{x:c.x,z:c.z,w:5,d:4.5,r:0});if(N.floors)g.change(h=>{h.f=N.floors});g.select(null,true)}else if(N.river||N.path)g.finish({base,s:{k:N.river?'river':'path',w:N.river?2.5:1.9,...(N.path?{t:N.path}:{}),p:line((N.river||N.long)+1)}});else{s.fences.push({id:g.id(),p:line(N.fence+1)});g.commit(base)}};
 const solve=N=>{if(N.isle)return isle(N);if(N.t){if(N.room&&!g.home.info.some(r=>r.kind===N.room))return room(N.room);if(N.on&&!s.items.some(i=>i.t===N.on))return stand({},N.on)||grow(4);if(N.with&&!s.items.some(i=>i.t===N.with))return stand({},N.with)||grow(4);if(N.paper&&!g.home.info.some(r=>r.cells.every(([x,z])=>s.cells[x+','+z][1]===N.paper)))return paint(1,N.paper);return stand(N)||(N.with||N.paper||N.room?grow(4):room('live'))}if(N.room)return room(N.room);if(N.rooms)return room('live');if(N.wide)return grow(3);if(N.hole)return hole(N)||room('live');return paint(N.floor?0:1,N.floor||N.paper)};
-for(let k=0;k<60&&A.count<51;k++){await new Promise(r=>requestAnimationFrame(r));step(4);A.close();const w=wish.wishOf[s.wish.now]||A.next(true);if(!w){out.push('no wish after '+A.count);break}const say=e=>out.push(w.id+' '+w.name+': '+e);try{const f=wish.firstStep(s,w.need,g.home.info);if(f[1]&&!options[f[0]].some(o=>o[0]===f[1]))say('the button opens '+f);
+for(let k=0;k<64&&A.count<wish.wishes.length;k++){await new Promise(r=>requestAnimationFrame(r));step(4);A.close();const w=wish.wishOf[s.wish.now]||A.next(true);if(!w){out.push('no wish after '+A.count);break}const say=e=>out.push(w.id+' '+w.name+': '+e);try{const f=wish.firstStep(s,w.need,g.home.info);if(f[1]&&!options[f[0]].some(o=>o[0]===f[1]))say('the button opens '+f);
 let n=0;const was=wish.measure(s,w.need,s.wish.from,g.home.info);if(w.need.more&&was.have)say('counts what was there before');for(;n<30;n++){const m=A.state();if(m.have>=m.want)break;solve(w.need)}const m=A.state();if(m.have<m.want){say('not fulfilled '+JSON.stringify([m.have,m.want]));break}step(2);A.wait=0;A.look();if(!A.ready)say('not noticed');g.ui.last?.remove();A.show();const V=g.revealing;if(!V?.wish){say('the friend does not come');break}let i=0,far=9,used=false;for(;i<400&&g.revealing;i++){if(V.on&&V.past<1.7){far=Math.hypot(V.c.x-(V.at.use?V.at.use[1].x??V.c.x:V.at.x),V.c.z-(V.at.use?V.at.use[1].z??V.c.z:V.at.z));used||=!!V.c.act?.on;const p=g.world.screen(V.c.x,V.c.y+.9,V.c.z),W=g.world.w,H=g.world.h,c=Math.min(W,H*4/3);if(V.past>1.55)V.behind=sight(V.c);V.seen=p.x>(W-c)/2&&p.x<(W+c)/2&&p.y>0&&p.y<H}g.update(.05)}if(g.revealing){say('never ends');break}if(!V.seen)say('the friend is outside the picture');if(V.behind)hid.push(w.id);if(V.at.use&&!used)say('the friend does not use it '+V.t.toFixed(1));if(!(w.id in s.wish.done))say('not marked as done');const pic=g.host.photo(w.id);if(!pic?.img?.startsWith('data:image/jpeg'))say('no photograph');shots.push([w.id,w.name,pic?.img,V.t>5.5?'slow':'',{at:{...V.at,use:!!V.at.use},c:[V.c.x,V.c.z],view:{...g.world.view},want:{...g.world.want},mode:g.mode}]);const real=g.gain;let got=0;g.gain=n=>{got+=n};document.querySelector('.isl-wish.done .go').click();delete g.gain;if(g.gain!==real)g.gain=real;if(got!==1)say('stars: '+got);else g.gain(1)}catch(e){say(e.stack.slice(0,300));break}}
 step(10);A.close();return {done:A.count,out,hid,shots,left:A.next(true)?.id||null,bytes:Object.keys(localStorage).filter(k=>k.includes('photo')).reduce((n,k)=>n+localStorage.getItem(k).length,0),house:localStorage.getItem('kkokkone-home-v2').length}}""".replace('__SIGHT__', SIGHT)
 
@@ -474,23 +554,23 @@ def wish_by_hand(page):
 
 
 def wish_all(page):
-    """All fifty-one, built by the same rules the game reads, in the order the game asks."""
-    save = mansion(11, 8, open=True, xp=300, level=99, family=['p0', 'p1', 'acat', 'p2', 'adog', 'p3', 'arabbit', 'p4', 'achick', 'p5', 'aduck', 'p6', 'asheep', 'p7', 'ahen', 'p8', 'p9'],
-                   seen=dict(hello=1, feast=1), study=dict(age=8, solved=900, gifts=15))
+    """All fifty-four, built by the same rules the game reads, in the order the game asks."""
+    save = mansion(11, 8, open=True, xp=300, level=99, family=['p0', 'p1', 'acat', 'p2', 'adog', 'p3', 'arabbit', 'p4', 'achick', 'p5', 'aduck', 'p6', 'asheep', 'p7', 'ahen', 'p8', 'p9', 'p10'],
+                   seen=dict(hello=1, feast=2, chapter=1, p10=1), study=dict(age=8, solved=900, gifts=25))
     with play(page, query='?debug&tier=0', save=save) as pg:
         settle(pg)
         r = pg.evaluate(WISH)
         if SHOTS:
             SHOTS.mkdir(parents=True, exist_ok=True)
             (SHOTS / 'wishes.json').write_text(json.dumps(r['shots'], ensure_ascii=False), encoding='utf-8')
-        assert r['done'] == 51 and not r['out'] and r['left'] is None, (r['done'], r['out'], r['left'])
+        assert r['done'] == 54 and not r['out'] and r['left'] is None, (r['done'], r['out'], r['left'])
         slow = [s[0] for s in r['shots'] if s[3]]
-        pg.wait_for_function("Object.keys(JSON.parse(localStorage.getItem('kkokkone-home-v2')).wish?.done||{}).length===51")
+        pg.wait_for_function("Object.keys(JSON.parse(localStorage.getItem('kkokkone-home-v2')).wish?.done||{}).length===54")
         pg.reload()
         ready(pg)
-        assert pg.evaluate('game.asks.count') == 51, 'all wishes stay fulfilled'
+        assert pg.evaluate('game.asks.count') == 54, 'all wishes stay fulfilled'
     assert len(r['hid']) <= 3, ('something stands in front of the friend', r['hid'])
-    return f"all 51 wishes ok, {r['hid']} behind something, photographs {r['bytes'] // 1024}KB, {len(slow)} walked slowly {slow}"
+    return f"all 54 wishes ok, {r['hid']} behind something, photographs {r['bytes'] // 1024}KB, {len(slow)} walked slowly {slow}"
 
 
 def old_page(page):

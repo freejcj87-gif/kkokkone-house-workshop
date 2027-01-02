@@ -1,5 +1,5 @@
-// What the neighbours wish for: 17 of them, three wishes each, one at a time. Every wish is written so that the game and the tests read the same thing.
-import { goods, colorsOf } from './goods.js';
+// What the neighbours wish for: 18 of them, three wishes each, one at a time. Every wish is written so that the game and the tests read the same thing.
+import { goods, colorsOf, gifts, giftKey } from './goods.js';
 import { baseOf, roomInfo } from './layout.js';
 import { rooms } from './plan.js';
 const { max, min, floor, hypot } = Math;
@@ -74,7 +74,11 @@ const book = {
   p9: [
     ['가로등 4개 더', '밤에도 섬을 구경하고 싶어. 가로등을 4개 더 세워 줘.', '꾸미기에서 가로등을 골라 땅을 눌러 봐', '밤길이 반짝반짝해!', { isle: 1, prop: 'lamp', n: 4, more: 1 }],
     ['방 8개', '성처럼 큰 집이 좋아! 방이 8개인 집을 만들어 줘.', '방을 더 넓히거나 벽을 세워 나눠 봐', '와, 길을 잃어버리겠어!', { rooms: 8 }],
-    ['피아노 옆 큰 소파', '음악회를 열자! 피아노가 있는 방에 4자리 소파를 놓아 줘.', '피아노와 4자리 소파를 한 방에 놓아 봐', '딩동댕! 음악회 시작!', { t: 'sofa', size: 4, with: 'piano' }]]
+    ['피아노 옆 큰 소파', '음악회를 열자! 피아노가 있는 방에 4자리 소파를 놓아 줘.', '피아노와 4자리 소파를 한 방에 놓아 봐', '딩동댕! 음악회 시작!', { t: 'sofa', size: 4, with: 'piano' }]],
+  p10: [
+    ['욕조 2개', '참방참방! 나는 물놀이가 제일 좋아. 욕조를 2개로 늘려 줄래?', '가구에서 욕조를 골라 바닥에 놓아 봐', '첨벙! 하나는 네 자리야!', { t: 'tub', n: 2 }],
+    ['모래 바닥 방', '조개를 줍고 싶어. 바닥이 모래인 방을 만들어 줘!', '모래 바닥을 고르고 방을 톡 눌러 봐', '찾았다! 여기 예쁜 조개가 있어!', { floor: 'sand' }],
+    ['등대', '캄캄한 밤바다를 비춰 줄 등대가 있으면 좋겠어. 우리 섬에 세워 줘!', '꾸미기에서 등대를 골라 땅을 눌러 봐', '우아, 바다 끝까지 환해!', { isle: 1, prop: 'lighthouse' }]]
 };
 export const wishes = Object.entries(book).flatMap(([who, list]) => list.map(([name, say, tip, thanks, need], i) => ({ id: who + '-' + (i + 1), who, step: i + 1, name, say, tip, thanks, need })));
 export const wishOf = Object.fromEntries(wishes.map(w => [w.id, w]));
@@ -82,6 +86,8 @@ export const wishOf = Object.fromEntries(wishes.map(w => [w.id, w]));
 export const allowed = solved => 3 + floor(solved / 9), answersFor = n => max(0, (n - 2) * 9);
 const long = p => { let d = 0; for (let i = 2; i < p.length; i += 2) d += hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return d; };
 export const span = r => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of r.cells) { a = min(a, x); b = max(b, x); c = min(c, z); d = max(d, z); } return max(b - a, d - c) + 1; };
+// A wish for something out of the study's gift box waits until the box is opened.
+export const given = (s, { need: N }) => { const k = N.t ? N.v && ['goods', N.t, N.v].join(':') : N.floor ? 'floor:' + N.floor : N.paper ? 'paper:' + N.paper : N.prop && 'prop:' + N.prop, i = k ? gifts.findIndex(g => giftKey(g) === k) : -1; return i < s.study.gifts; };
 // How far a wish has come: what there is, how many of it, how many are needed.
 export function measure(s, need, from = 0, info = roomInfo(s)) {
   const want = need.n || 1, out = (hits, have = hits.length, goal = want) => ({ hits, raw: have, have: max(0, min(goal, have - (need.more ? from : 0))), want: goal }), N = need;
@@ -104,10 +110,11 @@ export function wishState(raw) {
   const q = raw && typeof raw === 'object' ? raw : {}, done = {}; for (const k in q.done && typeof q.done === 'object' ? q.done : {}) if (wishOf[k]) done[k] = Number.isInteger(q.done[k]) ? q.done[k] : 0;
   return { now: wishOf[q.now] && !done[q.now] ? q.now : null, from: Number.isInteger(q.from) && q.from > 0 ? q.from : 0, done, skip: Array.isArray(q.skip) ? [...new Set(q.skip.filter(k => wishOf[k] && !done[k]))] : [] };
 }
-// The next wish: friends who live here, in their own order, things not built yet first. open says who may ask now.
+// The next wish: friends who live here, in their own order, things not built yet first. A friend who came late in the story asks for a first thing right away. open says who may ask now.
+const late = new Set(['p10']);
 export function choose(s, info = roomInfo(s)) {
-  const W = s.wish, list = wishes.filter(w => !W.done[w.id] && s.family.includes(w.who) && (w.step === 1 || W.done[w.who + '-' + (w.step - 1)]) && (!w.need.isle || s.open)), put = w => W.skip.indexOf(w.id) + 1, ready = w => { const m = measure(s, w.need, w.need.more ? 1e9 : 0, info); return m.have >= m.want ? 1 : 0; };
-  return list.map((w, i) => [put(w), ready(w), w.step, i, w]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3])[0]?.[4] || null;
+  const W = s.wish, list = wishes.filter(w => !W.done[w.id] && s.family.includes(w.who) && (w.step === 1 || W.done[w.who + '-' + (w.step - 1)]) && (!w.need.isle || s.open) && given(s, w)), put = w => W.skip.indexOf(w.id) + 1, ready = w => { const m = measure(s, w.need, w.need.more ? 1e9 : 0, info); return m.have >= m.want ? 1 : 0; };
+  return list.map((w, i) => [put(w), ready(w), w.step - (w.step === 1 && late.has(w.who)), i, w]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3])[0]?.[4] || null;
 }
 // The next thing to do for a wish, as a tool and a choice in its tray.
 export function firstStep(s, need, info = roomInfo(s)) {

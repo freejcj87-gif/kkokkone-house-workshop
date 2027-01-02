@@ -16,9 +16,13 @@ export const BASE_COST = {}, MAX = { houses: 40, plants: CAP, props: 160, fences
 export const SIZE = { w: [4, 14], d: [4, 12], f: [1, 5] };
 export const total = () => ({});
 // Stars needed to reach each level. The island appears at ISLAND.
-export const ISLAND = 5, LAST = 10, steps = [0, 5, 12, 20, 30]; export const need = n => n <= steps.length ? steps[n - 1] : steps.at(-1) + (n - steps.length) * (n - steps.length + 11); export const levelOf = xp => { let n = 1; while (need(n + 1) <= xp) n++; return n; };
+export const ISLAND = 5, steps = [0, 5, 12, 20, 30]; export const need = n => n <= steps.length ? steps[n - 1] : steps.at(-1) + (n - steps.length) * (n - steps.length + 11); export const levelOf = xp => { let n = 1; while (need(n + 1) <= xp) n++; return n; };
 // Who may live here: [key, level]
-export const guests = [['p0', 1], ['p1', 1], ['acat', 1], ['p2', 2], ['adog', 2], ['p3', 3], ['arabbit', 3], ['p4', 4], ['achick', 4], ['p5', 6], ['aduck', 6], ['p6', 7], ['asheep', 7], ['p7', 8], ['ahen', 8], ['p8', 9], ['p9', 10]].filter(([k]) => k[0] === 'p' ? neighbours[+k.slice(1)] : friends[k.slice(1)]);
+// The story in chapters. Each ends with a feast, once its gifts are out of their boxes and its level is reached; cost is the stars for one gift.
+export const chapters = [{ feast: '집 잔치', gifts: 15, level: 10, cost: 6 }, { feast: '바다 잔치', gifts: 25, level: 13, cost: 10 }], giftCost = n => n ? (chapters.find(c => n < c.gifts) || chapters.at(-1)).cost : 4;
+// How many feasts were held, the chapter now being played, and whether its feast may begin.
+export const feasts = s => min(chapters.length, max(0, s.seen.feast | 0)), chapter = s => chapters[feasts(s)] || null, feastDue = s => { const c = chapter(s); return !!c && s.open && s.study.gifts >= c.gifts && levelOf(s.xp) >= c.level; };
+export const guests = [['p0', 1], ['p1', 1], ['acat', 1], ['p2', 2], ['adog', 2], ['p3', 3], ['arabbit', 3], ['p4', 4], ['achick', 4], ['p5', 6], ['aduck', 6], ['p6', 7], ['asheep', 7], ['p7', 8], ['ahen', 8], ['p8', 9], ['p9', 10], ['p10', 12]].filter(([k]) => k[0] === 'p' ? neighbours[+k.slice(1)] : friends[k.slice(1)]);
 export const guestName = k => k[0] === 'p' ? neighbours[+k.slice(1)][0] : friends[k.slice(1)].name;
 const yard = [{ k: 'land', w: 15.5, p: [-7, 0, 7, 0] }];
 // The island: a wide meadow for the house, woods and a mountain to the north, a river, a beach, and islets across the water.

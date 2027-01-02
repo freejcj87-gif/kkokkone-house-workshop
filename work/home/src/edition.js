@@ -1,6 +1,6 @@
 // Which furniture, papers and neighbours this page knows. Raise EDITION in the same change that adds anything an older page would throw away on reading.
 // A page that meets a house from a newer one saves nothing and asks to be opened again, so nothing in that house is lost.
-export const EDITION = 1;
+export const EDITION = 2; // 2: the sea gifts, the lighthouse and the otter
 const KEY = 'kkokkone-home-edition-v1';
 export const newer = s => (s?.edition || 0) > EDITION;
 // The newest page this browser has opened. Another tab left open from before must not write over its house.
