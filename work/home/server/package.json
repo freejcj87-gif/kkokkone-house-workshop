@@ -1,0 +1,1 @@
+{ "name": "kkokkone-account-test", "private": true, "type": "module", "devDependencies": { "@electric-sql/pglite": "0.6.4" } }

@@ -23,7 +23,7 @@ const LEARNING = {
  ],
  7:[
   [
-   picture('나무',['rock','log','brick'],'log','나무를 자르면 둥근 나이테가 보여.','둥근 나이테가 있는 통나무를 찾아봐.'),
+   picture('나무',['rock','tree','brick'],'tree','굵은 줄기 위에 초록 잎이 많아.','초록 잎이 달린 나무를 찾아봐.'),
    picture('오리',['duck','rabbit','butterfly'],'duck','물 위를 헤엄치고 꽥꽥 우는 친구야.','넓적한 부리가 있는 오리를 찾아봐.'),
    picture('나비',['turtle','apple','butterfly'],'butterfly','알록달록한 날개로 꽃 사이를 날아.','커다란 날개가 두 쌍인 나비를 찾아봐.')
   ],[
